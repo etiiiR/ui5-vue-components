@@ -1,6 +1,7 @@
 import type { Preview } from '@storybook/vue3-vite'
 import { FORCE_REMOUNT } from 'storybook/internal/core-events'
 import { addons } from 'storybook/preview-api'
+import { h } from 'vue'
 import { applyUi5DocumentEnvironment } from '../packages/ui5-vue/src/ui5DocumentEnvironment'
 import { applyUi5Theme, watchSystemUi5Theme } from '../packages/ui5-vue/src/ui5Theme'
 import DocumentationPage from './DocumentationPage.mdx'
@@ -14,6 +15,18 @@ let stopWatchingSystemTheme: (() => void) | undefined
 // Many components read the document language when they render, so they cannot react to a later change.
 // Switching the language therefore remounts the story (see the decorator).
 let appliedLanguage: string | undefined
+// The published static Storybook has no CAP service behind it (set STORYBOOK_STATIC_SITE=true when building it).
+const staticSite = import.meta.env.STORYBOOK_STATIC_SITE === 'true'
+
+const backendNotice = {
+  name: 'SapBackendNotice',
+  setup: () => () => h('div', { class: 'sapMMsgStrip sapMMsgStripInformation', role: 'note', style: 'margin: 1rem; padding: 0.75rem 1rem; display: block' }, [
+    h('strong', 'This example needs the SAP CAP demo service.'),
+    ' The online Storybook is static, so it has no OData backend. Clone the repository and run ',
+    h('code', 'pnpm install && pnpm cap:install && pnpm storybook'),
+    ' to try it locally.',
+  ]),
+}
 
 const preview: Preview = {
   tags: ['autodocs'],
@@ -77,6 +90,7 @@ const preview: Preview = {
     },
   },
   decorators: [
+    (story, context) => staticSite && context.parameters.sapBackend === 'cap' ? backendNotice : story(),
     (story, context) => {
       if (typeof document !== 'undefined') {
         const density = context.globals.ui5Density ?? 'cozy'

@@ -1,5 +1,7 @@
 # @ui5-vue/components
 
+[![CI](https://github.com/etiiiR/ui5-vue-components-oss/actions/workflows/ci.yml/badge.svg)](https://github.com/etiiiR/ui5-vue-components-oss/actions/workflows/ci.yml)
+[![Storybook](https://github.com/etiiiR/ui5-vue-components-oss/actions/workflows/storybook.yml/badge.svg)](https://github.com/etiiiR/ui5-vue-components-oss/actions/workflows/storybook.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Vue 3.5+](https://img.shields.io/badge/vue-3.5%2B-42b883.svg)](https://vuejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)](https://www.typescriptlang.org)
@@ -136,6 +138,7 @@ const { rows, contexts, loading, error } = useODataList(model, '/Kategorien', {
 | API reference for every component (props, events, slots, UI5 mapping) | [docs/controls](docs/controls/README.md)                                                |
 | Live examples for every component                                     | `pnpm storybook`                                                                        |
 | Where the themes, fonts and texts come from                           | [THIRDPARTY.md](THIRDPARTY.md) and [docs/copyright-review.md](docs/copyright-review.md) |
+| Releasing, CI and the Netlify Storybook                               | [docs/releasing.md](docs/releasing.md)                                                  |
 
 ## Development
 

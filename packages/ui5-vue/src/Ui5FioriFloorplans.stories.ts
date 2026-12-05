@@ -16,6 +16,7 @@ import { storySource } from '../../../src/samples/storySource'
 
 const meta = {
   title: 'OData/Fiori Floorplans',
+  parameters: { sapBackend: 'cap' },
 } satisfies Meta
 export default meta
 

@@ -114,6 +114,7 @@ export const ODataMetadata: Story = {
 export const CapCatalogBenchmark: Story = {
   name: 'CAP benchmark · 100,000 products',
   parameters: {
+    sapBackend: 'cap',
     docs: {
       description: {
         story: 'Run `pnpm cap:install` and start Storybook in CAP mode. Products and columns come from the CAP OData V4 service. The Category filter opens a metadata-driven lookup table. Open Columns to show or hide any of the 25 fields. Switch between Pages and Scroll to compare server reads. Timings measure fetch to HTTP response headers.',

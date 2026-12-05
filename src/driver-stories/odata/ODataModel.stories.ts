@@ -6,6 +6,7 @@ const meta = {
   title: 'sap.ui.model.odata/Live SAP services',
   component: ODataModelSample,
   parameters: {
+    sapBackend: 'cap',
     layout: 'fullscreen',
     docs: {
       source: { code: sampleSource },

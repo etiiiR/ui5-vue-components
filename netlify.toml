@@ -1,0 +1,26 @@
+# Netlify config for the Storybook site.
+# The GitHub Actions workflow .github/workflows/storybook.yml builds Storybook and deploys it with the
+# Netlify CLI. This file still supplies the headers, and also works if you connect the site to the
+# repository in the Netlify UI instead (then remove the deploy job from the workflow).
+[build]
+publish = "storybook-static"
+command = "pnpm install --frozen-lockfile && pnpm run build-storybook"
+
+[build.environment]
+NODE_VERSION = "24"
+CYPRESS_INSTALL_BINARY = "0"
+STORYBOOK_STATIC_SITE = "true"
+STORYBOOK_MAX_OLD_SPACE_SIZE = "6144"
+
+[[headers]]
+for = "/*"
+
+[headers.values]
+X-Content-Type-Options = "nosniff"
+Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+for = "/assets/*"
+
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"

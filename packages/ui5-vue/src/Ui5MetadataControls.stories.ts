@@ -13,6 +13,7 @@ import { storySource } from '../../../src/samples/storySource'
 const meta = {
   title: 'OData/Metadata Controls',
   parameters: {
+    sapBackend: 'cap',
     docs: {
       description: {
         component: 'Run `pnpm cap:install` and start Storybook in CAP mode. To see a server-side lock, start editing as Alice, switch to Bob, and press Edit. Switch back to Alice to resume or discard the draft.',
