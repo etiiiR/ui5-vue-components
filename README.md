@@ -28,11 +28,11 @@
 
 ![Architecture: your Vue app uses components, which use odata and core; odata talks to an OData service over HTTP](docs/images/architecture.svg)
 
-| Package               | Repository                                                       | What it contains                                             |
-| --------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------ |
+| Package               | Repository                                               | What it contains                                             |
+| --------------------- | -------------------------------------------------------- | ------------------------------------------------------------ |
 | `@ui5-vue/core`       | [ui5-vue-core](https://github.com/etiiiR/ui5-vue-core)   | JSON model, simple types, locale and message bundles         |
 | `@ui5-vue/odata`      | [ui5-vue-odata](https://github.com/etiiiR/ui5-vue-odata) | OData V2 and V4 models: batch, ETags, drafts, CSRF, messages |
-| `@ui5-vue/components` | this repository                                                  | The `Ui5*` components, themes, Storybook and demo service    |
+| `@ui5-vue/components` | this repository                                          | The `Ui5*` components, themes, Storybook and demo service    |
 
 ## Installation
 
