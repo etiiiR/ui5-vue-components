@@ -30,6 +30,24 @@ describe('ui5GridTable', () => {
     wrapper.unmount()
   })
 
+  it('marks the table when no ancestor sets a density class, so the header selector matches the row selectors', async () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const wrapper = mount(Ui5GridTable, { attachTo: host, props: { rows, selectionMode: 'MultiToggle' } })
+    await nextTick()
+
+    expect(wrapper.classes()).toContain('ui5-grid-table-implicit-density')
+    wrapper.unmount()
+
+    host.classList.add('sapUiSizeCompact')
+    const compact = mount(Ui5GridTable, { attachTo: host, props: { rows, selectionMode: 'MultiToggle' } })
+    await nextTick()
+
+    expect(compact.classes()).not.toContain('ui5-grid-table-implicit-density')
+    compact.unmount()
+    host.remove()
+  })
+
   it('exposes the inherited ManagedObject destruction state', () => {
     const wrapper = mount(Ui5GridTable, { props: { rows } })
     const api = wrapper.vm as any

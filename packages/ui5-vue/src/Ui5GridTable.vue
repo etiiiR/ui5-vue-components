@@ -499,6 +499,15 @@ const GRID_SELECTOR_WIDTH_BY_DENSITY = { cozy: 48, compact: 32, condensed: 32 } 
 const MAX_VERTICAL_SCROLL_HEIGHT = 1_000_000
 type GridTableDensity = keyof typeof GRID_ROW_HEIGHT_BY_DENSITY
 
+function hasGridTableDensityClass(start?: Element | null) {
+  let element = start ?? (typeof document === 'undefined' ? null : document.documentElement)
+  while (element) {
+    if (['sapUiSizeCozy', 'sapUiSizeCompact', 'sapUiSizeCondensed'].some(name => element!.classList.contains(name)))
+      return true
+    element = element.parentElement
+  }
+  return false
+}
 function detectGridTableDensity(start?: Element | null): GridTableDensity {
   let element = start ?? (typeof document === 'undefined' ? null : document.documentElement)
   let compact = false
@@ -516,6 +525,8 @@ function detectGridTableDensity(start?: Element | null): GridTableDensity {
 }
 
 const tableDensity = ref<GridTableDensity>(detectGridTableDensity())
+// True when no ancestor sets a density class: the table then sizes itself as cozy, but the theme's cozy rules do not apply.
+const implicitDensity = ref(!hasGridTableDensityClass())
 const measuredHeaderAreaHeight = ref(0)
 const cellControlInstances = new Map<string, unknown>()
 function computeStandardizedRowCounts(count: number, fixedTop: number, fixedBottom: number, constraints: Ui5TableRowCountConstraints = {}): StandardRowCounts {
@@ -1824,6 +1835,7 @@ const rootClasses = computed(() => [
   groupMode.value && 'sapUiTableGroupMode',
   `sapUiTableSelMode${selectionMode.value}`,
   'sapUiTableCHdr',
+  implicitDensity.value && 'ui5-grid-table-implicit-density',
   showNoDataMessage.value && 'sapUiTableEmpty',
   rowModeValue.value && 'ui5-grid-table-explicit-row-mode',
   rowHeaderVisible.value && 'sapUiTableRowSelectors',
@@ -7526,6 +7538,9 @@ function syncGridTableDensity() {
   const density = detectGridTableDensity(rootElement.value)
   if (density !== tableDensity.value)
     tableDensity.value = density
+  const implicit = !hasGridTableDensityClass(rootElement.value)
+  if (implicit !== implicitDensity.value)
+    implicitDensity.value = implicit
 }
 function getId() {
   return tableDomId.value
@@ -11139,6 +11154,16 @@ defineExpose<Ui5GridTablePublicApi>(api)
 
 .sapUiTableRowSelectionCell {
   cursor: pointer;
+}
+
+/* Without a density class the theme sizes the header selector for compact, while the rows use the cozy width. */
+.ui5-grid-table-implicit-density.sapUiTableRowSelectors .ui5-grid-table-row-header > .ui5-grid-table-row-header-cell {
+  width: var(--ui5-vue-table-selector-width, 2rem);
+}
+
+.ui5-grid-table-implicit-density .sapUiTableHeaderSelector > .ui5-grid-table-select-all.sapUiTableCheckBox::after {
+  top: 0;
+  bottom: 0;
 }
 
 .sapUiTableSelModeMultiToggle.sapUiTableRowSelectors .sapUiTableRowSelectable .sapUiTableRowSelectionCell::after {
