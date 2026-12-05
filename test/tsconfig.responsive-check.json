@@ -1,0 +1,1 @@
+{ "extends": "../tsconfig.json", "include": ["../packages/ui5-vue/src/Ui5ResponsivePopover.vue", "../packages/ui5-vue/src/Ui5Page.vue", "../packages/ui5-vue/src/ui5PopupHeaderActions.ts", "components/responsive-popover.test.ts"], "exclude": ["../node_modules", "../references", "../packages", "../src/auto-imports.d.ts", "../src/components.d.ts"] }

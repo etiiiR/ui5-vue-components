@@ -1,0 +1,105 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      #host {
+        padding: 8rem;
+      }
+    </style>
+    <script>
+      const q = new URLSearchParams(location.search)
+      if (q.has('phone'))
+        Object.defineProperty(navigator, 'userAgent', {
+          value:
+            'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+        })
+    </script>
+    <script
+      id="sap-ui-bootstrap"
+      src="https://sdk.openui5.org/1.153.0/resources/sap-ui-core.js"
+      data-sap-ui-theme="sap_horizon"
+      data-sap-ui-libs="sap.m"
+      data-sap-ui-async="true"
+    ></script>
+    <script>
+      sap.ui.getCore().attachInit(function () {
+        sap.ui.require(
+          [
+            'sap/m/ResponsivePopover',
+            'sap/m/Button',
+            'sap/m/Text',
+            'sap/m/Bar',
+            'sap/m/Title',
+            'sap/m/NavContainer',
+            'sap/m/Page',
+          ],
+          function (P, B, T, Bar, Title, Nav, Page) {
+            document.body.classList.add(q.has('compact') ? 'sapUiSizeCompact' : 'sapUiSizeCozy')
+            let p
+            const b = new B('popup-opener', {
+              text: 'Open',
+              press: function () {
+                p.openBy(b)
+              },
+            })
+            const nav = new Nav({
+              pages: [
+                new Page('first-page', {
+                  title: 'First',
+                  content: [
+                    new B({
+                      text: 'Next',
+                      press: function () {
+                        nav.to('second-page')
+                      },
+                    }),
+                  ],
+                }),
+                new Page('second-page', {
+                  title: 'Second',
+                  showNavButton: true,
+                  navButtonPress: function () {
+                    nav.back()
+                  },
+                }),
+              ],
+            })
+            p = new P('popup', {
+              title: q.has('untitled') ? '' : 'Details',
+              placement: 'Bottom',
+              contentWidth: '22rem',
+              titleAlignment: 'Center',
+              showHeader: !q.has('nav'),
+              content: q.has('nav') ? [nav] : [new T({ text: 'Northwind Traders' })],
+              beginButton: new B({ text: 'Accept' }),
+              endButton: new B({
+                text: 'Cancel',
+                press: function () {
+                  p.close()
+                },
+              }),
+            })
+            if (q.has('custom'))
+              p.setCustomHeader(
+                new Bar({
+                  contentMiddle: [new Title({ text: 'Custom Header' })],
+                  contentRight: [new B({ text: 'Existing' })],
+                }),
+              )
+            b.placeAt('host')
+          },
+        )
+      })
+    </script>
+  </head>
+  <body class="sapUiBody">
+    <div id="host"></div>
+  </body>
+</html>

@@ -1,0 +1,46 @@
+import { createMetadata, ui5ControlMetadata } from './ui5InputBaseMetadata'
+
+export const ui5ResponsivePopoverMetadata = createMetadata(
+  'sap.m.ResponsivePopover',
+  'sap.m',
+  ui5ControlMetadata,
+  {
+    placement: { name: 'placement', type: 'sap.m.PlacementType', defaultValue: 'Right', group: 'Misc' },
+    showHeader: { name: 'showHeader', type: 'boolean', defaultValue: true, group: 'Misc' },
+    title: { name: 'title', type: 'string', defaultValue: null, group: 'Misc' },
+    icon: { name: 'icon', type: 'sap.ui.core.URI', defaultValue: null, group: 'Misc' },
+    modal: { name: 'modal', type: 'boolean', defaultValue: null, group: 'Misc' },
+    offsetX: { name: 'offsetX', type: 'int', defaultValue: null, group: 'Misc' },
+    offsetY: { name: 'offsetY', type: 'int', defaultValue: null, group: 'Misc' },
+    showArrow: { name: 'showArrow', type: 'boolean', defaultValue: true, group: 'Appearance' },
+    contentWidth: { name: 'contentWidth', type: 'sap.ui.core.CSSSize', defaultValue: null, group: 'Misc' },
+    contentHeight: { name: 'contentHeight', type: 'sap.ui.core.CSSSize', defaultValue: null, group: 'Misc' },
+    horizontalScrolling: { name: 'horizontalScrolling', type: 'boolean', defaultValue: true, group: 'Misc' },
+    verticalScrolling: { name: 'verticalScrolling', type: 'boolean', defaultValue: true, group: 'Misc' },
+    showCloseButton: { name: 'showCloseButton', type: 'boolean', defaultValue: true, group: 'Misc' },
+    resizable: { name: 'resizable', type: 'boolean', defaultValue: false, group: 'Dimension' },
+    titleAlignment: { name: 'titleAlignment', type: 'sap.m.TitleAlignment', defaultValue: 'Auto', group: 'Misc' },
+  },
+  {
+    content: { name: 'content', type: 'sap.ui.core.Control', multiple: true, singularName: 'content' },
+    customHeader: { name: 'customHeader', type: 'sap.m.IBar', multiple: false },
+    subHeader: { name: 'subHeader', type: 'sap.m.IBar', multiple: false },
+    beginButton: { name: 'beginButton', type: 'sap.m.Button', multiple: false },
+    endButton: { name: 'endButton', type: 'sap.m.Button', multiple: false },
+    footer: { name: 'footer', type: 'sap.m.Toolbar', multiple: false },
+  },
+  {
+    initialFocus: { name: 'initialFocus', type: 'sap.ui.core.Control', multiple: false },
+    ariaLabelledBy: { name: 'ariaLabelledBy', type: 'sap.ui.core.Control', multiple: true, singularName: 'ariaLabelledBy' },
+    ariaDescribedBy: { name: 'ariaDescribedBy', type: 'sap.ui.core.Control', multiple: true, singularName: 'ariaDescribedBy' },
+  },
+  {
+    beforeOpen: { name: 'beforeOpen', type: 'sap.ui.base.Event', parameters: { openBy: { name: 'openBy', type: 'sap.ui.core.Control' } } },
+    afterOpen: { name: 'afterOpen', type: 'sap.ui.base.Event', parameters: { openBy: { name: 'openBy', type: 'sap.ui.core.Control' } } },
+    beforeClose: { name: 'beforeClose', type: 'sap.ui.base.Event', parameters: { openBy: { name: 'openBy', type: 'sap.ui.core.Control' }, origin: { name: 'origin', type: 'sap.m.Button' } } },
+    afterClose: { name: 'afterClose', type: 'sap.ui.base.Event', parameters: { openBy: { name: 'openBy', type: 'sap.ui.core.Control' }, origin: { name: 'origin', type: 'sap.m.Button' } } },
+  },
+  {},
+  ['open', 'openBy', 'close', 'isOpen', 'getDomRef'],
+  { stereotype: 'control' },
+)

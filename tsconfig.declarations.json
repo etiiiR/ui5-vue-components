@@ -1,0 +1,17 @@
+{
+  // The package's TypeScript declarations: vue-tsc emits src/index.ts and everything it exports into dist/types
+  // (scripts/build-declarations.mjs), and dist/index.d.ts re-exports them.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "paths": {},
+    "types": ["vite/client"],
+    "noUnusedLocals": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false,
+    "outDir": "./dist/types"
+  },
+  "include": ["./packages/ui5-vue/src/index.ts", "./packages/ui5-vue/src/Ui5MacroSelectDialog.vue", "./packages/ui5-vue/src/odataTableColumns.ts", "./packages/ui5-vue/src/ui5Column.ts", "./packages/ui5-vue/src/ui5ColumnResponsive.ts", "./packages/ui5-vue/src/ui5CssSize.ts", "./packages/ui5-vue/src/ui5DocumentEnvironment.ts", "./packages/ui5-vue/src/ui5FioriFloorplans.ts", "./packages/ui5-vue/src/ui5FlexibleColumnLayout.ts", "./packages/ui5-vue/src/ui5GridTableMessages.ts", "./packages/ui5-vue/src/ui5IconRegistry.ts", "./packages/ui5-vue/src/ui5Input.ts", "./packages/ui5-vue/src/ui5LazyComponents.ts", "./packages/ui5-vue/src/ui5ListBase.ts", "./packages/ui5-vue/src/ui5MdcGeomap.ts", "./packages/ui5-vue/src/ui5MessageView.ts", "./packages/ui5-vue/src/ui5NavigationPopover.ts", "./packages/ui5-vue/src/ui5ODataTableVariants.ts", "./packages/ui5-vue/src/ui5ODataV4Hierarchy.ts", "./packages/ui5-vue/src/ui5ObjectStatusLocale.ts", "./packages/ui5-vue/src/ui5ResponsiveTable.ts", "./packages/ui5-vue/src/ui5Table.ts", "./packages/ui5-vue/src/ui5TreeTable.ts", "./packages/ui5-vue/src/ui5UploadSetwithTable.ts", "./packages/ui5-vue/src/useODataTableSettings.ts", "./packages/ui5-vue/src/useUi5LazyComponent.ts", "./src/vite-env.d.ts"],
+  "exclude": []
+}

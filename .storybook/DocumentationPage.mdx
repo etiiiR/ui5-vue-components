@@ -1,0 +1,62 @@
+import { Controls, Description, Markdown, Primary, Source, Stories, Subtitle, Title, useOf } from '@storybook/addon-docs/blocks'
+import { getComponentContract, getComponentDocumentation, getComponentGuide } from './componentDocumentation'
+
+export function ComponentGuide() {
+  const { preparedMeta } = useOf('meta')
+  const guide = getComponentGuide(preparedMeta.title)
+  return <>
+    {guide.markdown && <Markdown>{guide.markdown}</Markdown>}
+    {guide.example && <><h3>Complete Vue example</h3><Source code={guide.example} language="html" /></>}
+  </>
+}
+
+export function ComponentReference() {
+  const { preparedMeta } = useOf('meta')
+  const reference = getComponentDocumentation(preparedMeta.title)
+  const contract = getComponentContract(reference.source)
+  const storySource = reference.stories
+  return <>
+    {reference.markdown && <section aria-label="Component API reference">
+      <Markdown>{reference.markdown}</Markdown>
+    </section>}
+    {contract && <details>
+      <summary>TypeScript API — props, event payloads and method signatures</summary>
+      <p>Exact local type definitions. Inherited APIs are defined in the imported parent interfaces.</p>
+      <Source code={contract} language="typescript" />
+    </details>}
+    {storySource && <details>
+      <summary>Story examples — setup, sample data and event handlers</summary>
+      <p>Original TypeScript stories. Relative imports point to this repository; application consumers import public components from @ui5-vue/components.</p>
+      <Source code={storySource} language="typescript" />
+    </details>}
+    {reference.source && <details>
+      <summary>Component source — {reference.sourcePath}</summary>
+      <p>This is the implementation source. It imports other library files; for application usage, copy a story example and import from @ui5-vue/components.</p>
+      <Source code={reference.source} language="html" />
+    </details>}
+  </>
+}
+
+<Title />
+<Subtitle />
+<Description />
+
+<nav aria-label="Component documentation">
+  <a href="#overview">Overview</a> · <a href="#api">API reference</a> · <a href="#stories">Samples</a>
+</nav>
+
+<h2 id="overview">Overview</h2>
+
+Import components from `@ui5-vue/components` and load `@ui5-vue/components/style.css` once in your application entry point. These controls render with Vue and use the pinned SAPUI5 Horizon theme. See the API reference below for compatibility limits.
+
+<ComponentGuide />
+
+## Usage
+
+Use **Show code** below an example or the **Code** panel in a story to copy its usage code. Controls update supported examples interactively.
+
+<Primary />
+<Controls />
+<h2 id="api">API reference</h2>
+<ComponentReference />
+<Stories />

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="1.0" xmlns:edmx="http://schemas.microsoft.com/ado/2007/06/edmx" xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:sap="http://www.sap.com/Protocols/SAPData">
+  <edmx:DataServices m:DataServiceVersion="2.0">
+    <Schema Namespace="SalesService" xml:lang="en" sap:schema-version="1" xmlns="http://schemas.microsoft.com/ado/2008/09/edm">
+      <EntityType Name="SalesParametersType" sap:semantics="parameters" sap:content-version="1">
+        <Key>
+          <PropertyRef Name="P_Region"/>
+          <PropertyRef Name="P_Year"/>
+        </Key>
+        <Property Name="P_Region" Type="Edm.String" Nullable="false" MaxLength="10" sap:parameter="mandatory" sap:label="Region"/>
+        <Property Name="P_Year" Type="Edm.String" Nullable="false" MaxLength="4" sap:parameter="optional" sap:label="Year"/>
+        <NavigationProperty Name="Set" Relationship="SalesService.assoc_Sales" FromRole="FromRole_Params" ToRole="ToRole_Sales"/>
+      </EntityType>
+      <EntityType Name="SalesType" sap:content-version="1">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false" sap:label="ID"/>
+        <Property Name="Product" Type="Edm.String" MaxLength="20" sap:label="Product"/>
+        <Property Name="Amount" Type="Edm.Decimal" Precision="13" Scale="2" sap:label="Amount"/>
+        <NavigationProperty Name="Parameters" Relationship="SalesService.assoc_Sales" FromRole="ToRole_Sales" ToRole="FromRole_Params"/>
+      </EntityType>
+      <Association Name="assoc_Sales" sap:content-version="1">
+        <End Type="SalesService.SalesParametersType" Multiplicity="1" Role="FromRole_Params"/>
+        <End Type="SalesService.SalesType" Multiplicity="*" Role="ToRole_Sales"/>
+      </Association>
+      <EntityContainer Name="SalesService_Entities" m:IsDefaultEntityContainer="true" sap:supported-formats="atom json xlsx">
+        <EntitySet Name="SalesParameters" EntityType="SalesService.SalesParametersType" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:addressable="false" sap:content-version="1"/>
+        <EntitySet Name="Sales" EntityType="SalesService.SalesType" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:addressable="false" sap:content-version="1"/>
+        <AssociationSet Name="assoc_SalesSet" Association="SalesService.assoc_Sales" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
+          <End EntitySet="SalesParameters" Role="FromRole_Params"/>
+          <End EntitySet="Sales" Role="ToRole_Sales"/>
+        </AssociationSet>
+      </EntityContainer>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

@@ -1,0 +1,26 @@
+@import '../../../assets/openui5-horizon/sap_horizon.css';
+@import '../../../assets/openui5-horizon/typography.css';
+@import '../../../src/styles/filter-controls.css';
+
+html:dir(rtl) .sapMDialogFooter .sapMIBar.sapMTB > .sapMBarChild:not(.sapMTBSpacer) {
+  margin-left: 0;
+  margin-right: 0.5rem;
+}
+
+@font-face {
+  font-family: 'SAP-icons';
+  src: url('../../../assets/openui5-horizon/fonts/SAP-icons.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'SAP-icons-TNT';
+  src: url('../../../assets/openui5-horizon/fonts/SAP-icons-TNT.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+}
+
+.sapUiSizeCompact {
+  --ui5-vue-density: compact;
+}

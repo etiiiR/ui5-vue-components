@@ -1,0 +1,4 @@
+/* Minimal consumer utility rules used by the Calendar class/style visual story. */
+.rounded-md {
+  border-radius: 0.375rem;
+}

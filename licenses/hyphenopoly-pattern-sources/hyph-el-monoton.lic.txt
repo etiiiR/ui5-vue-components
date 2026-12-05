@@ -1,0 +1,5 @@
+% Unicode hyphenation patterns for Modern Monotonic (single accent)
+% Greek.
+%
+% Author:        Dimitrios Filippou, (c) 2008-2011
+% Licence:       LaTeX Project Public Licence

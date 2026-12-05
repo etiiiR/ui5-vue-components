@@ -1,0 +1,861 @@
+/**
+ * Modern Horizon, shared part: the structure of the frosted-glass themes (dark and light).
+ *
+ * Everything here is written with variables (--ui5mh-*) and the SAP tokens; the values come from the theme files
+ * sap_modern_horizon.css (dark) and sap_modern_horizon_light.css (light). The rules apply to both themes through
+ * html[data-sap-ui-theme^='sap_modern_horizon'], which applyUi5Theme sets.
+ * sap_modern_horizon.focus.css (generated) makes the focus rings follow the rounded corners of their control.
+ */
+@import './sap_modern_horizon.focus.css';
+
+html[data-sap-ui-theme^='sap_modern_horizon'] {
+  /* ---- glass system -------------------------------------------------------------------------------- */
+  --ui5mh-blur: saturate(160%) blur(24px);
+  --ui5mh-blur-strong: saturate(170%) blur(40px);
+  --ui5mh-radius: 0.625rem;
+  --ui5mh-radius-lg: 1rem;
+  --ui5mh-ease: cubic-bezier(0.3, 0.7, 0.3, 1);
+  --ui5mh-focus-radius: 0.5rem;
+  --ui5mh-checkbox-radius: 0.3125rem;
+  /* ---- wallpaper base; the aurora and the grid are two fixed layers behind the page (see below) --- */
+  min-height: 100%;
+  /* ---- token overrides: type, surfaces, shapes, shadows ------------------------------------------- */
+  --sapFontFamily:
+    -apple-system, blinkmacsystemfont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, 'Helvetica Neue',
+    arial, sans-serif;
+  --sapFontHeaderFamily: var(--sapFontFamily);
+  /* SAP sizes many boxes for the tight line height of the 72 font; system fonts default to a taller one and would clip */
+  line-height: 1.15;
+  --sapBackgroundColor: transparent;
+  --sapShellColor: var(--ui5mh-glass-strong);
+  --sapShell_Background: transparent;
+  --sapShell_BackgroundGradient: none;
+  --sapShell_BackgroundImage: none;
+  --sapShell_BorderColor: var(--ui5mh-hairline);
+  --sapGroup_ContentBackground: var(--ui5mh-glass);
+  --sapGroup_ContentBorderColor: var(--ui5mh-rim);
+  --sapGroup_TitleBackground: transparent;
+  --sapPageHeader_Background: var(--ui5mh-glass);
+  --sapObjectHeader_Background: var(--ui5mh-glass);
+  --sapToolbar_Background: transparent;
+  --sapTile_Background: var(--ui5mh-glass);
+  --sapTile_BorderColor: var(--ui5mh-rim);
+  --sapTile_BorderCornerRadius: var(--ui5mh-radius-lg);
+  --sapTab_Background: transparent;
+  --sapList_Background: transparent;
+  --sapList_HeaderBackground: transparent;
+  --sapList_BorderColor: var(--ui5mh-hairline);
+  --sapElement_BorderCornerRadius: var(--ui5mh-radius-lg);
+  --sapPopover_BorderCornerRadius: var(--ui5mh-radius-lg);
+  --sapContent_FocusWidth: 0.125rem;
+  --sapContent_FocusStyle: solid;
+  --sapField_Focus_BorderColor: var(--ui5mh-field-engaged);
+  --sapField_Active_BorderColor: var(--ui5mh-field-engaged);
+  --sapContent_HeaderShadow: inset 0 -0.0625rem 0 0 var(--ui5mh-hairline);
+  --sapContent_Shadow0: var(--ui5mh-shadow-sm);
+  --sapContent_Shadow1: var(--ui5mh-ring), var(--ui5mh-shadow-md);
+  --sapContent_Shadow2: var(--ui5mh-ring), var(--ui5mh-shadow-lg);
+  --sapContent_Shadow3: var(--ui5mh-ring), var(--ui5mh-shadow-lg);
+  /* buttons */
+  --sapButton_BorderCornerRadius: var(--ui5mh-radius);
+  /* input fields */
+  --sapField_BorderCornerRadius: var(--ui5mh-radius);
+  --sapField_BackgroundStyle: none;
+  --sapField_Hover_BackgroundStyle: none;
+}
+
+/* the SAP core stylesheet hard-codes the body colour and font, so the tokens alone do not reach them */
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(body, .sapUiBody, .sapUiBodyBackground) {
+  background: transparent;
+  color: var(--sapTextColor);
+  font-family: var(--sapFontFamily);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] ::selection {
+  background: var(--ui5mh-selection);
+}
+
+/* ---- overlays: dialogs, popovers, menus and toasts are the strongest glass ------------------------- */
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMDialog, .sapMPopover, .sapMMessageToast, .sapMActionSheet) {
+  background: var(--ui5mh-glass-strong);
+  -webkit-backdrop-filter: var(--ui5mh-blur-strong);
+  backdrop-filter: var(--ui5mh-blur-strong);
+  border: 0;
+  border-radius: var(--ui5mh-radius-lg);
+  box-shadow: var(--ui5mh-shadow-lg), var(--ui5mh-ring), var(--ui5mh-highlight);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMPopoverArr::after {
+  background: var(--ui5mh-glass-strong);
+  box-shadow: none;
+}
+
+/* the popover or dialog is the glass; the layers inside it (content wrapper, filter bar) must not add a second, square one */
+html[data-sap-ui-theme^='sap_modern_horizon']
+  :is(.sapMPopover, .sapMDialog)
+  :is(.sapMPopoverCont, .sapMPopoverWrapper, .sapUiCompFilterBar) {
+  background: transparent;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon']
+  :is(.sapMDialog, .sapMPopover)
+  :is(.sapMBar, .sapMTB):not(.sapMTBInactive) {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* (!important: the dark theme paints the footer with a more specific, fixed colour) */
+html[data-sap-ui-theme^='sap_modern_horizon']
+  .sapMDialog
+  :is(.sapMDialogFooter, .sapMDialogSection, .sapMDialogScrollCont) {
+  background: transparent !important;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMDialog .sapMDialogFooter :is(.sapMBar, .sapMTB) {
+  background: transparent !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMDialog .sapMDialogFooter .sapMBar {
+  box-shadow: inset 0 0.0625rem 0 0 var(--ui5mh-hairline);
+}
+
+/* the layer behind a modal dialog dims and softly blurs the page */
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapUiBLy, .sapUiBlockLayer, .sapUiBLyBack) {
+  background: var(--ui5mh-scrim);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  backdrop-filter: blur(8px) saturate(120%);
+}
+
+/* ---- bars and shells: translucent chrome with a hairline ------------------------------------------------ */
+html[data-sap-ui-theme^='sap_modern_horizon']
+  :is(.sapMBar, .sapFShellBar, .sapTntToolHeader, .sapMITH, .sapUxAPAnchorBar) {
+  background: var(--ui5mh-glass-strong);
+  -webkit-backdrop-filter: var(--ui5mh-blur);
+  backdrop-filter: var(--ui5mh-blur);
+  box-shadow: inset 0 -0.0625rem 0 0 var(--ui5mh-hairline);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapTntSideNavigation {
+  background: var(--ui5mh-glass);
+  background-image: var(--ui5mh-glass-sheen);
+  -webkit-backdrop-filter: var(--ui5mh-blur);
+  backdrop-filter: var(--ui5mh-blur);
+  border-inline-end: 0.0625rem solid var(--ui5mh-hairline);
+}
+
+/* ---- containers: panels, cards, tiles, lists and tables are glass cards ------------------------------ */
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMPanel, .sapFCard, .sapMGT, .sapMObjectHeader) {
+  background: var(--ui5mh-glass);
+  background-image: var(--ui5mh-glass-sheen);
+  -webkit-backdrop-filter: var(--ui5mh-blur);
+  backdrop-filter: var(--ui5mh-blur);
+  border: 0;
+  border-radius: var(--ui5mh-radius-lg);
+  box-shadow: var(--ui5mh-shadow-sm), var(--ui5mh-ring), var(--ui5mh-highlight);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapFCard, .sapMGT) {
+  transition: box-shadow 0.2s var(--ui5mh-ease);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapFCard, .sapMGT):hover {
+  box-shadow: var(--ui5mh-shadow-md), var(--ui5mh-ring), var(--ui5mh-highlight), var(--ui5mh-glow);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMList {
+  background: var(--ui5mh-glass);
+  background-image: var(--ui5mh-glass-sheen);
+  -webkit-backdrop-filter: var(--ui5mh-blur);
+  backdrop-filter: var(--ui5mh-blur);
+  border: 0;
+  border-radius: var(--ui5mh-radius-lg);
+  box-shadow: var(--ui5mh-shadow-sm), var(--ui5mh-ring), var(--ui5mh-highlight);
+  /* clip, not hidden: hidden makes the box a scroll container and position: sticky inside it stops working */
+  overflow: clip;
+}
+
+/* lists inside another glass surface stay flat, so the glass does not stack up */
+html[data-sap-ui-theme^='sap_modern_horizon']
+  :is(.sapMPopover, .sapMDialog, .sapMPanel, .sapFCard, .sapUxAPObjectPageSubSection)
+  .sapMList {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMPopover, .sapMDialog) :is(.sapMPanel, .sapFCard) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapUiTable {
+  background: var(--ui5mh-glass);
+  background-image: var(--ui5mh-glass-sheen);
+  -webkit-backdrop-filter: var(--ui5mh-blur);
+  backdrop-filter: var(--ui5mh-blur);
+  border: 0;
+  border-radius: var(--ui5mh-radius-lg);
+  box-shadow: var(--ui5mh-shadow-sm), var(--ui5mh-ring), var(--ui5mh-highlight);
+  /* clip, not hidden: hidden makes the box a scroll container and position: sticky inside it stops working */
+  overflow: clip;
+}
+
+/* plain `outline` focus rings follow the radius of their element, so the elements that SAP leaves square get one */
+html[data-sap-ui-theme^='sap_modern_horizon']
+  :is(.sapMITBItem, .sapMLnk, .sapMPanelWrappingDiv, .sapMSLIExpandCollapse, .sapMOHTitle span) {
+  border-radius: var(--ui5mh-focus-radius);
+}
+
+/* backgroundDesign="Transparent" asks for no surface at all: keep that promise */
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMListBGTransparent, .sapMPanelBGTransparent) {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* a transparent tab header (sap.m.IconTabHeader) has no bar of its own: it sits on whatever surface holds it */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMITH.sapMITHBackgroundDesignTransparent {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 -0.0625rem 0 0 var(--ui5mh-hairline);
+}
+
+/* page title and header (filter bar) are one cast sheet: same glass, no corners, no seam; one hairline and one soft shadow below */
+html[data-sap-ui-theme^='sap_modern_horizon']
+  :is(.sapFDynamicPageTitle, .sapFDynamicPageHeader, .sapUxAPObjectPageHeaderContent) {
+  background: var(--ui5mh-glass-strong);
+  -webkit-backdrop-filter: var(--ui5mh-blur);
+  backdrop-filter: var(--ui5mh-blur);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapFDynamicPageHeader, .sapUxAPObjectPageHeaderContent) {
+  box-shadow:
+    inset 0 -0.0625rem 0 var(--ui5mh-hairline),
+    0 0.75rem 1.5rem -1rem var(--ui5mh-sheet-shadow);
+}
+
+/* without an expanded header the title is the bottom edge of the sheet */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapFDynamicPage:not(:has(.sapFDynamicPageHeader)) .sapFDynamicPageTitle {
+  box-shadow:
+    inset 0 -0.0625rem 0 var(--ui5mh-hairline),
+    0 0.75rem 1.5rem -1rem var(--ui5mh-sheet-shadow);
+}
+
+/* list rows in menus and popovers: a rounded ring that floats inside the row, so no popover corner can clip it */
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(li.sapMLIBFocusable, li.sapMLIB, .sapMSelectListItemBase) {
+  outline-offset: -0.25rem;
+  border-radius: var(--ui5mh-focus-radius);
+}
+
+/* SAP also paints focus on composite wrappers, so inherit the pointer state across the theme. */
+html[data-sap-ui-theme^='sap_modern_horizon'][data-ui5-modern-input='pointer'] {
+  --sapContent_FocusColor: transparent;
+  --sapContent_ContrastFocusColor: transparent;
+}
+
+/* Some field renderers use the active border token for the extra ring. The field's own border stays visible. */
+@media not (forced-colors: active) {
+  html[data-sap-ui-theme^='sap_modern_horizon'][data-ui5-modern-input='pointer']
+    :is(
+      .sapMInputBase.sapMFocus .sapMInputBaseContentWrapper,
+      .sapMStepInput:focus .sapMInputBaseContentWrapper,
+      .sapMSF:focus-within .sapMSFF
+    )::before {
+    border-color: transparent;
+  }
+
+  html[data-sap-ui-theme^='sap_modern_horizon'][data-ui5-modern-input='pointer']
+    :is(.ui5-adaptive-input-control, .ui5-adaptive-input-group input, .ui5-adaptive-card-action):focus-visible {
+    outline-color: transparent;
+  }
+}
+
+/* The ring sits on the same outline as the field wrapper. */
+html[data-sap-ui-theme^='sap_modern_horizon']
+  :is(
+    .sapMInputBase.sapMFocus .sapMInputBaseContentWrapper,
+    .sapMStepInput:focus .sapMInputBaseContentWrapper,
+    .sapMSF:focus-within .sapMSFF,
+    .sapMSliderHandle:focus,
+    .sapMSlt:focus
+  )::before {
+  border-radius: inherit;
+}
+
+/* Select uses an inset shadow for focus in Horizon. Keep the field edge and add a dedicated keyboard outline. */
+html[data-sap-ui-theme^='sap_modern_horizon']
+  .sapMSlt:is(.sapMSltFocused, .sapMSltPressed):not(.sapMSltState):not(.sapMSltDisabled):not(.sapMSltExpanded) {
+  box-shadow: var(--sapField_Shadow);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMSlt:focus-visible {
+  outline: var(--sapContent_FocusWidth) solid var(--sapContent_FocusColor);
+  outline-offset: -0.1875rem;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMSF:focus-within .sapMSFF::before {
+  border-color: var(--sapContent_FocusColor);
+}
+
+@media (forced-colors: active) {
+  html[data-sap-ui-theme^='sap_modern_horizon'][data-ui5-modern-input='pointer'] {
+    --sapContent_FocusColor: Highlight;
+    --sapContent_ContrastFocusColor: Highlight;
+  }
+}
+
+/* ---- controls --------------------------------------------------------------------------------------- */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMBtnInner {
+  box-shadow: var(--ui5mh-highlight), var(--ui5mh-shadow-btn);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition:
+    background-color 0.15s var(--ui5mh-ease),
+    border-color 0.15s var(--ui5mh-ease),
+    box-shadow 0.15s var(--ui5mh-ease),
+    transform 0.1s var(--ui5mh-ease);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMBtnEmphasized .sapMBtnInner {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 100%), var(--ui5mh-accent-gradient);
+  box-shadow:
+    var(--ui5mh-glow),
+    inset 0 0.0625rem 0 rgba(255, 255, 255, 0.4);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMBtnInner:is(.sapMBtnTransparent, .sapMBtnGhost) {
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMBtnActive .sapMBtnInner {
+  transform: scale(0.98);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMInputBaseContentWrapper, .sapMSFF) {
+  border-radius: var(--sapField_BorderCornerRadius);
+  transition:
+    background-color 0.15s var(--ui5mh-ease),
+    box-shadow 0.15s var(--ui5mh-ease),
+    border-color 0.15s var(--ui5mh-ease);
+}
+
+/* Scale the checkbox corners to the small mark rather than the full-size input height. */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMCbBg {
+  border-radius: var(--ui5mh-checkbox-radius);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMToken {
+  border-radius: 999px;
+}
+
+/* ---- parts that SAP colours with literals instead of tokens ----------------------------------------- */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMPanel .sapMPanelHdr {
+  background: transparent;
+  border-bottom-color: var(--ui5mh-hairline);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMPanelContent, .sapMPanelContent.sapMPanelBGTranslucent) {
+  background: transparent;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMListHdr {
+  border-bottom-color: var(--ui5mh-hairline);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMITBContent {
+  border-bottom: 0;
+}
+
+/* the tab bar is one glass card; its header stays flat inside it */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMITB {
+  background: var(--ui5mh-glass);
+  background-image: var(--ui5mh-glass-sheen);
+  -webkit-backdrop-filter: var(--ui5mh-blur);
+  backdrop-filter: var(--ui5mh-blur);
+  border-radius: var(--ui5mh-radius-lg);
+  box-shadow: var(--ui5mh-shadow-sm), var(--ui5mh-ring), var(--ui5mh-highlight);
+  /* clip, not hidden: hidden makes the box a scroll container and position: sticky inside it stops working */
+  overflow: clip;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMITB > .sapMITH {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* message strips: tinted glass with a coloured rim */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMMsgStrip {
+  border-radius: var(--ui5mh-radius);
+  border-color: transparent;
+  -webkit-backdrop-filter: var(--ui5mh-blur);
+  backdrop-filter: var(--ui5mh-blur);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMMsgStripSuccess {
+  background-color: rgba(48, 209, 88, 0.16);
+  box-shadow: inset 0 0 0 0.0625rem rgba(48, 209, 88, 0.42);
+}
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMMsgStripWarning {
+  background-color: rgba(255, 159, 10, 0.16);
+  box-shadow: inset 0 0 0 0.0625rem rgba(255, 159, 10, 0.45);
+}
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMMsgStripError {
+  background-color: rgba(255, 69, 58, 0.17);
+  box-shadow: inset 0 0 0 0.0625rem rgba(255, 69, 58, 0.5);
+}
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMMsgStripInformation {
+  background-color: rgba(10, 132, 255, 0.18);
+  box-shadow: inset 0 0 0 0.0625rem rgba(10, 132, 255, 0.5);
+}
+
+/* ---- sticky parts ------------------------------------------------------------------------------------- */
+/* planning calendar heads are sticky in both directions and always need a backing */
+html[data-sap-ui-theme^='sap_modern_horizon']
+  :is(
+    .sapMPlanCal:not(.sapUiLocalBusy) .sapMPCHead,
+    .sapMPlanCal:not(.sapUiLocalBusy) .sapMSinglePCColumnHeader,
+    .sapMSinglePC:not(.sapUiLocalBusy) .sapMPCHead,
+    .sapMSinglePC:not(.sapUiLocalBusy) .sapMSinglePCColumnHeader
+  ) {
+  background: var(--ui5mh-glass-sticky);
+  -webkit-backdrop-filter: var(--ui5mh-blur);
+  backdrop-filter: var(--ui5mh-blur);
+}
+
+/*
+ * Sticky toolbars, column headers and group headers sit above scrolling rows, so they need a backing.
+ * Browsers without scroll-state container queries keep it all the time; the others add it only while the part is
+ * stuck, so an unscrolled table header is plain glass like the rest of its card (no second, brighter layer).
+ */
+html[data-sap-ui-theme^='sap_modern_horizon']
+  :is(
+    .sapMSticky > .sapMListHdr,
+    .sapMSticky > .sapMListInfoTBarContainer,
+    .sapMSticky .sapMTableTHead,
+    .sapMSticky .sapMGHLI,
+    .sapMPanelStickyHeadingDiv
+  ) {
+  background: var(--ui5mh-glass-sticky);
+  -webkit-backdrop-filter: var(--ui5mh-blur);
+  backdrop-filter: var(--ui5mh-blur);
+}
+
+/* SAP adds a sticky strip above a sticky header toolbar that repeats the list background; on glass it shows as a band */
+/* (!important: SAP's own selector for it uses :has() and is more specific) */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMSticky::before {
+  background: transparent !important;
+}
+
+/* the header row sits inside the thead; a second backing would stack up to a bright band */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMSticky .sapMListTblHeader {
+  background: transparent;
+}
+
+@supports (container-type: scroll-state) {
+  html[data-sap-ui-theme^='sap_modern_horizon']
+    :is(
+      .sapMSticky > .sapMListHdr,
+      .sapMSticky > .sapMListInfoTBarContainer,
+      .sapMSticky .sapMTableTHead,
+      .sapMSticky .sapMGHLI,
+      .sapMPanelStickyHeadingDiv
+    ) {
+    container-type: scroll-state;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @container scroll-state(stuck: top) {
+    html[data-sap-ui-theme^='sap_modern_horizon']
+      :is(
+        .sapMSticky > .sapMListInfoTBarContainer > *,
+        .sapMSticky .sapMTableTHead .sapMListTblHeader,
+        .sapMSticky .sapMGHLI > *,
+        .sapMPanelStickyHeadingDiv > *
+      ) {
+      background: var(--ui5mh-glass-sticky);
+      -webkit-backdrop-filter: var(--ui5mh-blur);
+      backdrop-filter: var(--ui5mh-blur);
+    }
+
+    /* the list header (a toolbar) is itself the sticky element; a container cannot style itself, so its backing is its ::before */
+    html[data-sap-ui-theme^='sap_modern_horizon'] .sapMSticky > .sapMListHdr::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--ui5mh-glass-sticky);
+      -webkit-backdrop-filter: var(--ui5mh-blur);
+      backdrop-filter: var(--ui5mh-blur);
+    }
+  }
+}
+
+/*
+ * Surfaces that the SAP stylesheets paint with a fixed colour (dark grey in the dark theme, white in the light one)
+ * become glass, so nothing in the theme is a solid slab.
+ * - The parts with a low specificity use :where(): that beats SAP's single-class base rule but not its two-class state
+ *   rules (selected, hover, today ...), so the states keep their colours.
+ * - List rows and the growing trigger are painted by long selectors; they get !important and their own states.
+ */
+html[data-sap-ui-theme^='sap_modern_horizon']
+  :where(.sapFCardHeader, .sapMPanelWrappingDiv, .sapMNLGroupHeader, .sapUiCalItem) {
+  background-color: transparent;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :where(.sapUiCalItemWeekEnd) {
+  background-color: var(--ui5mh-weekend);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :where(.sapMToken) {
+  background-color: var(--ui5mh-chip);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(li.sapMLIB.sapMLIBTypeActive, .sapMGrowingList > .sapMCLI.sapMLIB) {
+  background-color: transparent !important;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon']
+  :is(li.sapMLIB.sapMLIBTypeActive, .sapMGrowingList > .sapMCLI.sapMLIB):hover {
+  background-color: var(--sapList_Hover_Background) !important;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon']
+  :is(li.sapMLIB.sapMLIBTypeActive, .sapMGrowingList > .sapMCLI.sapMLIB):active {
+  background-color: var(--sapList_Active_Background) !important;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMNLGroupHeader {
+  background-color: transparent !important;
+}
+
+/* the selected calendar day is a tinted bead, not a grey slab */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapUiCalItem.sapUiCalItemSel {
+  background-color: var(--sapList_SelectionBackgroundColor);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] li.sapMLIB.sapMLIBSelected {
+  background-color: var(--sapList_SelectionBackgroundColor) !important;
+}
+
+/* ---- scrollbars: thin glass bars without arrows and without a solid track ------------------------------- */
+html[data-sap-ui-theme^='sap_modern_horizon'] {
+  --sapScrollBar_FaceColor: var(--ui5mh-scroll-thumb);
+  --sapScrollBar_TrackColor: transparent;
+  --sapScrollBar_BorderColor: transparent;
+  --sapScrollBar_SymbolColor: var(--ui5mh-scroll-thumb);
+  --sapScrollBar_Hover_FaceColor: var(--ui5mh-scroll-thumb-hover);
+  --sapScrollBar_Dimension: 0.625rem;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] * {
+  /* !important: components such as the grid table set their own scrollbar-width and colours */
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--ui5mh-scroll-thumb) transparent !important;
+}
+
+/* ---- custom layouts (SideLayoutScrolling, SideLayoutOverlay): glass surfaces over the wallpaper --------- */
+html[data-sap-ui-theme^='sap_modern_horizon'] {
+  --sls-background: transparent;
+  --sls-header-background: var(--ui5mh-glass-strong);
+  --sls-nav-background: var(--ui5mh-glass);
+  --sls-side-background: var(--ui5mh-glass);
+  --sls-footer-background: var(--ui5mh-glass-strong);
+  --slo-background: var(--ui5mh-glass-strong);
+  --slo-header-background: transparent;
+  --slo-border-color: var(--ui5mh-rim);
+  --slo-shadow: var(--ui5mh-shadow-lg);
+  --slo-radius: var(--ui5mh-radius-lg);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sls__header, .sls__nav, .sls__side, .sls__footer, .slo) {
+  -webkit-backdrop-filter: var(--ui5mh-blur);
+  backdrop-filter: var(--ui5mh-blur);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sls__header, .sls__footer) {
+  border-color: var(--ui5mh-hairline);
+}
+
+/* compact: the sections are a tab row like the page tabs below them, so both sit on the wallpaper */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sls--compact .sls__nav {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sls-nav--compact, .sls-nav__list, .sls__nav-top) {
+  border-color: var(--ui5mh-hairline);
+}
+
+/* Adaptive Card containers with style "emphasis" use the tile background: glass here, not an opaque sheet */
+html[data-sap-ui-theme^='sap_modern_horizon'] .ui5-integration-card-adaptive {
+  --sapTile_Background: var(--ui5mh-glass);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sls__backdrop, .slo__backdrop) {
+  background: var(--ui5mh-scrim);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* ---- dialogs clip their content to the rounded corners (the footer and inner panels no longer poke out) -- */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMDialog {
+  overflow: clip;
+}
+
+/* Keep each overlay's outer corners on the surface that paints them. */
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMPopover, .sapMDialog) {
+  --ui5mh-overlay-radius: var(--ui5mh-radius-lg);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMDialog.sapMDialogStretched {
+  --ui5mh-overlay-radius: 0;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMPopover, .sapMDialog) {
+  border-radius: var(--ui5mh-overlay-radius);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMDialogHeader, .sapMPopoverHeader, .sapFCardHeader) {
+  border-start-start-radius: var(--ui5mh-overlay-radius, var(--ui5mh-radius-lg));
+  border-start-end-radius: var(--ui5mh-overlay-radius, var(--ui5mh-radius-lg));
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMDialogFooter, .sapMPopoverFooter) {
+  border-end-start-radius: var(--ui5mh-overlay-radius);
+  border-end-end-radius: var(--ui5mh-overlay-radius);
+}
+
+/* ---- menus and pickers: room around the rows, so a row's highlight and focus ring stay inside the curve --- */
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMSelectList, .sapMComboBoxList > .sapMListItems) {
+  box-sizing: border-box;
+  padding: 0.375rem;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMSelectListItemBase, .sapMComboBoxList .sapMLIB) {
+  border-radius: var(--ui5mh-focus-radius);
+}
+
+/* ---- fields: no underline, a state ring instead ------------------------------------------------------- */
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMInputBaseContentWrapper, .sapMSlt, .sapMSFF) {
+  background-image: none;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMInputBaseContentWrapperError, .sapMSltError) {
+  background-color: rgba(255, 69, 58, 0.12);
+  box-shadow: inset 0 0 0 0.0625rem rgba(255, 69, 58, 0.8);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMInputBaseContentWrapperWarning, .sapMSltWarning) {
+  background-color: rgba(255, 159, 10, 0.12);
+  box-shadow: inset 0 0 0 0.0625rem rgba(255, 159, 10, 0.8);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMInputBaseContentWrapperSuccess, .sapMSltSuccess) {
+  background-color: rgba(48, 209, 88, 0.12);
+  box-shadow: inset 0 0 0 0.0625rem rgba(48, 209, 88, 0.8);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMInputBaseContentWrapperInformation, .sapMSltInformation) {
+  background-color: rgba(10, 132, 255, 0.12);
+  box-shadow: inset 0 0 0 0.0625rem rgba(10, 132, 255, 0.8);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMInputBaseInner, .sapMSFI)::placeholder {
+  font-style: normal;
+  color: var(--ui5mh-placeholder);
+}
+
+/* ---- switch: a pill track with a white handle and no On/Off text -------------------------------------- */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMSwt {
+  background: var(--ui5mh-switch-off);
+  border-color: transparent;
+  transition: background-color 0.2s var(--ui5mh-ease);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMSwt.sapMSwtOn {
+  background: var(--ui5mh-accent-gradient);
+  box-shadow: var(--ui5mh-glow);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMSwt .sapMSwtText {
+  display: none;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMSwt .sapMSwtHandle {
+  /* !important: the dark theme paints the handle per state with more specific rules */
+  background: #fff !important;
+  border-color: transparent;
+  box-shadow: 0 0.0625rem 0.25rem rgba(0, 0, 0, 0.5);
+}
+
+/* ---- segmented button: a glass tray with a raised, brighter selected segment ------------------------------- */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMSegB {
+  background: var(--ui5mh-seg-tray);
+  box-shadow: inset 0 0 0 0.0625rem var(--ui5mh-seg-ring);
+  border-radius: 0.875rem;
+  padding: 0.125rem;
+  box-sizing: content-box;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMSegBBtn .sapMSegBBtnInnerWrapper {
+  background: transparent;
+  border-color: transparent !important;
+  border-radius: 0.6875rem;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMSegBBtn .sapMSegBBtnInner {
+  background: transparent;
+  border-color: transparent !important;
+  border-radius: 0.6875rem;
+  transition:
+    background-color 0.15s var(--ui5mh-ease),
+    box-shadow 0.15s var(--ui5mh-ease);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMSegBBtnSel .sapMSegBBtnInner {
+  background: var(--ui5mh-seg-selected);
+  color: var(--ui5mh-seg-selected-text);
+  box-shadow:
+    inset 0 0.0625rem 0 rgba(255, 255, 255, 0.3),
+    0 0.0625rem 0.25rem rgba(0, 0, 0, 0.4);
+}
+
+/* the tile footer sets line-height: normal itself and is a fixed 1rem high */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMTileCntFtrTxt {
+  line-height: 1.15;
+}
+
+/* toolbar designs: Info is tinted glass, Solid is plain glass (the dark theme paints them solid or not at all) */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMTB.sapMTB-Info-CTX {
+  background: rgba(10, 132, 255, 0.16);
+  box-shadow: inset 0 0 0 0.0625rem rgba(10, 132, 255, 0.35);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMTB.sapMTB-Solid-CTX {
+  background: var(--ui5mh-glass);
+  box-shadow: var(--ui5mh-ring);
+}
+
+/* the slider handle is a light glass bead (the dark theme paints it with a fixed dark grey) */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMSlider .sapMSliderHandle {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0.0625rem 0.25rem rgba(0, 0, 0, 0.5);
+}
+
+/* ---- wallpaper layers: glowing light on near-black and a fine grid, fixed behind the page --------------- */
+html[data-sap-ui-theme^='sap_modern_horizon']::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    /* crisp glossy orbs: orange to pink, violet and blue; the glass above blurs them where they overlap */
+    radial-gradient(circle 9rem at 86% 74%, #ffb347 0%, #ff4d8d 52%, rgba(255, 77, 141, 0) 53%),
+    radial-gradient(circle 5rem at 70% 14%, #ffc15e 0%, #ff6a5a 55%, rgba(255, 106, 90, 0) 56%),
+    radial-gradient(circle 7rem at 8% 70%, #8b6bff 0%, #4a3cff 55%, rgba(74, 60, 255, 0) 56%),
+    radial-gradient(circle 3.5rem at 40% 8%, #6fb4ff 0%, #2f6bff 55%, rgba(47, 107, 255, 0) 56%),
+    /* soft colour fields */ radial-gradient(42rem 34rem at 14% 22%, rgba(88, 70, 255, 0.55), transparent 68%),
+    radial-gradient(38rem 30rem at 86% 16%, rgba(210, 60, 200, 0.4), transparent 68%),
+    radial-gradient(46rem 36rem at 76% 86%, rgba(255, 70, 120, 0.42), transparent 68%),
+    radial-gradient(36rem 30rem at 12% 88%, rgba(30, 130, 255, 0.4), transparent 68%),
+    radial-gradient(28rem 22rem at 50% 48%, rgba(120, 60, 220, 0.25), transparent 68%);
+  animation: ui5mh-aurora 56s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon']::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(130, 170, 255, 0.07) 0.0625rem, transparent 0.0625rem),
+    linear-gradient(90deg, rgba(130, 170, 255, 0.07) 0.0625rem, transparent 0.0625rem);
+  background-size: 3.25rem 3.25rem;
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 38%, #000 25%, transparent 82%);
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 38%, #000 25%, transparent 82%);
+}
+
+@keyframes ui5mh-aurora {
+  from {
+    transform: translate3d(-2%, -1%, 0) rotate(0deg) scale(1);
+  }
+
+  to {
+    transform: translate3d(2%, 2%, 0) rotate(7deg) scale(1.1);
+  }
+}
+
+/* a segmented button inside a list row (for example the sort buttons of the column menu) is as tall as the row;
+   without room it touches the focus ring and the row edge */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sapMLIB .sapMSegB {
+  margin-block: 0.5rem;
+  margin-inline-end: 0.25rem;
+}
+/* ---- wallpaper layers: glowing light on near-black and a fine grid, fixed behind the page --------------- */
+html[data-sap-ui-theme^='sap_modern_horizon']::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--ui5mh-aurora);
+  animation: ui5mh-aurora 56s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon']::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--ui5mh-grid) 0.0625rem, transparent 0.0625rem),
+    linear-gradient(90deg, var(--ui5mh-grid) 0.0625rem, transparent 0.0625rem);
+  background-size: 3.25rem 3.25rem;
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 38%, #000 25%, transparent 82%);
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 38%, #000 25%, transparent 82%);
+}
+
+@keyframes ui5mh-aurora {
+  from {
+    transform: translate3d(-2%, -1%, 0) rotate(0deg) scale(1);
+  }
+
+  to {
+    transform: translate3d(2%, 2%, 0) rotate(7deg) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-sap-ui-theme^='sap_modern_horizon']::before {
+    animation: none;
+  }
+
+  html[data-sap-ui-theme^='sap_modern_horizon'] * {
+    transition-duration: 0.01ms !important;
+  }
+}

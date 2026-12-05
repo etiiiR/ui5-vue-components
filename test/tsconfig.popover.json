@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "include": ["../packages/ui5-vue/src/Ui5Popover.vue", "../packages/ui5-vue/src/useUi5PopoverBindings.ts", "components/popover.test.ts"],
+  "exclude": ["../node_modules", "../references", "../packages", "../src/auto-imports.d.ts", "../src/components.d.ts"]
+}

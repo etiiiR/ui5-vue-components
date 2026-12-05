@@ -1,0 +1,50 @@
+import { createMetadata, ui5ControlMetadata } from './ui5InputBaseMetadata'
+
+/** Public sap.m.CheckBox metadata from the pinned OpenUI5 1.153.0 source. */
+export const ui5CheckBoxMetadata = createMetadata(
+  'sap.m.CheckBox',
+  'sap.m',
+  ui5ControlMetadata,
+  {
+    selected: { name: 'selected', type: 'boolean', defaultValue: false, group: 'Data' },
+    partiallySelected: { name: 'partiallySelected', type: 'boolean', defaultValue: false, group: 'Data', since: '1.58' },
+    enabled: { name: 'enabled', type: 'boolean', defaultValue: true, group: 'Behavior' },
+    required: { name: 'required', type: 'boolean', defaultValue: false, group: 'Misc', since: '1.121' },
+    name: { name: 'name', type: 'string', defaultValue: null, group: 'Misc' },
+    text: { name: 'text', type: 'string', defaultValue: null, group: 'Data' },
+    textDirection: { name: 'textDirection', type: 'sap.ui.core.TextDirection', defaultValue: 'Inherit', group: 'Appearance' },
+    textAlign: { name: 'textAlign', type: 'sap.ui.core.TextAlign', defaultValue: 'Begin', group: 'Appearance' },
+    width: { name: 'width', type: 'sap.ui.core.CSSSize', defaultValue: '', group: 'Dimension' },
+    useEntireWidth: { name: 'useEntireWidth', type: 'boolean', defaultValue: false, group: 'Appearance', since: '1.52' },
+    activeHandling: { name: 'activeHandling', type: 'boolean', defaultValue: true, group: 'Misc' },
+    editable: { name: 'editable', type: 'boolean', defaultValue: true, group: 'Behavior', since: '1.25' },
+    valueState: { name: 'valueState', type: 'sap.ui.core.ValueState', defaultValue: 'None', group: 'Data', since: '1.38' },
+    valueStateText: { name: 'valueStateText', type: 'string', defaultValue: null, group: 'Misc', since: '1.74', visibility: 'hidden' },
+    displayOnly: { name: 'displayOnly', type: 'boolean', defaultValue: false, group: 'Behavior', since: '1.54' },
+    wrapping: { name: 'wrapping', type: 'boolean', defaultValue: false, group: 'Appearance', since: '1.54' },
+    highlightAccKeysRef: { name: 'highlightAccKeysRef', type: 'boolean', defaultValue: false, visibility: 'hidden' },
+    accesskey: { name: 'accesskey', type: 'string', defaultValue: '', visibility: 'hidden' },
+  },
+  {},
+  {
+    ariaDescribedBy: { name: 'ariaDescribedBy', type: 'sap.ui.core.Control', multiple: true, singularName: 'ariaDescribedBy' },
+    ariaLabelledBy: { name: 'ariaLabelledBy', type: 'sap.ui.core.Control', multiple: true, singularName: 'ariaLabelledBy' },
+  },
+  {
+    select: { name: 'select', type: 'sap.m.CheckBox.SelectEvent', parameters: { selected: { name: 'selected', type: 'boolean' } } },
+  },
+  {},
+  [
+    'getAccessibilityInfo',
+    'getFocusDomRef',
+    'getFormattedState',
+    'getFormFormattedValue',
+    'getFormValueProperty',
+    'getFormObservingProperties',
+    'getFormRenderAsControl',
+    'getFormDoNotAdjustWidth',
+    'getIdForLabel',
+    'focus',
+  ],
+  { stereotype: 'control', interfaces: ['sap.m.IToolbarInteractiveControl', 'sap.ui.core.IFormContent', 'sap.ui.core.ISemanticFormContent', 'sap.ui.core.IAccessKeySupport'] },
+)

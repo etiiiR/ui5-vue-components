@@ -1,0 +1,793 @@
+/*! Modified from OpenUI5 1.153.0 Horizon focus selectors (Apache-2.0). See OPENUI5-LICENSE.txt.
+    Run scripts/generate-modern-horizon-focus.mjs to regenerate. */
+.sapUiLocalBusyIndicator:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiUnifiedLegendItem:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalHead .sapUiCalHeadB:focus::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalHead .sapUiCalHeadNext:focus::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalHead .sapUiCalHeadPrev:focus::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalHead .sapUiCalHeadB:focus-visible::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalHead .sapUiCalHeadNext:focus-visible::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalHead .sapUiCalHeadPrev:focus-visible::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalMonthPicker .sapUiCalItem:focus::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalYearPicker .sapUiCalItem:focus::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalItem:focus>.sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible>.sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalMonthPicker .sapUiCalItem:focus-visible::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalYearPicker .sapUiCalItem:focus-visible::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalItem:focus:not(.sapUiCalItemNow):not(.sapUiCalItemSel) .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible:not(.sapUiCalItemNow):not(.sapUiCalItemSel) .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalItem:focus.sapUiCalItemNow .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemNow .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalItem:focus.sapUiCalItemSel .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemSel .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalItem:focus.sapUiCalItemSelStart .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemSelStart .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalItem:focus.sapUiCalItemSelEnd .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemSelEnd .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalMonthSecType .sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible:not(.sapUiCalItemNow):not(.sapUiCalItemSel) .sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalMonthSecType .sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemSel .sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalMonthSecType .sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemSelStart .sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalMonthSecType .sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemSelEnd .sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalMonthSecType .sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemSelBetween:not(.sapUiCalItemSel) .sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalMonthSecType .sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemNow .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalMonthSecType .sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemNow.sapUiCalItemSel .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalMonthSecType .sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemNow.sapUiCalItemSelStart .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalMonthSecType .sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemNow.sapUiCalItemSelEnd .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalMonthSecType .sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemNow.sapUiCalItemSelBetween:not(.sapUiCalItemSel) .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalMonthSecType .sapUiCalItem:focus:not(.sapUiCalItemNow):not(.sapUiCalItemSel) .sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalMonthSecType .sapUiCalItem:focus.sapUiCalItemSel .sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalMonthSecType .sapUiCalItem:focus.sapUiCalItemSelStart .sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalMonthSecType .sapUiCalItem:focus.sapUiCalItemSelEnd .sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalMonthSecType .sapUiCalItem:focus.sapUiCalItemSelBetween:not(.sapUiCalItemSel) .sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalMonthSecType .sapUiCalItem:focus.sapUiCalItemNow .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalMonthSecType .sapUiCalItem:focus.sapUiCalItemNow.sapUiCalItemSel .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalMonthSecType .sapUiCalItem:focus.sapUiCalItemNow.sapUiCalItemSelStart .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalMonthSecType .sapUiCalItem:focus.sapUiCalItemNow.sapUiCalItemSelEnd .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalMonthSecType .sapUiCalItem:focus.sapUiCalItemNow.sapUiCalItemSelBetween:not(.sapUiCalItemSel) .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiSizeCozy .sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow.sapUiCalItemSelBetween .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiSizeCompact .sapUiCalItem.sapUiCalItemNow:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemSelBetween .sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiSizeCompact .sapUiCalItem.sapUiCalItemNow:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemSelBetween.sapUiCalItemSel .sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiSizeCompact .sapUiCalItem.sapUiCalItemNow:focus.sapUiCalItemSelBetween .sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiSizeCompact .sapUiCalItem.sapUiCalItemNow:focus-visible.sapUiCalItemSelBetween .sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiSizeCompact .sapUiCalItem.sapUiCalItemNow:focus.sapUiCalItemSelBetween.sapUiCalItemSel .sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiSizeCompact .sapUiCalItem.sapUiCalItemNow:focus-visible.sapUiCalItemSelBetween.sapUiCalItemSel .sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemSelBetween .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemSelBetween.sapUiCalItemSel .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemSelBetween:not(.sapUiCalItemSel) .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow:focus.sapUiCalItemSelBetween .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow:focus-visible.sapUiCalItemSelBetween .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow:focus.sapUiCalItemSelBetween.sapUiCalItemSel .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow:focus-visible.sapUiCalItemSelBetween.sapUiCalItemSel .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow:focus.sapUiCalItemSelBetween:not(.sapUiCalItemSel) .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiSizeCompact .sapUiCalMonthSecType .sapUiCalItem.sapUiCalItemNow:focus-visible.sapUiCalItemSelBetween:not(.sapUiCalItemSel) .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiSizeCompact .sapUiUnifiedLegendItem:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiSizeCompact.sapUiUnifiedLegendItem:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapUiCalendarApp:focus>.sapUiCalendarAppCont::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiCalendarApp:not(.sapUiCalItemFocusFromTouch):focus-visible>.sapUiCalendarAppCont::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUnifiedColorPicker .sapMSliderInner .sapMSliderHandle:focus::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMFocus.sapMInputBase.sapUiFupButtonOnly .sapMInputBaseContentWrapper:not(.sapMInputBaseDisabledWrapper)::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sap-desktop .sapMColorPalette .sapMBtn:focus::after {
+  inset: 0;
+  border-radius: inherit;
+}
+html:not(.sap-phone) .sapMColorPalette .sapMColorPaletteSquare:focus::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html:not(.sap-phone) .sapMColorPalette .sapMColorPaletteSquare:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-phone .sapMColorPalette .sapMBtn:focus-visible::after {
+  inset: 0;
+  border-radius: inherit;
+}
+html.sap-phone .sapMColorPalette .sapMColorPaletteSquare:focus-visible:not(.sapMColorPaletteSquareSelected)::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-phone .sapMColorPalette .sapMColorPaletteSquare:focus-visible:not(.sapMColorPaletteSquareSelected)::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMDialog:has(.sapMDialogDragAndResizeHandler:focus)::before {
+  inset: 0;
+  border-radius: inherit;
+}
+.sapMGTContentPlaceholder:focus::before {
+  inset: 0;
+  border-radius: inherit;
+}
+.sapMGT.sapMGTOneByOne.HighContrastTile:focus:not(:active)::before {
+  inset: 0;
+  border-radius: inherit;
+}
+html.sap-desktop .sapMITBItem:not(.sapUiDnDDragging):focus .sapMITBFilterIcon::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMITBTextOnly .sapMITBHead .sapMITBItem:not(.sapUiDnDDragging):focus .sapMITBText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMITBItem:not(.sapUiDnDDragging):focus.sapMITBAll::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMITHStartOverflow .sapMITBItem:not(.sapUiDnDDragging):focus::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMITHEndOverflow .sapMITBItem:not(.sapUiDnDDragging):focus::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMITHStartOverflow .sapMITBItem:not(.sapUiDnDDragging):active:focus::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMITHEndOverflow .sapMITBItem:not(.sapUiDnDDragging):active:focus::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMITBSelectItem:focus::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMFocus.sapMInputBase .sapMInputBaseContentWrapper:not(.sapMInputBaseDisabledWrapper)::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMNLGroup:focus .sapMNLGroupHeader::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMNLI:focus::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMObjectNumberActive:focus .sapMObjectNumberInner::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMObjectNumberActive:focus-visible .sapMObjectNumberInner::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMObjectNumberActive:focus.sapMObjectNumberInverted .sapMObjectNumberInner::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMObjectNumberActive:focus-visible.sapMObjectNumberInverted .sapMObjectNumberInner::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMObjectNumberActive:focus.sapMObjectNumberLarge.sapMObjectNumberInverted .sapMObjectNumberInner::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMObjectNumberActive:focus-visible.sapMObjectNumberLarge.sapMObjectNumberInverted .sapMObjectNumberInner::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMObjectNumberInverted .sapMObjectNumberInner::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMObjStatusActive:focus .sapMObjStatusLink::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMObjStatusActive:focus-visible .sapMObjStatusLink::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMObjStatusActive:focus.sapMObjectStatusLarge.sapMObjStatusInverted .sapMObjStatusLink::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMObjStatusActive:focus-visible.sapMObjectStatusLarge.sapMObjStatusInverted .sapMObjStatusLink::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMListTblHasPopin .sapMObjStatusActive:focus .sapMObjStatusLink::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMListTblHasPopin .sapMObjStatusActive:focus-visible .sapMObjStatusLink::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMPlanCal .sapMTblCellFocusable.sapMPlanCalAppRow:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMPlanCal .sapMTblCellFocusable.sapMPlanCalAppRow:focus-visible::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMPlanCal .sapMLIBFocusable:focus.sapMListTblRow:not(.sapMTableRowCustomFocus)::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMPlanCal .sapMLIBFocusable:focus-visible.sapMListTblRow:not(.sapMTableRowCustomFocus)::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMSliderProgress:focus::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMFocus>.sapMSFF::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMSinglePCBlockersRow>.sapMSinglePCBlockersColumns>.sapMSinglePCBlockersColumn:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMSinglePCGridContent .sapMSinglePCColumns .sapMSinglePCRow:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMSinglePCBlockersRow>.sapMSinglePCBlockersColumns>.sapMSinglePCBlockersColumn:focus-visible::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMSinglePCGridContent .sapMSinglePCColumns .sapMSinglePCRow:focus-visible::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMSinglePCAppointmentWrap.sapUiCalendarRowApps:focus .sapUiCalendarAppCont::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMSinglePCAppointmentWrap.sapUiCalendarRowApps:focus-visible .sapUiCalendarAppCont::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMSPCMonthDay.sapMSPCMonthDayToday:focus .sapMSPCMonthNowMarker::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMSPCMonthDay:not(.sapUiCalItemFocusFromTouch).sapMSPCMonthDayToday:focus-visible .sapMSPCMonthNowMarker::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMSPCMonthDay:not(.sapMSPCMonthDayToday):focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMSPCMonthDay:not(.sapUiCalItemFocusFromTouch):not(.sapMSPCMonthDayToday):focus-visible::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMSliderHandle:focus::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMSB:focus .sapMSBInner:not(.sapMSBInnerDisabled)::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMStepInput:focus .sapMInputBaseContentWrapper:not(.sapMInputBaseReadonlyWrapper):not(.sapMStepInputReadOnly)::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMTabStrip .sapMTSTabsContainer .sapMTSTabs .sapMTabStripItem:focus::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMBtn:not(.sapMBtnFocusFromTouch):focus-visible>.sapMFocusable:not(.sapMBadgeIndicator)::before {
+  inset: 0;
+  border-radius: inherit;
+}
+html.sap-desktop .sapMBtn:focus>.sapMFocusable:not(.sapMBadgeIndicator)::before {
+  inset: 0;
+  border-radius: inherit;
+}
+.sapMBtn:not(.sapMBtnFocusFromTouch):focus-visible>.sapMBtnEmphasized.sapMFocusable:not(.sapMBtnActive):not(.sapMToggleBtnPressed):not(.sapMBadgeIndicator)::before {
+  border-radius: inherit;
+}
+.sapMBtn:not(.sapMBtnFocusFromTouch):focus-visible>.sapMBtnCritical.sapMFocusable:not(.sapMBtnActive):not(.sapMBadgeIndicator)::before {
+  border-radius: inherit;
+}
+.sapMBtn:not(.sapMBtnFocusFromTouch):focus-visible>.sapMBtnNegative.sapMFocusable:not(.sapMBtnActive):not(.sapMBadgeIndicator)::before {
+  border-radius: inherit;
+}
+.sapMBtn:not(.sapMBtnFocusFromTouch):focus-visible>.sapMBtnSuccess.sapMFocusable:not(.sapMBtnActive):not(.sapMBadgeIndicator)::before {
+  border-radius: inherit;
+}
+html.sap-desktop .sapMBtn:focus>.sapMBtnEmphasized.sapMFocusable:not(.sapMBtnActive):not(.sapMToggleBtnPressed):not(.sapMBadgeIndicator)::before {
+  border-radius: inherit;
+}
+html.sap-desktop .sapMBtn:focus>.sapMBtnCritical.sapMFocusable:not(.sapMBtnActive):not(.sapMBadgeIndicator)::before {
+  border-radius: inherit;
+}
+html.sap-desktop .sapMBtn:focus>.sapMBtnNegative.sapMFocusable:not(.sapMBtnActive):not(.sapMBadgeIndicator)::before {
+  border-radius: inherit;
+}
+html.sap-desktop .sapMBtn:focus>.sapMBtnSuccess.sapMFocusable:not(.sapMBtnActive):not(.sapMBadgeIndicator)::before {
+  border-radius: inherit;
+}
+.sapMCb:focus::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMCb.sapMCbHasLabel:focus::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html:not(.sap-phone) .sapMColorPalette .sapMColorPaletteSquare:focus:hover::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html:not(.sap-phone) .sapMColorPalette .sapMColorPaletteSquare:focus.sapMColorPaletteSquareSelected::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html:not(.sap-phone) .sapMColorPalette .sapMColorPaletteSquare:focus:hover::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html:not(.sap-phone) .sapMColorPalette .sapMColorPaletteSquare:focus.sapMColorPaletteSquareSelected::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sap-desktop html:not(.sap-phone) .sapMColorPalette .sapMBtn:focus::after {
+  border-radius: inherit;
+}
+.sapMColorPalette .sapMColorPaletteSquare:focus-visible:not(.sapMColorPaletteSquareSelected)::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMColorPalette .sapMColorPaletteSquare:focus-visible:not(.sapMColorPaletteSquareSelected):hover::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMColorPalette .sapMColorPaletteSquare:focus-visible:not(.sapMColorPaletteSquareSelected):hover::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMColorPalette .sapMBtn:focus-visible::after {
+  border-radius: inherit;
+}
+html.sap-desktop .sapMGenericTag:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiMedia-GenericTileDeviceSet-large .sapMGT.sapMGTLineMode:not(.sapMGTDisabled):focus .sapMGTLineStyleHelperInner::before {
+  inset: 0;
+  border-radius: inherit;
+}
+.sapUiMedia-GenericTileDeviceSet-large .sapMGT.sapMGTLineMode:not(.sapMGTDisabled).sapMGTLineModePress .sapMGTLineStyleHelperInner::before {
+  inset: 0;
+  border-radius: inherit;
+}
+.sapMGT.sapMGTBackgroundImage:focus .sapMGTFocusDiv::after {
+  inset: 0;
+  border-radius: inherit;
+}
+.sapMGT.sapMGTBackgroundImage:active .sapMGTFocusDiv::after {
+  inset: 0;
+  border-radius: inherit;
+}
+html.sap-desktop .sapMOHRIcon.sapMPointer .sapUiIcon.sapUiIconPointer:focus::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMOHRIcon.sapMPointer .sapUiIcon.sapUiIconPointer:focus-visible::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMObjStatusActive:not(.sapMObjStatusInverted):focus .sapMObjStatusLink::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMObjStatusActive.sapMObjStatusInverted:focus .sapMObjStatusLink::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMObjStatusActive.sapMObjStatusInverted.sapMObjectStatusLarge:focus .sapMObjStatusLink::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-phone .sapMObjStatusActive:not(.sapMObjStatusInverted):focus-visible .sapMObjStatusLink::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-tablet .sapMObjStatusActive:not(.sapMObjStatusInverted):focus-visible .sapMObjStatusLink::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-phone .sapMObjStatusActive.sapMObjStatusInverted:focus-visible .sapMObjStatusLink::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-tablet .sapMObjStatusActive.sapMObjStatusInverted:focus-visible .sapMObjStatusLink::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-phone .sapMObjStatusActive.sapMObjStatusInverted.sapMObjectStatusLarge:focus-visible .sapMObjStatusLink::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-tablet .sapMObjStatusActive.sapMObjStatusInverted.sapMObjectStatusLarge:focus-visible .sapMObjStatusLink::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMPlanCal .sapUiCalItem:focus.sapUiCalItemNow .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMPlanCal .sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemNow .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMPlanCal .sapUiCalItem:focus.sapUiCalItemSel .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMPlanCal .sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemSel .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMPlanCal .sapUiCalItem:focus.sapUiCalItemSelStart .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMPlanCal .sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemSelStart .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMPlanCal .sapUiCalItem:focus.sapUiCalItemSelEnd .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMPlanCal .sapUiCalItem:not(.sapUiCalItemFocusFromTouch):focus-visible.sapUiCalItemSelEnd .sapUiCalItemText::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMRb:focus::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMSegBBtn:first-child.sapMSegBBtnFocusable:focus .sapMSegBBtnInner::after {
+  border-radius: inherit;
+}
+.sapMSegBBtn:first-child.sapMSegBBtnFocusable:not(.sapMBtnFocusFromTouch):focus-visible .sapMSegBBtnInner::after {
+  border-radius: inherit;
+}
+html.sap-desktop .sapMSegBBtn.sapMSegBtnLastVisibleButton.sapMSegBBtnFocusable:focus .sapMSegBBtnInner::after {
+  border-radius: inherit;
+}
+.sapMSegBBtn.sapMSegBtnLastVisibleButton.sapMSegBBtnFocusable:not(.sapMBtnFocusFromTouch):focus-visible .sapMSegBBtnInner::after {
+  border-radius: inherit;
+}
+html.sap-desktop .sapMSegBBtnFocusable:focus .sapMSegBBtnInner::after {
+  border-radius: inherit;
+}
+.sapMSegBBtnFocusable:not(.sapMBtnFocusFromTouch):focus-visible .sapMSegBBtnInner::after {
+  border-radius: inherit;
+}
+html.sap-desktop .sapMSegB.sapMSegBIcons .sapMSegBBtn.sapMSegBBtnFocusable:not(.sapMSegBtnLastVisibleButton):focus .sapMSegBBtnInner::after {
+  border-radius: inherit;
+}
+.sapMSegB.sapMSegBIcons .sapMSegBBtn.sapMSegBBtnFocusable:not(.sapMSegBtnLastVisibleButton):not(.sapMBtnFocusFromTouch):focus-visible .sapMSegBBtnInner::after {
+  border-radius: inherit;
+}
+html.sap-desktop .sapMSegB.sapMSegBIcons .sapMSegBBtn.sapMSegBBtnFocusable:first-child:focus .sapMSegBBtnInner::after {
+  border-radius: inherit;
+}
+.sapMSegB.sapMSegBIcons .sapMSegBBtn.sapMSegBBtnFocusable:first-child:not(.sapMBtnFocusFromTouch):focus-visible .sapMSegBBtnInner::after {
+  border-radius: inherit;
+}
+.sapMSelectListItemBase:focus-visible::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMSelectListItemBase:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMSltPicker-CTX .sapMSelectListItemBaseSelected::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMComboBoxBasePicker-CTX .sapMSelectListItemBaseSelected::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMSinglePCGrid .sapUiCalItem.sapUiCalItemSel:not(.sapUiCalItemSelBetween)>.sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMSinglePCGrid .sapUiCalItem.sapUiCalItemSel:focus::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMSinglePCGrid .sapUiCalItem:not(.sapUiCalItemFocusFromTouch).sapUiCalItemSel:focus-visible::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMSinglePCGrid .sapUiCalItem.sapUiCalItemSel:focus>.sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMSinglePCGrid .sapUiCalItem.sapUiCalItemSel:focus-visible>.sapUiCalItemText::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMST:focus .sapMSTFocusDiv::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMST:active .sapMSTFocusDiv::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMSB.sapMSBEmphasized:focus .sapMBtnActive.sapMFocusable:not(.sapMBadgeIndicator)::before {
+  inset: 0;
+  border-radius: inherit;
+}
+html.sap-desktop .sapMSwtCont:focus::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMSwtCont:focus-visible::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMTC .sapMTCScroller:focus::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapMTC .sapMTile:focus-visible::before {
+  border-radius: inherit;
+}
+.sapMTC .sapMCustomTile:focus-visible::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMTC .sapMTile:focus::before {
+  border-radius: inherit;
+}
+html.sap-desktop .sapMTC .sapMCustomTile:focus::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMBtn:focus>.sapMToggleBtnPressed.sapMBtnEmphasized.sapMFocusable:not(.sapMBtnActive):not(.sapMToggleBtnPressed):not(.sapMBadgeIndicator)::before {
+  border-radius: inherit;
+}
+html.sap-desktop .sapMBtn:focus>.sapMToggleBtnPressed.sapMBtnCritical.sapMFocusable:not(.sapMBtnActive):not(.sapMBadgeIndicator)::before {
+  border-radius: inherit;
+}
+html.sap-desktop .sapMBtn:focus>.sapMToggleBtnPressed.sapMBtnNegative.sapMFocusable:not(.sapMBtnActive):not(.sapMBadgeIndicator)::before {
+  border-radius: inherit;
+}
+html.sap-desktop .sapMBtn:focus>.sapMToggleBtnPressed.sapMBtnSuccess.sapMFocusable:not(.sapMBtnActive):not(.sapMBadgeIndicator)::before {
+  border-radius: inherit;
+}
+.sapMToken:not(.sapMTokenFocusFromTouch):focus-visible::after {
+  border-radius: inherit;
+}
+html.sap-desktop .sapMToken:focus::after {
+  border-radius: inherit;
+}
+.sapUiResponsiveSplitterPaginatorButton:focus::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiLoSplitter>.sapUiLoSplitterBar:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiLoSplitter>.sapUiLoSplitterOverlay .sapUiLoSplitterOverlayBar:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapFCard.sapFCardFocus:focus::before {
+  inset: 0;
+  border-radius: inherit;
+}
+.sapFCard.sapFCardFocusFullCard:has(.sapFCardHeader:not(.sapFCardHeaderToolbarFocused):focus-within)::before {
+  inset: 0;
+  border-radius: inherit;
+}
+ui-integration-card.sapFCardFocusFullCard>[data-sap-ui-area]>.sapFCard:has(.sapFCardHeader:not(.sapFCardHeaderToolbarFocused):focus-within)::before {
+  inset: 0;
+  border-radius: inherit;
+}
+.sapFCard .sapFCardContent .sapFCardContentPlaceholder:focus::before {
+  inset: 0;
+  border-radius: inherit;
+}
+html[data-sap-ui-browser^='ff'].sap-desktop .sapFDynamicPageTitle.sapFDynamicPageTitleFocus::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapFGridContainerItemWrapper:focus::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapFFCL>.sapFFCLColumnSeparator:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapFFCL>.sapFFCLOverlay>.sapFFCLOverlaySeparator:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapFGridList>.sapMListUl>.sapMLIBFocusable:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapFSP .sapFSPSplitterBar:focus-visible:not(:active)::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapFSP .sapFSPSide .sapFSPActionBarList .sapFSPItem:focus-visible::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapFSP .sapFSPSplitterBar:focus:not(:active)::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapFSP .sapFSPSide .sapFSPActionBarList .sapFSPItem:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUxAPAnchorBar .sapMSlt.sapMSltFocused:not(.sapMSltExpanded) .sapMSltIcon::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUxAPAnchorBar .sapMSlt.sapMSltFocused.sapMSltWithIcon:not(.sapMSltExpanded) .sapMSltArrow::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+html.sap-desktop .sapMBtnBase.sapMBtn.sapUxAPAnchorBarButton:focus::after {
+  border-radius: inherit;
+}
+.sapUxAPObjectPageSection:focus::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiTableCell:focus::before {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiTableHeightResizer:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiSizeCondensed .sapUiTableCell:focus::before {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapTntNL .sapTntNLI:not(.sapTntNLIFirstLevel.sapTntNLIInPopover.sapTntNLIUnselectable)[tabindex]:focus::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapTntNL .sapTntNLI:not(.sapTntNLIFirstLevel.sapTntNLIInPopover.sapTntNLIUnselectable) [tabindex]:focus::after {
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}
+.sapUiMdcListItem.sapMLIBFocusable:focus::after {
+  inset: 0;
+  border-radius: var(--ui5mh-focus-radius, 0.5rem);
+}

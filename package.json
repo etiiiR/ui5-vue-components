@@ -1,0 +1,308 @@
+{
+  "name": "@ui5-vue/components",
+  "type": "module",
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.30.2",
+  "description": "Vue 3 components that follow the UI5 control API and use the OpenUI5 Horizon theme.",
+  "author": "Etienne Roulet",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/etiiiR/ui5-vue-components-oss#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etiiiR/ui5-vue-components-oss.git"
+  },
+  "bugs": {
+    "url": "https://github.com/etiiiR/ui5-vue-components-oss/issues"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./package.json": "./package.json",
+    "./component-names.json": "./dist/component-names.json",
+    "./Ui5MacroSelectDialog.vue": {
+      "types": "./dist/types/packages/ui5-vue/src/Ui5MacroSelectDialog.vue.d.ts",
+      "import": "./dist/entries/Ui5MacroSelectDialog.vue.js"
+    },
+    "./odataTableColumns": {
+      "types": "./dist/types/packages/ui5-vue/src/odataTableColumns.d.ts",
+      "import": "./dist/entries/odataTableColumns.js"
+    },
+    "./ui5Column": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5Column.d.ts",
+      "import": "./dist/entries/ui5Column.js"
+    },
+    "./ui5ColumnResponsive": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5ColumnResponsive.d.ts",
+      "import": "./dist/entries/ui5ColumnResponsive.js"
+    },
+    "./ui5CssSize": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5CssSize.d.ts",
+      "import": "./dist/entries/ui5CssSize.js"
+    },
+    "./ui5DocumentEnvironment": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5DocumentEnvironment.d.ts",
+      "import": "./dist/entries/ui5DocumentEnvironment.js"
+    },
+    "./ui5FioriFloorplans": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5FioriFloorplans.d.ts",
+      "import": "./dist/entries/ui5FioriFloorplans.js"
+    },
+    "./ui5FlexibleColumnLayout": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5FlexibleColumnLayout.d.ts",
+      "import": "./dist/entries/ui5FlexibleColumnLayout.js"
+    },
+    "./ui5GridTableMessages": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5GridTableMessages.d.ts",
+      "import": "./dist/entries/ui5GridTableMessages.js"
+    },
+    "./ui5IconRegistry": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5IconRegistry.d.ts",
+      "import": "./dist/entries/ui5IconRegistry.js"
+    },
+    "./ui5Input": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5Input.d.ts",
+      "import": "./dist/entries/ui5Input.js"
+    },
+    "./ui5LazyComponents": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5LazyComponents.d.ts",
+      "import": "./dist/entries/ui5LazyComponents.js"
+    },
+    "./ui5ListBase": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5ListBase.d.ts",
+      "import": "./dist/entries/ui5ListBase.js"
+    },
+    "./ui5MdcGeomap": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5MdcGeomap.d.ts",
+      "import": "./dist/entries/ui5MdcGeomap.js"
+    },
+    "./ui5MessageView": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5MessageView.d.ts",
+      "import": "./dist/entries/ui5MessageView.js"
+    },
+    "./ui5NavigationPopover": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5NavigationPopover.d.ts",
+      "import": "./dist/entries/ui5NavigationPopover.js"
+    },
+    "./ui5ODataTableVariants": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5ODataTableVariants.d.ts",
+      "import": "./dist/entries/ui5ODataTableVariants.js"
+    },
+    "./ui5ODataV4Hierarchy": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5ODataV4Hierarchy.d.ts",
+      "import": "./dist/entries/ui5ODataV4Hierarchy.js"
+    },
+    "./ui5ObjectStatusLocale": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5ObjectStatusLocale.d.ts",
+      "import": "./dist/entries/ui5ObjectStatusLocale.js"
+    },
+    "./ui5ResponsiveTable": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5ResponsiveTable.d.ts",
+      "import": "./dist/entries/ui5ResponsiveTable.js"
+    },
+    "./ui5Table": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5Table.d.ts",
+      "import": "./dist/entries/ui5Table.js"
+    },
+    "./ui5TreeTable": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5TreeTable.d.ts",
+      "import": "./dist/entries/ui5TreeTable.js"
+    },
+    "./ui5UploadSetwithTable": {
+      "types": "./dist/types/packages/ui5-vue/src/ui5UploadSetwithTable.d.ts",
+      "import": "./dist/entries/ui5UploadSetwithTable.js"
+    },
+    "./useODataTableSettings": {
+      "types": "./dist/types/packages/ui5-vue/src/useODataTableSettings.d.ts",
+      "import": "./dist/entries/useODataTableSettings.js"
+    },
+    "./useUi5LazyComponent": {
+      "types": "./dist/types/packages/ui5-vue/src/useUi5LazyComponent.d.ts",
+      "import": "./dist/entries/useUi5LazyComponent.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "OPENUI5-LICENSE.txt",
+    "README.md",
+    "THIRDPARTY.md",
+    "UNICODE-LICENSE.txt",
+    "VITESSE-LICENSE.txt",
+    "dist",
+    "licenses"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "build-storybook": "node scripts/run-storybook.mjs build",
+    "cap": "npm --prefix cap start",
+    "cap:install": "npm --prefix cap install",
+    "cap:test": "npm --prefix cap test",
+    "deploy:storybook": "tsx scripts/deploy.ts --config deploy.storybook.config.ts --storybook",
+    "deploy:storybook:no-build": "tsx scripts/deploy.ts --config deploy.storybook.config.ts --storybook --no-build",
+    "lint": "eslint .",
+    "storybook": "node scripts/run-storybook.mjs dev -p 6006",
+    "test:package-consumer": "pnpm build:components && node scripts/smoke-consumer.mjs",
+    "docs:controls": "node scripts/generate-control-docs.mjs",
+    "test:package": "vite build --config vite.library.config.ts && node scripts/build-declarations.mjs && node scripts/smoke-all-consumer.mjs",
+    "test:popover-package": "pnpm build:components && node scripts/smoke-popover-consumer.mjs",
+    "test:popover-types": "vue-tsc --project test/tsconfig.popover.json",
+    "test:calendar-pixels": "node scripts/test-calendar-pixels.mjs",
+    "test:responsive-table-pixels": "node scripts/test-responsive-table-generic-pixels.mjs",
+    "test:timepicker-pixels": "node scripts/test-timepicker-pixels.mjs",
+    "test:time-picker-sliders-pixels": "node scripts/test-time-picker-sliders-pixels.mjs",
+    "test:combobox-text-field-pixels": "node scripts/test-combobox-text-field-pixels.mjs",
+    "test:combobox-pixels": "node scripts/test-combobox-pixels.mjs cozy",
+    "test:combobox-compact-pixels": "node scripts/test-combobox-pixels.mjs compact",
+    "test:grid-table-input-pixels": "node scripts/test-grid-table-input-pixels.mjs",
+    "test:grid-table-fixed-hidden-pixels": "node scripts/test-grid-table-fixed-hidden-pixels.mjs",
+    "test:grid-table-column-menu-pixels": "node scripts/test-grid-table-column-menu-pixels.mjs",
+    "test:grid-table-basic-pixels": "node scripts/test-grid-table-basic-pixels.mjs",
+    "test:grid-table-interactive-resizer-pixels": "node scripts/test-grid-table-interactive-resizer-pixels.mjs",
+    "test:grid-table-data-state-pixels": "node scripts/test-grid-table-data-state-pixels.mjs",
+    "test:grid-table-grouping-pixels": "node scripts/test-grid-table-grouping-pixels.mjs",
+    "test:select-value-state-pixels": "node scripts/test-select-value-state-pixels.mjs",
+    "test:select-groups-pixels": "node scripts/test-select-secondary-values-pixels.mjs grouped",
+    "test:select-secondary-values-pixels": "node scripts/test-select-secondary-values-pixels.mjs",
+    "test:select-secondary-values-compact-pixels": "node scripts/test-select-secondary-values-pixels.mjs secondary compact",
+    "test:select-readonly-secondary-pixels": "node scripts/test-select-secondary-values-pixels.mjs readonly-secondary",
+    "test:select-auto-width-pixels": "node scripts/test-select-secondary-values-pixels.mjs auto-width",
+    "test:select-icon-only-pixels": "node scripts/test-select-secondary-values-pixels.mjs icon-only",
+    "test:select-busy-pixels": "node scripts/test-select-secondary-values-pixels.mjs busy",
+    "test:select-wrapping-pixels": "node scripts/test-select-secondary-values-pixels.mjs wrapped",
+    "test:tokenizer-pixels": "node scripts/test-tokenizer-pixels.mjs",
+    "test:view-settings-dialog-pixels": "node scripts/test-view-settings-dialog-pixels.mjs",
+    "test:variant-management-pixels": "node scripts/compare-variant-management-trigger.mjs",
+    "test:variant-management-popover-pixels": "node scripts/compare-variant-management-trigger.mjs --popover",
+    "test:variant-management-manage-dialog-pixels": "node scripts/compare-variant-management-trigger.mjs --management",
+    "test:dialog-pixels": "node scripts/test-dialog-pixels.mjs",
+    "test:dialog-message-pixels": "node scripts/test-dialog-pixels.mjs --message",
+    "test:multi-combo-box-pixels": "node scripts/test-multi-combo-box-pixels.mjs",
+    "test:message-popover-pixels": "node scripts/test-message-popover-pixels.mjs",
+    "test:message-view-pixels": "node scripts/test-message-view-pixels.mjs",
+    "test:action-tile-package": "pnpm build:components && node scripts/smoke-action-tile-consumer.mjs",
+    "test:action-tile-pixels": "node scripts/test-action-tile-pixels.mjs",
+    "test:message-view-package": "pnpm build:components && node scripts/smoke-message-view-consumer.mjs",
+    "test:popover-pixels": "node scripts/test-popover-pixels.mjs",
+    "test:multi-input-pixels": "node scripts/test-multi-input-pixels.mjs",
+    "test:inputbase-hover": "node scripts/test-inputbase-hover.mjs",
+    "test:input-package": "pnpm build:components && node scripts/smoke-input-consumer.mjs",
+    "test:input-pixels": "node scripts/test-inputbase-hover.mjs --input",
+    "test:dynamic-page-scroll": "node scripts/test-dynamic-page-scroll.mjs",
+    "test:date-picker-visual": "node scripts/test-date-picker-visual.mjs",
+    "test:date-range-selection-visual": "node scripts/test-date-range-selection-visual.mjs",
+    "test:date-range-selection-package": "pnpm build:components && node scripts/smoke-date-range-selection-consumer.mjs",
+    "test:date-picker-highzoom-visual": "node scripts/test-date-picker-highzoom-visual.mjs",
+    "test:button-pixels": "node scripts/test-button-pixels.mjs",
+    "test:overflow-toolbar-toggle-button-pixels": "node scripts/test-button-pixels.mjs --overflow-toggle-only",
+    "test:overflow-toolbar-button-pixels": "node scripts/test-button-pixels.mjs --overflow-button-only",
+    "test:breadcrumbs-pixels": "node scripts/test-breadcrumbs-pixels.mjs",
+    "test:bar-pixels": "node scripts/test-bar-pixels.mjs",
+    "test:formatted-text-pixels": "node scripts/test-formatted-text-pixels.mjs",
+    "test:generic-tag-pixels": "node scripts/test-generic-tag-pixels.mjs",
+    "test:overflow-toolbar": "vitest run test/components/overflow-toolbar.test.ts",
+    "test:paging-button-pixels": "node scripts/test-paging-button-pixels.mjs",
+    "test:radio-button-pixels": "node scripts/test-radio-button-pixels.mjs",
+    "test:switch-pixels": "node scripts/test-switch-pixels.mjs",
+    "test:radio-button-group-pixels": "node scripts/test-radio-button-group-pixels.mjs",
+    "test:rating-indicator-pixels": "node scripts/test-rating-indicator-pixels.mjs",
+    "test:step-input-pixels": "node scripts/test-step-input-pixels.mjs",
+    "test:text-area-pixels": "node scripts/test-text-area-pixels.mjs",
+    "test:basic-controls-pixels": "node scripts/test-basic-controls-pixels.mjs",
+    "test:toolbar-separator-pixels": "node scripts/test-basic-controls-pixels.mjs --separator-only",
+    "test:toolbar-spacer-pixels": "node scripts/test-toolbar-spacer-pixels.mjs",
+    "test:menu-item-pixels": "node scripts/test-menu-item-pixels.mjs",
+    "test:menu-button-pixels": "node scripts/test-menu-button-pixels.mjs",
+    "test:numeric-content-pixels": "node scripts/test-numeric-content-pixels.mjs",
+    "test:overflow-toolbar-menu-button-pixels": "node scripts/test-menu-button-pixels.mjs --overflow-menu-button-only",
+    "test:image-content-pixels": "node scripts/test-basic-controls-pixels.mjs --image-content-only",
+    "test:image-pixels": "node scripts/test-basic-controls-pixels.mjs --image-only",
+    "test:news-content-pixels": "node scripts/test-basic-controls-pixels.mjs --news-content-only",
+    "test:feed-content-pixels": "node scripts/test-basic-controls-pixels.mjs --feed-content-only",
+    "test:tile-content-pixels": "node scripts/test-basic-controls-pixels.mjs --tile-content-only",
+    "test:generic-tile-pixels": "node scripts/test-generic-tile-pixels.mjs",
+    "test:custom-list-item-pixels": "node scripts/test-basic-controls-pixels.mjs --custom-list-item-only",
+    "test:list-pixels": "node scripts/test-list-pixels.mjs",
+    "test:link-pixels": "node scripts/test-basic-controls-pixels.mjs --link-only",
+    "test:link-tile-content-pixels": "node scripts/test-link-tile-content-pixels.mjs",
+    "test:action-tile-content-pixels": "node scripts/test-action-tile-content-pixels.mjs",
+    "test:illustration-pixels": "node scripts/test-illustration-pixels.mjs",
+    "test:illustrated-message-pixels": "node scripts/test-illustrated-message-pixels.mjs",
+    "test:segmented-button-pixels": "node scripts/test-segmented-button-pixels.mjs",
+    "test:wizard-step-pixels": "node scripts/test-wizard-step-pixels.mjs",
+    "test:object-status-pixels": "node scripts/test-basic-controls-pixels.mjs --object-status-only",
+    "test:object-attribute-pixels": "node scripts/test-basic-controls-pixels.mjs --object-attribute-only",
+    "test:object-identifier-pixels": "node scripts/test-basic-controls-pixels.mjs --object-identifier-only",
+    "test:object-marker-pixels": "node scripts/test-basic-controls-pixels.mjs --object-marker-only",
+    "test:label-pixels": "node scripts/test-basic-controls-pixels.mjs --label-only",
+    "test:text-pixels": "node scripts/test-basic-controls-pixels.mjs --text-only",
+    "test:message-strip-pixels": "node scripts/test-basic-controls-pixels.mjs --message-strip-only",
+    "test:vbox-pixels": "node scripts/test-basic-controls-pixels.mjs --vbox-only",
+    "test:hbox-pixels": "node scripts/test-basic-controls-pixels.mjs --hbox-only",
+    "typecheck": "node --max-old-space-size=8192 node_modules/vue-tsc/bin/vue-tsc.js --noEmit",
+    "test:carousel-pixels": "node scripts/test-carousel-pixels.mjs",
+    "build": "vite build --config vite.library.config.ts && node scripts/prepare-dist.mjs",
+    "build:components": "pnpm build",
+    "test": "vitest run",
+    "test:e2e": "cypress open",
+    "check:package": "node scripts/check-package.mjs && node scripts/verify-hyphenation-sources.mjs",
+    "check:source": "node scripts/check-release-source.mjs"
+  },
+  "peerDependencies": {
+    "@ui5-vue/core": "^0.1.0",
+    "@ui5-vue/odata": "^0.1.0",
+    "vue": "^3.5.0",
+    "vue-router": "^5.3.1"
+  },
+  "dependencies": {
+    "@vueuse/core": "catalog:frontend",
+    "dompurify": "catalog:frontend",
+    "hyphenopoly": "catalog:frontend"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "catalog:dev",
+    "@iconify-json/carbon": "catalog:dev",
+    "@sap-ux/deploy-tooling": "catalog:dev",
+    "@storybook/addon-docs": "catalog:dev",
+    "@storybook/vue3": "10.6.1",
+    "@storybook/vue3-vite": "catalog:dev",
+    "@types/node": "26.6.4",
+    "@unocss/eslint-config": "catalog:build",
+    "@vitejs/plugin-vue": "catalog:build",
+    "@vue-macros/volar": "catalog:dev",
+    "@vue/test-utils": "catalog:dev",
+    "chrome-remote-interface": "catalog:dev",
+    "cypress": "catalog:dev",
+    "cypress-vite": "catalog:dev",
+    "eslint": "catalog:dev",
+    "eslint-plugin-format": "catalog:dev",
+    "jsdom": "catalog:dev",
+    "pixelmatch": "catalog:dev",
+    "pngjs": "catalog:dev",
+    "react": "catalog:dev",
+    "react-dom": "catalog:dev",
+    "rollup": "catalog:build",
+    "storybook": "catalog:dev",
+    "tsx": "catalog:dev",
+    "typescript": "catalog:dev",
+    "unocss": "catalog:build",
+    "vite": "catalog:build",
+    "vitest": "catalog:dev",
+    "vue": "catalog:frontend",
+    "vue-router": "catalog:frontend",
+    "vue-tsc": "catalog:dev"
+  }
+}

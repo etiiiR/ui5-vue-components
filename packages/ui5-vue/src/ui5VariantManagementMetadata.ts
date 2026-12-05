@@ -1,0 +1,43 @@
+import { createMetadata, ui5ControlMetadata } from './ui5InputBaseMetadata'
+
+/** Public sap.m.VariantManagement metadata from the pinned OpenUI5 1.153.0 source. */
+export const ui5VariantManagementMetadata = createMetadata(
+  'sap.m.VariantManagement',
+  'sap.m',
+  ui5ControlMetadata,
+  {
+    supportDefault: { name: 'supportDefault', type: 'boolean', defaultValue: true, group: 'Misc' },
+    supportFavorites: { name: 'supportFavorites', type: 'boolean', defaultValue: true, group: 'Misc' },
+    supportApplyAutomatically: { name: 'supportApplyAutomatically', type: 'boolean', defaultValue: true, group: 'Misc' },
+    supportPublic: { name: 'supportPublic', type: 'boolean', defaultValue: true, group: 'Misc' },
+    supportContexts: { name: 'supportContexts', type: 'boolean', defaultValue: false, group: 'Misc' },
+    selectedKey: { name: 'selectedKey', type: 'string', defaultValue: '', group: 'Misc' },
+    defaultKey: { name: 'defaultKey', type: 'string', defaultValue: '', group: 'Misc' },
+    showSaveAs: { name: 'showSaveAs', type: 'boolean', defaultValue: true, group: 'Misc' },
+    creationAllowed: { name: 'creationAllowed', type: 'boolean', defaultValue: true, group: 'Misc' },
+    showFooter: { name: 'showFooter', type: 'boolean', defaultValue: true, group: 'Misc' },
+    modified: { name: 'modified', type: 'boolean', defaultValue: false, group: 'Misc' },
+    popoverTitle: { name: 'popoverTitle', type: 'string', defaultValue: '', group: 'Misc' },
+    inErrorState: { name: 'inErrorState', type: 'boolean', defaultValue: false, group: 'Misc' },
+    level: { name: 'level', type: 'sap.ui.core.TitleLevel', defaultValue: 'Auto', group: 'Appearance' },
+    titleStyle: { name: 'titleStyle', type: 'sap.ui.core.TitleLevel', defaultValue: 'Auto', group: 'Appearance', since: '1.109' },
+    maxWidth: { name: 'maxWidth', type: 'sap.ui.core.CSSSize', defaultValue: '100%', group: 'Dimension', since: '1.109' },
+    _displayTextForExecuteOnSelectionForStandardVariant: { name: '_displayTextForExecuteOnSelectionForStandardVariant', type: 'string', defaultValue: '', visibility: 'hidden' },
+    _showAsText: { name: '_showAsText', type: 'boolean', defaultValue: false, visibility: 'hidden', since: '1.118' },
+    _selectStategyForSameItem: { name: '_selectStategyForSameItem', type: 'boolean', defaultValue: true, visibility: 'hidden' },
+    _standardKey: { name: '_standardKey', type: 'string', defaultValue: '', visibility: 'hidden' },
+    dynamicVariantsLoadedCallback: { name: 'dynamicVariantsLoadedCallback', type: 'function', visibility: 'hidden', bindable: false, since: '1.147' },
+  },
+  { items: { name: 'items', type: 'sap.m.VariantItem', multiple: true, singularName: 'item' } },
+  {},
+  {
+    save: { name: 'save', type: 'sap.ui.base.Event', parameters: { name: { name: 'name', type: 'string' }, overwrite: { name: 'overwrite', type: 'boolean' }, key: { name: 'key', type: 'string' }, execute: { name: 'execute', type: 'boolean' }, def: { name: 'def', type: 'boolean' }, public: { name: 'public', type: 'boolean' }, contexts: { name: 'contexts', type: 'object[]' }, tile: { name: 'tile', type: 'boolean' } } },
+    cancel: { name: 'cancel', type: 'sap.ui.base.Event', parameters: {} },
+    manageCancel: { name: 'manageCancel', type: 'sap.ui.base.Event', parameters: {} },
+    manage: { name: 'manage', type: 'sap.ui.base.Event', parameters: { renamed: { name: 'renamed', type: 'sap.m.VariantManagementRename[]' }, deleted: { name: 'deleted', type: 'string[]' }, exe: { name: 'exe', type: 'sap.m.VariantManagementExe[]' }, fav: { name: 'fav', type: 'sap.m.VariantManagementFav[]' }, def: { name: 'def', type: 'string' }, contexts: { name: 'contexts', type: 'object[]' } } },
+    select: { name: 'select', type: 'sap.ui.base.Event', parameters: { key: { name: 'key', type: 'string' } } },
+  },
+  {},
+  ['getCurrentVariantKey', 'setCurrentVariantKey', 'getSelectedVariantText', 'getStandardVariantKey', 'setStandardVariantKey', 'getItemByKey', 'getFocusDomRef', 'setModified', 'openSaveAsDialog', 'openManagementDialog', 'getManageDialog', 'destroyManageDialog', 'getOverflowToolbarConfig'],
+  { stereotype: 'control', defaultAggregationName: 'items', interfaces: ['sap.ui.core.IShrinkable', 'sap.m.IOverflowToolbarContent', 'sap.m.IToolbarInteractiveControl'] },
+)

@@ -1,0 +1,139 @@
+/**
+ * Modern Horizon Light: frosted-glass cards float over a light pastel wallpaper (periwinkle, lilac and soft cyan with
+ * white orbs), with white rim light on every edge, large radii and soft indigo shadows.
+ *
+ * Loaded on top of the light theme by applyUi5Theme('sap_modern_horizon_light'), like the other themes.
+ * - sap_modern_horizon.shared.css has the structure that both glass themes share.
+ * - This file has the light values: glass, text, accent, buttons, fields and the wallpaper.
+ * Every rule is scoped to the theme, so nothing leaks into the other themes.
+ */
+@import './sap_modern_horizon.shared.css';
+
+html.sapUiTheme-sap_modern_horizon_light {
+  /* surfaces are white at medium alpha over the pastel wallpaper, with a bright sheen from the top left */
+  --ui5mh-glass: rgba(255, 255, 255, 0.46);
+  --ui5mh-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.1) 62%);
+  --ui5mh-glass-strong: rgba(255, 255, 255, 0.68);
+  /* a stuck header hides rows scrolling under it; the nested blur does not reach them inside a glass card, so it is nearly opaque */
+  --ui5mh-glass-sticky: rgba(255, 255, 255, 0.88);
+  --ui5mh-rim: rgba(255, 255, 255, 0.85);
+  --ui5mh-hairline: rgba(70, 80, 140, 0.14);
+  --ui5mh-highlight: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.95);
+  --ui5mh-ring: inset 0 0 0 0.0625rem var(--ui5mh-rim);
+  --ui5mh-shadow-sm: 0 0.125rem 0.625rem rgba(60, 70, 150, 0.12);
+  --ui5mh-shadow-md: 0 0.5rem 1.75rem rgba(60, 70, 150, 0.18);
+  --ui5mh-shadow-lg: 0 1.5rem 4rem rgba(60, 70, 150, 0.28), 0 0.125rem 0.5rem rgba(60, 70, 150, 0.1);
+  --ui5mh-accent: #007aff;
+  --ui5mh-accent-gradient: linear-gradient(135deg, #2f8bff 0%, #6f6bff 100%);
+  --ui5mh-accent-soft: #0a64d6;
+  --ui5mh-glow: 0 0.25rem 1.25rem rgba(80, 110, 255, 0.4);
+  background-color: #d9e2ff;
+  background-image: linear-gradient(160deg, #c9d9ff 0%, #e3d5ff 50%, #cdeaff 100%);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(60, 70, 130, 0.35) transparent;
+  --sapTextColor: #1c1d33;
+  --sapTitleColor: #12132a;
+  --sapContent_LabelColor: rgba(40, 44, 90, 0.7);
+  --sapContent_NonInteractiveIconColor: rgba(40, 44, 90, 0.7);
+  --sapBrandColor: #007aff;
+  --sapHighlightColor: #0062d6;
+  --sapSelectedColor: #0062d6;
+  --sapLinkColor: var(--ui5mh-accent-soft);
+  --sapList_AlternatingBackground: rgba(80, 90, 170, 0.06);
+  --sapList_Hover_Background: rgba(80, 90, 170, 0.09);
+  --sapList_Active_Background: rgba(80, 90, 170, 0.16);
+  --sapList_SelectionBackgroundColor: rgba(0, 122, 255, 0.14);
+  --sapHoverColor: rgba(80, 90, 170, 0.1);
+  --sapActiveColor: rgba(80, 90, 170, 0.18);
+  --sapContent_FocusColor: #304d80;
+  --ui5mh-field-engaged: rgba(56, 68, 104, 0.55);
+  --sapContent_ForegroundBorderColor: rgba(60, 70, 130, 0.28);
+  --sapButton_Background: rgba(255, 255, 255, 0.7);
+  --sapButton_BorderColor: rgba(60, 70, 130, 0.22);
+  --sapButton_TextColor: #0a5ec8;
+  --sapButton_Hover_Background: rgba(255, 255, 255, 0.95);
+  --sapButton_Hover_BorderColor: rgba(60, 70, 130, 0.32);
+  --sapButton_Active_Background: rgba(0, 122, 255, 0.16);
+  --sapButton_Active_BorderColor: rgba(42, 60, 104, 0.33);
+  --sapButton_Lite_Active_BorderColor: transparent;
+  --sapButton_Emphasized_Background: #007aff;
+  --sapButton_Emphasized_BorderColor: #0a6fe0;
+  --sapButton_Emphasized_Hover_Background: #1a86ff;
+  --sapButton_Emphasized_Hover_BorderColor: #1a86ff;
+  --sapButton_Emphasized_Active_Background: #0062d6;
+  --sapButton_Emphasized_Active_BorderColor: #0062d6;
+  --sapButton_Emphasized_TextColor: #fff;
+  --sapButton_Accept_Background: rgba(48, 209, 88, 0.2);
+  --sapButton_Accept_BorderColor: rgba(30, 160, 70, 0.5);
+  --sapButton_Accept_Hover_Background: rgba(48, 209, 88, 0.3);
+  --sapButton_Accept_Hover_BorderColor: rgba(30, 160, 70, 0.7);
+  --sapButton_Reject_Background: rgba(255, 69, 58, 0.16);
+  --sapButton_Reject_BorderColor: rgba(220, 50, 45, 0.5);
+  --sapButton_Reject_Hover_Background: rgba(255, 69, 58, 0.26);
+  --sapButton_Reject_Hover_BorderColor: rgba(220, 50, 45, 0.7);
+  --sapButton_Attention_Background: rgba(255, 159, 10, 0.2);
+  --sapButton_Attention_BorderColor: rgba(220, 120, 0, 0.5);
+  --sapButton_Attention_Hover_Background: rgba(255, 159, 10, 0.3);
+  --sapButton_Attention_Hover_BorderColor: rgba(220, 120, 0, 0.7);
+  --sapButton_Neutral_Background: rgba(0, 122, 255, 0.14);
+  --sapButton_Neutral_BorderColor: rgba(0, 122, 255, 0.45);
+  --sapButton_Neutral_Hover_Background: rgba(0, 122, 255, 0.24);
+  --sapButton_Neutral_Hover_BorderColor: rgba(0, 122, 255, 0.65);
+  --sapButton_Lite_Hover_Background: rgba(80, 90, 170, 0.1);
+  --sapButton_Lite_Hover_BorderColor: transparent;
+  --sapField_Background: rgba(255, 255, 255, 0.72);
+  --sapField_BorderColor: rgba(60, 70, 130, 0.26);
+  --sapField_TextColor: #1c1d33;
+  --sapField_Shadow: inset 0 0 0 0.0625rem rgba(60, 70, 130, 0.22), 0 0.0625rem 0.125rem rgba(60, 70, 150, 0.06);
+  --sapField_Hover_Background: rgba(255, 255, 255, 0.9);
+  --sapField_Focus_Background: #fff;
+  --sapField_HelpBackground: rgba(255, 255, 255, 0.72);
+  /* status surfaces: tinted glass */
+  --sapInformationBackground: rgba(0, 122, 255, 0.14);
+  --sapErrorBackground: rgba(255, 59, 48, 0.14);
+  --sapWarningBackground: rgba(255, 149, 0, 0.16);
+  --sapSuccessBackground: rgba(52, 199, 89, 0.16);
+  --sapNeutralBackground: rgba(80, 90, 170, 0.12);
+  --ui5mh-selection: rgba(0, 122, 255, 0.28);
+  --ui5mh-scrim: rgba(50, 60, 130, 0.28);
+  --ui5mh-sheet-shadow: rgba(60, 70, 150, 0.4);
+  --ui5mh-shadow-btn: 0 0.0625rem 0.125rem rgba(60, 70, 150, 0.14);
+  --ui5mh-placeholder: rgba(60, 66, 110, 0.5);
+  --ui5mh-switch-off: rgba(110, 115, 150, 0.34);
+  --ui5mh-seg-tray: rgba(100, 108, 160, 0.18);
+  --ui5mh-seg-ring: rgba(255, 255, 255, 0.5);
+  --ui5mh-seg-selected: #fff;
+  --ui5mh-seg-selected-text: #1c1d33;
+  --ui5mh-grid: rgba(70, 90, 200, 0.08);
+  --ui5mh-chip: rgba(255, 255, 255, 0.7);
+  --ph-low: rgba(60, 70, 130, 0.07);
+  --ph-high: rgba(60, 70, 130, 0.14);
+  --ui5mh-scroll-thumb: rgba(60, 70, 130, 0.36);
+  --ui5mh-scroll-thumb-hover: rgba(60, 70, 130, 0.56);
+  --ui5mh-weekend: rgba(80, 90, 170, 0.09);
+  /* white and pastel orbs, then soft colour fields in periwinkle, lilac, cyan and pink */
+  --ui5mh-aurora:
+    radial-gradient(circle 12rem at 10% 80%, #fff 0%, rgba(255, 255, 255, 0.6) 55%, rgba(255, 255, 255, 0) 56%),
+    radial-gradient(circle 9rem at 88% 72%, #ffd3e8 0%, #ff9fcb 55%, rgba(255, 159, 203, 0) 56%),
+    radial-gradient(circle 8rem at 42% 4%, #aeeaff 0%, #6fd4ff 55%, rgba(111, 212, 255, 0) 56%),
+    radial-gradient(circle 4.5rem at 80% 12%, #fff 0%, rgba(255, 255, 255, 0.7) 55%, rgba(255, 255, 255, 0) 56%),
+    radial-gradient(42rem 34rem at 14% 22%, rgba(110, 130, 255, 0.5), transparent 68%),
+    radial-gradient(38rem 30rem at 86% 16%, rgba(196, 140, 255, 0.45), transparent 68%),
+    radial-gradient(46rem 36rem at 76% 86%, rgba(255, 150, 200, 0.4), transparent 68%),
+    radial-gradient(36rem 30rem at 12% 88%, rgba(90, 190, 255, 0.4), transparent 68%);
+}
+
+/* ---- fallbacks -------------------------------------------------------------------------------------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html.sapUiTheme-sap_modern_horizon_light {
+    --ui5mh-glass: rgba(255, 255, 255, 0.9);
+    --ui5mh-glass-strong: rgba(255, 255, 255, 0.96);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html.sapUiTheme-sap_modern_horizon_light {
+    --ui5mh-glass: rgba(255, 255, 255, 0.94);
+    --ui5mh-glass-strong: #fff;
+  }
+}

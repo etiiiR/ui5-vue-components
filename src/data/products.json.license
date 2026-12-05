@@ -1,0 +1,5 @@
+SPDX-FileCopyrightText: SAP SE or an SAP affiliate company and OpenUI5 contributors
+SPDX-License-Identifier: Apache-2.0
+
+Modified from the OpenUI5 responsive table test fixture. The Status field
+was changed on 45 rows for additional sample states. See README.md.

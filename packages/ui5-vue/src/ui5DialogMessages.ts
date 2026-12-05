@@ -1,0 +1,93 @@
+import type { Ui5MessageBundles } from '@ui5-vue/core/ui5Messages'
+
+/**
+ * Texts of Dialog and WizardStep. Maximize/Restore (without the shortcut hint, which stays in aria-keyshortcuts), Busy and
+ * Please wait follow the sap.m / sap.ui.core bundles of SAPUI5 1.153; the region and handle labels are translated for this library.
+ */
+export type Ui5DialogMessageKey
+  = | 'maximize' | 'restore' | 'header' | 'content' | 'actions'
+    | 'moveAndResize' | 'move' | 'resize' | 'handle' | 'busy' | 'pleaseWait'
+    | 'tabToMoveAndResize' | 'tabToMove' | 'tabToResize' | 'keysMoveAndResize' | 'keysMove' | 'keysResize' | 'resizeHandleTitle'
+
+export const ui5DialogMessages: Ui5MessageBundles<Ui5DialogMessageKey> = {
+  en: {
+    maximize: 'Maximize',
+    restore: 'Restore',
+    header: 'Header',
+    content: 'Content',
+    actions: 'Dialog actions',
+    moveAndResize: 'Drag and Resize Dialog',
+    move: 'Drag Dialog',
+    resize: 'Resize Dialog',
+    handle: 'Handle',
+    busy: 'Busy',
+    pleaseWait: 'Please wait',
+    tabToMoveAndResize: 'Tab to the end of dialog to reach drag and resize handle.',
+    tabToMove: 'Tab to the end of dialog to reach drag handle.',
+    tabToResize: 'Tab to the end of dialog to reach resize handle.',
+    keysMoveAndResize: 'Use arrow keys to move, Shift+arrow keys to resize',
+    keysMove: 'Use arrow keys to move',
+    keysResize: 'Use shift+arrow keys to resize',
+    resizeHandleTitle: 'Drag handle to resize (shift+arrow)',
+  },
+  de: {
+    maximize: 'Maximieren',
+    restore: 'Wiederherstellen',
+    header: 'Dialogkopf',
+    content: 'Dialoginhalt',
+    actions: 'Dialogaktionen',
+    moveAndResize: 'Dialog verschieben und Grösse ändern',
+    move: 'Dialog verschieben',
+    resize: 'Grösse des Dialogs ändern',
+    handle: 'Dialoggriff',
+    busy: 'Beschäftigt',
+    pleaseWait: 'Bitte warten',
+    tabToMoveAndResize: 'Mit der Tabulatortaste zum Ende des Dialogs wechseln, um den Griff zum Verschieben und Ändern der Grösse zu erreichen.',
+    tabToMove: 'Mit der Tabulatortaste zum Ende des Dialogs wechseln, um den Griff zum Verschieben zu erreichen.',
+    tabToResize: 'Mit der Tabulatortaste zum Ende des Dialogs wechseln, um den Griff zum Ändern der Grösse zu erreichen.',
+    keysMoveAndResize: 'Mit den Pfeiltasten verschieben, mit Umschalt+Pfeiltasten die Grösse ändern',
+    keysMove: 'Mit den Pfeiltasten verschieben',
+    keysResize: 'Mit Umschalt+Pfeiltasten die Grösse ändern',
+    resizeHandleTitle: 'Griff ziehen, um die Grösse zu ändern (Umschalt+Pfeiltaste)',
+  },
+  fr: {
+    maximize: 'Agrandir',
+    restore: 'Restaurer',
+    header: 'En-tête du dialogue',
+    content: 'Contenu du dialogue',
+    actions: 'Actions du dialogue',
+    moveAndResize: 'Déplacer et redimensionner le dialogue',
+    move: 'Déplacer le dialogue',
+    resize: 'Redimensionner le dialogue',
+    handle: 'Poignée du dialogue',
+    busy: 'Occupé',
+    pleaseWait: 'Veuillez patienter',
+    tabToMoveAndResize: 'Tabulez jusqu\'à la fin du dialogue pour atteindre la poignée de déplacement et de redimensionnement.',
+    tabToMove: 'Tabulez jusqu\'à la fin du dialogue pour atteindre la poignée de déplacement.',
+    tabToResize: 'Tabulez jusqu\'à la fin du dialogue pour atteindre la poignée de redimensionnement.',
+    keysMoveAndResize: 'Utilisez les touches fléchées pour déplacer, Maj+touches fléchées pour redimensionner',
+    keysMove: 'Utilisez les touches fléchées pour déplacer',
+    keysResize: 'Utilisez Maj+touches fléchées pour redimensionner',
+    resizeHandleTitle: 'Faites glisser la poignée pour redimensionner (Maj+flèche)',
+  },
+  it: {
+    maximize: 'Ingrandisci',
+    restore: 'Ripristina',
+    header: 'Intestazione della finestra di dialogo',
+    content: 'Contenuto della finestra di dialogo',
+    actions: 'Azioni della finestra di dialogo',
+    moveAndResize: 'Sposta e ridimensiona la finestra di dialogo',
+    move: 'Sposta la finestra di dialogo',
+    resize: 'Ridimensiona la finestra di dialogo',
+    handle: 'Maniglia della finestra di dialogo',
+    busy: 'Occupato',
+    pleaseWait: 'Attendere',
+    tabToMoveAndResize: 'Usa Tab fino alla fine della finestra di dialogo per raggiungere la maniglia di spostamento e ridimensionamento.',
+    tabToMove: 'Usa Tab fino alla fine della finestra di dialogo per raggiungere la maniglia di spostamento.',
+    tabToResize: 'Usa Tab fino alla fine della finestra di dialogo per raggiungere la maniglia di ridimensionamento.',
+    keysMoveAndResize: 'Usa i tasti freccia per spostare, Maiusc+tasti freccia per ridimensionare',
+    keysMove: 'Usa i tasti freccia per spostare',
+    keysResize: 'Usa Maiusc+tasti freccia per ridimensionare',
+    resizeHandleTitle: 'Trascina la maniglia per ridimensionare (Maiusc+freccia)',
+  },
+}

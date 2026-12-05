@@ -1,0 +1,40 @@
+import { createMetadata, ui5ControlMetadata } from './ui5InputBaseMetadata'
+
+export const ui5PageMetadata = createMetadata(
+  'sap.m.Page',
+  'sap.m',
+  ui5ControlMetadata,
+  {
+    title: { name: 'title', type: 'string', defaultValue: null, group: 'Data' },
+    titleLevel: { name: 'titleLevel', type: 'sap.ui.core.TitleLevel', defaultValue: 'Auto', group: 'Appearance' },
+    titleAlignment: { name: 'titleAlignment', type: 'sap.m.TitleAlignment', defaultValue: 'Auto', group: 'Misc' },
+    showNavButton: { name: 'showNavButton', type: 'boolean', defaultValue: false, group: 'Appearance' },
+    navButtonType: { name: 'navButtonType', type: 'sap.m.ButtonType', defaultValue: 'Back', group: 'Appearance', deprecatedSince: '1.20' },
+    showHeader: { name: 'showHeader', type: 'boolean', defaultValue: true, group: 'Appearance' },
+    showSubHeader: { name: 'showSubHeader', type: 'boolean', defaultValue: true, group: 'Appearance' },
+    navButtonText: { name: 'navButtonText', type: 'string', defaultValue: null, group: 'Misc', deprecatedSince: '1.20' },
+    navButtonTooltip: { name: 'navButtonTooltip', type: 'string', defaultValue: null, group: 'Misc' },
+    enableScrolling: { name: 'enableScrolling', type: 'boolean', defaultValue: true, group: 'Behavior' },
+    icon: { name: 'icon', type: 'sap.ui.core.URI', defaultValue: null, group: 'Appearance', deprecatedSince: '1.20' },
+    backgroundDesign: { name: 'backgroundDesign', type: 'sap.m.PageBackgroundDesign', defaultValue: 'Standard', group: 'Appearance' },
+    showFooter: { name: 'showFooter', type: 'boolean', defaultValue: true, group: 'Appearance' },
+    contentOnlyBusy: { name: 'contentOnlyBusy', type: 'boolean', defaultValue: false, group: 'Appearance' },
+    floatingFooter: { name: 'floatingFooter', type: 'boolean', defaultValue: false, group: 'Appearance' },
+  },
+  {
+    content: { name: 'content', type: 'sap.ui.core.Control', multiple: true, singularName: 'content' },
+    customHeader: { name: 'customHeader', type: 'sap.m.IBar', multiple: false },
+    footer: { name: 'footer', type: 'sap.m.IBar', multiple: false },
+    subHeader: { name: 'subHeader', type: 'sap.m.IBar', multiple: false },
+    headerContent: { name: 'headerContent', type: 'sap.ui.core.Control', multiple: true, singularName: 'headerContent' },
+    landmarkInfo: { name: 'landmarkInfo', type: 'sap.m.PageAccessibleLandmarkInfo', multiple: false },
+  },
+  {},
+  {
+    navButtonTap: { name: 'navButtonTap', type: 'sap.ui.base.Event', deprecatedSince: '1.12.2' },
+    navButtonPress: { name: 'navButtonPress', type: 'sap.ui.base.Event' },
+  },
+  {},
+  ['getContent', 'getCustomHeader', 'getFooter', 'getSubHeader', 'getHeaderContent'],
+  { stereotype: 'control', defaultAggregationName: 'content' },
+)

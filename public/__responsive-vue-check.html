@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      #host {
+        padding: 8rem;
+      }
+    </style>
+    <script>
+      const q = new URLSearchParams(location.search)
+      if (q.has('phone'))
+        Object.defineProperty(navigator, 'userAgent', {
+          value:
+            'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+        })
+    </script>
+  </head>
+  <body class="sapUiBody">
+    <div id="host"></div>
+    <script type="module">
+      import {
+        createApp,
+        h,
+        ref,
+      } from '/node_modules/.cache/storybook/10.6.1/1c3385a5d25e538d10b518b310c74d3ca2690b6aaffeadccd74da79736171f86/sb-vite/deps/vue.js?v=bc475caf'
+      import P from '/src/components/Ui5ResponsivePopover.vue'
+      import B from '/src/components/Ui5Button.vue'
+      import T from '/src/components/Ui5Text.vue'
+      import Bar from '/src/components/Ui5Bar.vue'
+      import Title from '/src/components/Ui5Title.vue'
+      import Nav from '/src/components/Ui5NavContainer.vue'
+      import Page from '/src/components/Ui5Page.vue'
+      import '/packages/ui5-vue/src/style.css'
+      document.body.classList.add(q.has('compact') ? 'sapUiSizeCompact' : 'sapUiSizeCozy')
+      document.documentElement.classList.add('sap-desktop')
+      const p = ref(null),
+        button = ref(null),
+        nav = ref(null)
+      createApp({
+        setup: () => () =>
+          h('div', [
+            h(B, { id: 'popup-opener', ref: button, text: 'Open', onPress: () => p.value.openBy(button.value) }),
+            h(
+              P,
+              {
+                id: 'popup',
+                ref: p,
+                title: q.has('untitled') ? '' : 'Details',
+                placement: 'Bottom',
+                contentWidth: '22rem',
+                titleAlignment: 'Center',
+                showHeader: !q.has('nav'),
+              },
+              {
+                default: () =>
+                  q.has('nav')
+                    ? h(
+                        Nav,
+                        { ref: nav, pages: [{ id: 'first-page' }, { id: 'second-page' }] },
+                        {
+                          page: ({ page }) =>
+                            h(
+                              Page,
+                              {
+                                id: page.id,
+                                title: page.id === 'first-page' ? 'First' : 'Second',
+                                showNavButton: page.id === 'second-page',
+                                onNavButtonPress: () => nav.value.back(),
+                              },
+                              {
+                                default: () =>
+                                  page.id === 'first-page'
+                                    ? h(B, { text: 'Next', onPress: () => nav.value.to('second-page') })
+                                    : null,
+                              },
+                            ),
+                        },
+                      )
+                    : h(T, { text: 'Northwind Traders' }),
+                beginButton: () => h(B, { text: 'Accept' }),
+                endButton: () => h(B, { text: 'Cancel', onPress: () => p.value.close() }),
+                ...(q.has('custom')
+                  ? {
+                      customHeader: () =>
+                        h(
+                          Bar,
+                          {},
+                          {
+                            middle: () => h(Title, { text: 'Custom Header' }),
+                            right: () => h(B, { text: 'Existing' }),
+                          },
+                        ),
+                    }
+                  : {}),
+              },
+            ),
+          ]),
+      }).mount('#host')
+    </script>
+  </body>
+</html>

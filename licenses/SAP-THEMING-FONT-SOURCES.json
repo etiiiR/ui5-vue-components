@@ -1,0 +1,20 @@
+{
+  "source": "https://registry.npmjs.org/@sap-theming/theming-base-content/-/theming-base-content-11.35.1.tgz",
+  "sha512": "D2Z9sSlUO8FGHO5RZh70Jr1VsHrWxpbxCPK9gXqOP+dD27hzufSll8HCXRddi30uJmQ/oBQchCef0DKWSD/e8g==",
+  "sha256": {
+    "72-Regular.woff2": "c33e1916f644b2f0408ef6d01ee8dbb37a889b0f8d824bc961b43269b3abbf69",
+    "72-Regular-full.woff2": "a4331d6b66b3045cd4e2c7444b800df9be1a9ee0800934012e828aa7c7e72946",
+    "72-Light.woff2": "0388f7310e0382890c6587be0b06e9996db54fdfd969e1cde7009acde478fa12",
+    "72-Light-full.woff2": "7940c7c41694b23f8cde8074b68e7b56f74d99a381e4ab7bbd329649d6c2c465",
+    "72-SemiboldDuplex.woff2": "81e704ea8fab61aa9c62d50d3873415e441b771405765c3158dfdcf74455f5ab",
+    "72-SemiboldDuplex-full.woff2": "b9b6415c016a7b1ec9db74b7fb5844cf4a7061737267720b113b9e120cb89201",
+    "72-Bold.woff2": "270387a820fef53fe57f8f7514bc8a69e986ded2a01fd8722c024e2081aa6c1c",
+    "72-Bold-full.woff2": "7bbe52d96b433617ad115a4d126f17d0c79e36a6bbcb797a3bdb42272ca3fe73",
+    "72-Black.woff2": "672f44858cd60f55855738fb828bbcc48ddb8714f581e9763dfaa67d4e696edc",
+    "72-Black-full.woff2": "88d449e12ce453870ff54e9d77f0c8d07a467ebb9c63e835d438ede3c335ea10",
+    "72Mono-Regular.woff2": "d52a19334d1c7511ae8210411cfe4afa7938226066e0a7affa138427989318d3",
+    "72Mono-Regular-full.woff2": "b69bf380fe08e8ae288c37ff1ec36da1086f96b0707de039df27e9298902fea2",
+    "72Mono-Bold.woff2": "8d16d788e5e7b68632a8a3434079df890cb273809c675b4c255a2cc4002ed5ac",
+    "72Mono-Bold-full.woff2": "a215d3397f7bdbfc7e8e0931a3224ac0fcc75a039f784ca4ac143c2453523539"
+  }
+}

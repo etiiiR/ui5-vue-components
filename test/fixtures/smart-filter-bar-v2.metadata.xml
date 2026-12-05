@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="1.0" xmlns:edmx="http://schemas.microsoft.com/ado/2007/06/edmx" xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:sap="http://www.sap.com/Protocols/SAPData">
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+    <edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/>
+  </edmx:Reference>
+  <edmx:DataServices m:DataServiceVersion="2.0">
+    <Schema Namespace="ProductService" xml:lang="en" sap:schema-version="1" xmlns="http://schemas.microsoft.com/ado/2008/09/edm">
+      <EntityType Name="Product" sap:label="Products" sap:content-version="1">
+        <Key>
+          <PropertyRef Name="ProductId"/>
+        </Key>
+        <Property Name="ProductId" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Product ID"/>
+        <Property Name="Name" Type="Edm.String" MaxLength="40" sap:label="Name"/>
+        <Property Name="Category" Type="Edm.String" MaxLength="20" sap:label="Category" sap:filter-restriction="multi-value"/>
+        <Property Name="Price" Type="Edm.Decimal" Precision="13" Scale="2" sap:label="Price" sap:filter-restriction="interval"/>
+        <Property Name="ReleaseDate" Type="Edm.DateTime" Precision="0" sap:label="Release Date" sap:display-format="Date" sap:filter-restriction="single-value"/>
+        <Property Name="Discontinued" Type="Edm.Boolean" sap:label="Discontinued" sap:filter-restriction="single-value"/>
+        <Property Name="Supplier" Type="Edm.String" MaxLength="30" sap:label="Supplier" sap:required-in-filter="true"/>
+        <Property Name="Notes" Type="Edm.String" MaxLength="200" sap:label="Notes" sap:filterable="false"/>
+        <Property Name="Internal" Type="Edm.String" MaxLength="10" sap:label="Internal" sap:visible="false"/>
+      </EntityType>
+      <EntityContainer Name="ProductService_Entities" m:IsDefaultEntityContainer="true" sap:supported-formats="atom json xlsx">
+        <EntitySet Name="Products" EntityType="ProductService.Product" sap:content-version="1"/>
+      </EntityContainer>
+      <Annotations Target="ProductService.Product" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+        <Annotation Term="UI.SelectionFields">
+          <Collection>
+            <PropertyPath>Name</PropertyPath>
+            <PropertyPath>Category</PropertyPath>
+            <PropertyPath>Price</PropertyPath>
+          </Collection>
+        </Annotation>
+      </Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

@@ -1,0 +1,42 @@
+/*
+ * Storybook's docs page paints its own opaque background (white or grey, depending on the manager theme) over the
+ * whole page and around every story. With the Modern Horizon themes that hides the wallpaper, and the glass of the
+ * layouts then only blurs a flat grey. These rules make the docs chrome see-through while a Modern Horizon theme is
+ * active; the stories themselves stay unchanged.
+ *
+ * The story container must not get a backdrop-filter of its own: a nested backdrop-filter would stop the glass of
+ * the layouts inside from blurring the wallpaper.
+ */
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sbdocs-wrapper, .sbdocs-content, .sbdocs-preview, .docs-story) {
+  background: transparent !important;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sbdocs-preview {
+  border-radius: var(--ui5mh-radius-lg);
+  box-shadow: var(--ui5mh-ring), var(--ui5mh-shadow-sm) !important;
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sbdocs {
+  color: var(--sapTextColor);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sbdocs :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--sapTitleColor);
+}
+
+/* Storybook sets the colour of body text per element (a dark grey), so it needs !important to follow the theme */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sbdocs :is(p, li, blockquote) {
+  color: var(--sapTextColor) !important;
+}
+
+/* the toolbar above a story (zoom, reload, open in a new tab) is glass too */
+html[data-sap-ui-theme^='sap_modern_horizon'] .sbdocs-preview > div:first-child:not(.docs-story) {
+  background: var(--ui5mh-glass-strong) !important;
+  -webkit-backdrop-filter: var(--ui5mh-blur);
+  backdrop-filter: var(--ui5mh-blur);
+  border-bottom: 0.0625rem solid var(--ui5mh-hairline);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon'] .sbdocs-preview > div:first-child:not(.docs-story) :is(button, svg, a) {
+  color: var(--sapTextColor) !important;
+}

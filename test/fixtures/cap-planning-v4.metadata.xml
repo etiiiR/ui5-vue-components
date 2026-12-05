@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml">
+    <edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+    <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml">
+    <edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/>
+  </edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="PlanningService" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <Annotation Term="Core.Links">
+        <Collection>
+          <Record>
+            <PropertyValue Property="rel" String="author"/>
+            <PropertyValue Property="href" String="https://cap.cloud.sap"/>
+          </Record>
+        </Collection>
+      </Annotation>
+      <EntityContainer Name="EntityContainer">
+        <EntitySet Name="Kategorien" EntityType="PlanningService.Kategorien">
+          <NavigationPropertyBinding Path="_Parent" Target="Kategorien"/>
+          <NavigationPropertyBinding Path="_Aktionszeilen" Target="Aktionszeilen"/>
+        </EntitySet>
+        <EntitySet Name="Aktionszeilen" EntityType="PlanningService.Aktionszeilen">
+          <NavigationPropertyBinding Path="_Kategorie" Target="Kategorien"/>
+        </EntitySet>
+      </EntityContainer>
+      <EntityType Name="Kategorien">
+        <Key>
+          <PropertyRef Name="KategorieId"/>
+        </Key>
+        <Property Name="KategorieId" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="Bezeichnung" Type="Edm.String" MaxLength="80" Nullable="false"/>
+        <Property Name="ParentId" Type="Edm.Guid"/>
+        <Property Name="Tiefe" Type="Edm.Int32" Nullable="false" DefaultValue="0"/>
+        <Property Name="HatKinder" Type="Edm.Boolean" Nullable="false" DefaultValue="false"/>
+        <Property Name="Sortierung" Type="Edm.Int32" Nullable="false" DefaultValue="0"/>
+        <Property Name="GueltigAb" Type="Edm.Date"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="CreatedBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="LastChangedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="LastChangedBy" Type="Edm.String" MaxLength="255"/>
+        <NavigationProperty Name="_Parent" Type="PlanningService.Kategorien">
+          <ReferentialConstraint Property="ParentId" ReferencedProperty="KategorieId"/>
+        </NavigationProperty>
+        <NavigationProperty Name="_Aktionszeilen" Type="Collection(PlanningService.Aktionszeilen)">
+          <OnDelete Action="Cascade"/>
+        </NavigationProperty>
+      </EntityType>
+      <EntityType Name="Aktionszeilen">
+        <Key>
+          <PropertyRef Name="ZeileId"/>
+        </Key>
+        <Property Name="ZeileId" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="KategorieId" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="Bezeichnung" Type="Edm.String" MaxLength="80" Nullable="false"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="CreatedBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="LastChangedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="LastChangedBy" Type="Edm.String" MaxLength="255"/>
+        <NavigationProperty Name="_Kategorie" Type="PlanningService.Kategorien">
+          <ReferentialConstraint Property="KategorieId" ReferencedProperty="KategorieId"/>
+        </NavigationProperty>
+      </EntityType>
+      <Annotations Target="PlanningService.Kategorien">
+        <Annotation Term="Common.Label" String="Kategorie"/>
+        <Annotation Term="Common.SemanticKey">
+          <Collection>
+            <PropertyPath>KategorieId</PropertyPath>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.HeaderInfo">
+          <Record Type="UI.HeaderInfoType">
+            <PropertyValue Property="TypeName" String="Kategorie"/>
+            <PropertyValue Property="TypeNamePlural" String="Kategorien"/>
+            <PropertyValue Property="Title">
+              <Record Type="UI.DataField">
+                <PropertyValue Property="Value" Path="Bezeichnung"/>
+              </Record>
+            </PropertyValue>
+            <PropertyValue Property="Description">
+              <Record Type="UI.DataField">
+                <PropertyValue Property="Value" Path="KategorieId"/>
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="UI.SelectionFields">
+          <Collection>
+            <PropertyPath>Bezeichnung</PropertyPath>
+            <PropertyPath>Tiefe</PropertyPath>
+            <PropertyPath>HatKinder</PropertyPath>
+            <PropertyPath>GueltigAb</PropertyPath>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.LineItem">
+          <Collection>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="KategorieId"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Low"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="Bezeichnung"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="ParentId"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Medium"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="Tiefe"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Medium"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="HatKinder"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Medium"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="Sortierung"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Low"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="GueltigAb"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Low"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="LastChangedAt"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Low"/>
+            </Record>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.Identification">
+          <Collection>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="Bezeichnung"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="ParentId"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="Sortierung"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="GueltigAb"/>
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="PlanningService.EntityContainer/Kategorien">
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record Type="Capabilities.InsertRestrictionsType">
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record Type="Capabilities.UpdateRestrictionsType">
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record Type="Capabilities.DeleteRestrictionsType">
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.CountRestrictions">
+          <Record Type="Capabilities.CountRestrictionsType">
+            <PropertyValue Property="Countable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.TopSupported" Bool="true"/>
+        <Annotation Term="Capabilities.SkipSupported" Bool="true"/>
+        <Annotation Term="Capabilities.SearchRestrictions">
+          <Record Type="Capabilities.SearchRestrictionsType">
+            <PropertyValue Property="Searchable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.SortRestrictions">
+          <Record Type="Capabilities.SortRestrictionsType">
+            <PropertyValue Property="Sortable" Bool="true"/>
+            <PropertyValue Property="NonSortableProperties">
+              <Collection>
+                <PropertyPath>ParentId</PropertyPath>
+                <PropertyPath>CreatedBy</PropertyPath>
+                <PropertyPath>LastChangedBy</PropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.FilterRestrictions">
+          <Record Type="Capabilities.FilterRestrictionsType">
+            <PropertyValue Property="Filterable" Bool="true"/>
+            <PropertyValue Property="NonFilterableProperties">
+              <Collection>
+                <PropertyPath>CreatedBy</PropertyPath>
+                <PropertyPath>LastChangedBy</PropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.ExpandRestrictions">
+          <Record Type="Capabilities.ExpandRestrictionsType">
+            <PropertyValue Property="Expandable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Core.OptimisticConcurrency">
+          <Collection/>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="PlanningService.Kategorien/KategorieId">
+        <Annotation Term="Common.Label" String="Kategorie-ID"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="PlanningService.Kategorien/Bezeichnung">
+        <Annotation Term="Common.Label" String="Bezeichnung"/>
+        <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
+      </Annotations>
+      <Annotations Target="PlanningService.Kategorien/ParentId">
+        <Annotation Term="Common.Label" String="Übergeordnete Kategorie"/>
+        <Annotation Term="Common.Text" Path="_Parent/Bezeichnung">
+          <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextFirst"/>
+        </Annotation>
+        <Annotation Term="Common.ValueList">
+          <Record Type="Common.ValueListType">
+            <PropertyValue Property="CollectionPath" String="Kategorien"/>
+            <PropertyValue Property="Label" String="Kategorien"/>
+            <PropertyValue Property="Parameters">
+              <Collection>
+                <Record Type="Common.ValueListParameterInOut">
+                  <PropertyValue Property="LocalDataProperty" PropertyPath="ParentId"/>
+                  <PropertyValue Property="ValueListProperty" String="KategorieId"/>
+                </Record>
+                <Record Type="Common.ValueListParameterDisplayOnly">
+                  <PropertyValue Property="ValueListProperty" String="Bezeichnung"/>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="PlanningService.Kategorien/Tiefe">
+        <Annotation Term="Common.Label" String="Tiefe"/>
+        <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/ReadOnly"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+      </Annotations>
+      <Annotations Target="PlanningService.Kategorien/HatKinder">
+        <Annotation Term="Common.Label" String="Hat Unterkategorien"/>
+        <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/ReadOnly"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+      </Annotations>
+      <Annotations Target="PlanningService.Kategorien/Sortierung">
+        <Annotation Term="Common.Label" String="Sortierung"/>
+      </Annotations>
+      <Annotations Target="PlanningService.Kategorien/GueltigAb">
+        <Annotation Term="Common.Label" String="Gültig ab"/>
+      </Annotations>
+      <Annotations Target="PlanningService.Kategorien/CreatedAt">
+        <Annotation Term="Common.Label" String="Erstellt am"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+      </Annotations>
+      <Annotations Target="PlanningService.Kategorien/CreatedBy">
+        <Annotation Term="Common.Label" String="Erstellt von"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+      </Annotations>
+      <Annotations Target="PlanningService.Kategorien/LastChangedAt">
+        <Annotation Term="Common.Label" String="Geändert am"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+      </Annotations>
+      <Annotations Target="PlanningService.Kategorien/LastChangedBy">
+        <Annotation Term="Common.Label" String="Geändert von"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+      </Annotations>
+      <Annotations Target="PlanningService.Aktionszeilen">
+        <Annotation Term="Common.Label" String="Aktionszeile"/>
+        <Annotation Term="Common.SemanticKey">
+          <Collection>
+            <PropertyPath>ZeileId</PropertyPath>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.HeaderInfo">
+          <Record Type="UI.HeaderInfoType">
+            <PropertyValue Property="TypeName" String="Aktionszeile"/>
+            <PropertyValue Property="TypeNamePlural" String="Aktionszeilen"/>
+            <PropertyValue Property="Title">
+              <Record Type="UI.DataField">
+                <PropertyValue Property="Value" Path="Bezeichnung"/>
+              </Record>
+            </PropertyValue>
+            <PropertyValue Property="Description">
+              <Record Type="UI.DataField">
+                <PropertyValue Property="Value" Path="ZeileId"/>
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="UI.SelectionFields">
+          <Collection>
+            <PropertyPath>Bezeichnung</PropertyPath>
+            <PropertyPath>KategorieId</PropertyPath>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.LineItem">
+          <Collection>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="ZeileId"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Low"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="Bezeichnung"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="KategorieId"/>
+              <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/Medium"/>
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="PlanningService.EntityContainer/Aktionszeilen">
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record Type="Capabilities.InsertRestrictionsType">
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record Type="Capabilities.UpdateRestrictionsType">
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record Type="Capabilities.DeleteRestrictionsType">
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.CountRestrictions">
+          <Record Type="Capabilities.CountRestrictionsType">
+            <PropertyValue Property="Countable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.TopSupported" Bool="true"/>
+        <Annotation Term="Capabilities.SkipSupported" Bool="true"/>
+        <Annotation Term="Capabilities.SearchRestrictions">
+          <Record Type="Capabilities.SearchRestrictionsType">
+            <PropertyValue Property="Searchable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.SortRestrictions">
+          <Record Type="Capabilities.SortRestrictionsType">
+            <PropertyValue Property="Sortable" Bool="true"/>
+            <PropertyValue Property="NonSortableProperties">
+              <Collection>
+                <PropertyPath>CreatedBy</PropertyPath>
+                <PropertyPath>LastChangedBy</PropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.FilterRestrictions">
+          <Record Type="Capabilities.FilterRestrictionsType">
+            <PropertyValue Property="Filterable" Bool="true"/>
+            <PropertyValue Property="NonFilterableProperties">
+              <Collection>
+                <PropertyPath>CreatedBy</PropertyPath>
+                <PropertyPath>LastChangedBy</PropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Core.OptimisticConcurrency">
+          <Collection/>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="PlanningService.Aktionszeilen/ZeileId">
+        <Annotation Term="Common.Label" String="Zeilen-ID"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="PlanningService.Aktionszeilen/KategorieId">
+        <Annotation Term="Common.Label" String="Kategorie"/>
+        <Annotation Term="Common.Text" Path="_Kategorie/Bezeichnung">
+          <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextFirst"/>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="PlanningService.Aktionszeilen/Bezeichnung">
+        <Annotation Term="Common.Label" String="Bezeichnung"/>
+        <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
+      </Annotations>
+      <Annotations Target="PlanningService.Aktionszeilen/CreatedAt">
+        <Annotation Term="Common.Label" String="Erstellt am"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+      </Annotations>
+      <Annotations Target="PlanningService.Aktionszeilen/CreatedBy">
+        <Annotation Term="Common.Label" String="Erstellt von"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+      </Annotations>
+      <Annotations Target="PlanningService.Aktionszeilen/LastChangedAt">
+        <Annotation Term="Common.Label" String="Geändert am"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+      </Annotations>
+      <Annotations Target="PlanningService.Aktionszeilen/LastChangedBy">
+        <Annotation Term="Common.Label" String="Geändert von"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+      </Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

@@ -1,0 +1,76 @@
+describe('data table filter layout', () => {
+  it('fits the inline token and value-help icon inside a condensed filter field', () => {
+    const storybookUrl = String(Cypress.expose('storybookUrl') || 'http://localhost:6006')
+    cy.viewport(420, 820)
+    cy.visit(`${storybookUrl}/iframe.html?id=sap-ui-table-datatable--paginated&viewMode=story&globals=ui5Density:condensed`)
+    cy.get('body').should('have.class', 'sapUiSizeCondensed')
+    cy.get('input[aria-label="Filter Product ID"]', { timeout: 20000 }).type('=01{enter}')
+    cy.get('.sapMMultiInputHasTokens .sapMInputBaseContentWrapper').should(($frame) => {
+      const frame = $frame[0]
+      const bounds = frame.getBoundingClientRect()
+      const cell = frame.closest('.ui5-grid-table-header-extra-cell')!.getBoundingClientRect()
+      expect(bounds.right).to.be.lessThan(cell.right)
+      for (const selector of ['.sapMToken', '.sapMTokenIcon', '.sapMInputBaseIcon']) {
+        const control = frame.querySelector(selector)!.getBoundingClientRect()
+        expect(control.right).to.be.at.most(bounds.right + 0.5)
+        expect(control.bottom).to.be.at.most(bounds.bottom + 0.5)
+      }
+    })
+  })
+
+  it('keeps long tokens inline without widening the page or growing the filter row', () => {
+    const storybookUrl = String(Cypress.expose('storybookUrl') || 'http://localhost:6006')
+    const condition = '=UninterruptedProductConditionTextThatIsMuchLongerThanTheAvailableWidth123456789'
+
+    cy.viewport(420, 820)
+    cy.visit(`${storybookUrl}/iframe.html?id=sap-ui-table-datatable--compact&viewMode=story`)
+    cy.get('input[aria-label="Filter Product"]', { timeout: 20000 }).type(`${condition}{enter}`)
+
+    cy.get('.ui5-data-table').should(($table) => {
+      const table = $table[0]
+      const document = table.ownerDocument
+      const view = document.defaultView!
+      const content = table.querySelector('.sapUiTableCnt')!
+      const scroll = table.querySelector('.ui5-grid-table-scroll')!
+      const fields = [...table.querySelectorAll('.ui5-data-table-filter-field')]
+      const input = table.querySelector('input[aria-label="Filter Product"]')!
+      const inputFrame = input.closest('.sapMInputBaseContentWrapper')!
+      const token = inputFrame.querySelector('.sapMToken')!
+
+      expect(document.documentElement.scrollWidth).to.equal(document.documentElement.clientWidth)
+      expect(scroll.scrollWidth).to.be.greaterThan(scroll.clientWidth)
+      expect(view.getComputedStyle(scroll).overflowX).to.be.oneOf(['auto', 'scroll'])
+      expect(view.getComputedStyle(content).borderInlineEndWidth).to.equal('1px')
+      expect(view.getComputedStyle(content, '::after').width).to.equal(`${content.clientWidth}px`)
+      const selectorHeader = table.querySelector('.ui5-grid-table-row-header-cell')!
+      const filterRow = table.querySelector('.ui5-grid-table-header-extra-row')!
+      const divider = view.getComputedStyle(content, '::after')
+      expect(view.getComputedStyle(selectorHeader, '::after').content).to.equal('none')
+      expect(divider.height).to.equal('1px')
+      expect(content.getBoundingClientRect().top + Number.parseFloat(divider.top)).to.be.closeTo(filterRow.getBoundingClientRect().bottom, 0.5)
+
+      const top = fields[0].getBoundingClientRect().top
+      for (const field of fields)
+        expect(field.getBoundingClientRect().top).to.be.closeTo(top, 0.5)
+
+      const emptyInputFrame = fields[0].querySelector('.sapMInputBaseContentWrapper')!
+      expect(token.textContent).to.equal(condition)
+      expect(input.getBoundingClientRect().width).to.be.greaterThan(0)
+      expect(inputFrame.getBoundingClientRect().height).to.equal(emptyInputFrame.getBoundingClientRect().height)
+    })
+
+    cy.get('.sapMMultiInputHasTokens .sapMTokenIcon').click()
+    cy.get('.ui5-data-table .sapMMultiInputHasTokens').should('not.exist')
+    cy.get('.ui5-data-table').should(($table) => {
+      const selectorCells = $table[0].querySelectorAll('.sapUiTableRowSelectionCell')
+      const dataCells = $table[0].querySelectorAll('tbody .sapUiTableContentRow > .sapUiTableDataCell:first-child')
+      expect(selectorCells.length).to.be.greaterThan(0)
+      expect(selectorCells.length).to.equal(dataCells.length)
+      selectorCells.forEach((cell, index) => {
+        expect(cell.getBoundingClientRect().bottom).to.be.closeTo(dataCells[index].getBoundingClientRect().bottom, 0.5)
+      })
+    })
+    cy.get('.ui5-grid-table-scroll').scrollTo('right')
+    cy.get('input[aria-label="Filter Release Date"]').should('be.visible')
+  })
+})

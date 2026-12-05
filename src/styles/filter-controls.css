@@ -1,0 +1,58 @@
+/* Layout for the Vue filter controls and value selection dialog. */
+.sapUiCompFilterBarAdvancedItems {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1rem;
+}
+
+.sapUiCompFilterBarAdvancedItemsTwoGroups {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.sapUiCompFilterBarAdvancedGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.sapUiCompFilterBarAdvancedGroupHeader {
+  margin: 0;
+  color: var(--sapGroup_TitleTextColor, currentColor);
+}
+
+.sapUiCompFilterBarAdvancedItem {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.sapUiCompFilterBarHint {
+  display: block;
+  padding: 1rem;
+}
+
+.compVHContentContainer {
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.compVHNavigationContainer {
+  border-block-end: 1px solid var(--sapList_BorderColor, #ddd);
+}
+
+.compVHTokensPanel {
+  margin-block-start: 0.75rem;
+  padding-inline: 0.75rem;
+}
+
+.compVHTokenizerHLayout {
+  display: flex;
+  align-items: start;
+  gap: 0.5rem;
+  inline-size: 100%;
+}
+
+.compVHTokensDiv {
+  flex: 1;
+  min-inline-size: 0;
+}

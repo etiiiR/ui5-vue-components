@@ -1,0 +1,11 @@
+# FlexibleColumnLayout
+
+Import `Ui5FlexibleColumnLayout` from `@ui5-vue/components`. Give the surrounding container a height and bind `v-model:layout` to the desired layout. The layout measures its own width, so it also works inside another page or pane.
+
+With the default breakpoints, a width below 960 px displays at most one column, 960–1279 px displays at most two, and 1280 px or more displays up to three. The nine layout values use the standard phone, tablet, and desktop column distributions. The `phoneBreakpoint` and `tabletBreakpoint` props override the thresholds when embedding the control in an application that uses different responsive sizes.
+
+Use the `begin`, `mid`, and `end` slots for Vue content. For history within a column, pass its `beginColumnPages`, `midColumnPages`, or `endColumnPages` array and render the slot’s `page` value. Use the corresponding `initial*ColumnPage` prop to select the initial page by ID. A component ref exposes `to`, `backToPage`, and the column-specific navigation, page aggregation, and current page methods. Navigation in a column and changing which columns the layout displays are independent. Call `preventDefault()` on a `*ColumnNavigate` event to cancel navigation.
+
+Separators support pointer and keyboard resizing. Arrow buttons switch between related layouts, and each media size remembers its resized splits for the lifetime of the component. Subscribe to `columnsDistributionChange` and restore those values through `layoutData` to persist personalization. Set `layoutData.desktopLayoutData` and `layoutData.tabletLayoutData` to adjust individual layouts using `begin/mid/end` percentage strings. For example, `{ desktopLayoutData: { threeColumnsMidExpanded: '28/44/28' } }` changes the desktop three-column distribution. `landmarkInfo` accepts labels for the three regions and their expansion buttons.
+
+For an application floorplan, `Ui5FioriFlexibleLayout` uses the same layout and lets applications replace phone navigation through the `navigation` slot. The **Layout / FlexibleColumnLayout** Storybook examples cover list-to-detail navigation, independent page history, and responsive layouts. [SAPUI5 layout guide](https://help.sap.com/docs/ABAP_PLATFORM_NEW/468a97775123488ab3345a0c48cadd8f/2abdefbe3c184d79b46cbeb0f22d764d.html)

@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="1.0" xmlns:edmx="http://schemas.microsoft.com/ado/2007/06/edmx" xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:sap="http://www.sap.com/Protocols/SAPData">
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+    <edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/>
+  </edmx:Reference>
+  <edmx:DataServices m:DataServiceVersion="2.0">
+    <Schema Namespace="OrderService" xml:lang="en" sap:schema-version="1" xmlns="http://schemas.microsoft.com/ado/2008/09/edm">
+      <EntityType Name="Order" sap:label="Orders" sap:content-version="1">
+        <Key>
+          <PropertyRef Name="OrderId"/>
+        </Key>
+        <Property Name="OrderId" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Order ID"/>
+        <Property Name="DeliveryDate" Type="Edm.DateTime" Precision="0" sap:label="Delivery Date" sap:display-format="Date" sap:filter-restriction="single-value"/>
+        <Property Name="ShipDate" Type="Edm.DateTime" Precision="0" sap:label="Ship Date" sap:display-format="Date" sap:filter-restriction="interval"/>
+        <Property Name="OrderDate" Type="Edm.DateTime" Precision="0" sap:label="Order Date" sap:display-format="Date"/>
+        <Property Name="ChangedAt" Type="Edm.DateTimeOffset" Precision="0" sap:label="Changed At" sap:filter-restriction="single-value"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="0" sap:label="Created At"/>
+        <Property Name="StartTime" Type="Edm.Time" Precision="0" sap:label="Start Time" sap:filter-restriction="single-value"/>
+        <Property Name="Status" Type="Edm.String" MaxLength="1" sap:label="Status" sap:filter-restriction="single-value" sap:value-list="fixed-values"/>
+        <Property Name="Currency" Type="Edm.String" MaxLength="5" sap:label="Currency" sap:value-list="fixed-values"/>
+        <Property Name="Paid" Type="Edm.Boolean" sap:label="Paid" sap:filter-restriction="single-value"/>
+        <Property Name="Customer" Type="Edm.String" MaxLength="10" sap:label="Customer" sap:value-list="standard"/>
+        <Property Name="Amount" Type="Edm.Decimal" Precision="13" Scale="2" sap:label="Amount" sap:filter-restriction="single-value"/>
+        <Property Name="Region" Type="Edm.String" MaxLength="10" sap:label="Region"/>
+        <Property Name="Priority" Type="Edm.String" MaxLength="1" sap:label="Priority"/>
+        <Property Name="Notes" Type="Edm.String" MaxLength="40" sap:label="Notes"/>
+        <NavigationProperty Name="CustomerDetails" Relationship="OrderService.Order_Customer" FromRole="FromRole_Order" ToRole="ToRole_Customer"/>
+      </EntityType>
+      <EntityType Name="StatusVH" sap:label="Status" sap:content-version="1">
+        <Key>
+          <PropertyRef Name="Code"/>
+        </Key>
+        <Property Name="Code" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Status" sap:text="Text"/>
+        <Property Name="Text" Type="Edm.String" MaxLength="20" sap:label="Description"/>
+      </EntityType>
+      <EntityType Name="CurrencyVH" sap:label="Currency" sap:content-version="1">
+        <Key>
+          <PropertyRef Name="Code"/>
+        </Key>
+        <Property Name="Code" Type="Edm.String" Nullable="false" MaxLength="5" sap:label="Currency" sap:text="Name"/>
+        <Property Name="Name" Type="Edm.String" MaxLength="30" sap:label="Name"/>
+      </EntityType>
+      <EntityType Name="CustomerVH" sap:label="Customer" sap:content-version="1">
+        <Key>
+          <PropertyRef Name="CustomerId"/>
+        </Key>
+        <Property Name="CustomerId" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Customer" sap:text="Name"/>
+        <Property Name="Name" Type="Edm.String" MaxLength="40" sap:label="Name"/>
+        <Property Name="City" Type="Edm.String" MaxLength="40" sap:label="City"/>
+      </EntityType>
+      <Association Name="Order_Customer" sap:content-version="1">
+        <End Type="OrderService.Order" Multiplicity="*" Role="FromRole_Order"/>
+        <End Type="OrderService.CustomerVH" Multiplicity="0..1" Role="ToRole_Customer"/>
+      </Association>
+      <EntityContainer Name="OrderService_Entities" m:IsDefaultEntityContainer="true" sap:supported-formats="atom json xlsx">
+        <EntitySet Name="Orders" EntityType="OrderService.Order" sap:content-version="1"/>
+        <EntitySet Name="StatusVH" EntityType="OrderService.StatusVH" sap:content-version="1"/>
+        <EntitySet Name="CurrencyVH" EntityType="OrderService.CurrencyVH" sap:content-version="1"/>
+        <EntitySet Name="CustomerVH" EntityType="OrderService.CustomerVH" sap:content-version="1"/>
+        <AssociationSet Name="Order_CustomerSet" Association="OrderService.Order_Customer" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
+          <End EntitySet="Orders" Role="FromRole_Order"/>
+          <End EntitySet="CustomerVH" Role="ToRole_Customer"/>
+        </AssociationSet>
+      </EntityContainer>
+      <Annotations Target="OrderService.Order" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+        <Annotation Term="UI.SelectionFields">
+          <Collection>
+            <PropertyPath>DeliveryDate</PropertyPath>
+            <PropertyPath>ShipDate</PropertyPath>
+            <PropertyPath>OrderDate</PropertyPath>
+            <PropertyPath>ChangedAt</PropertyPath>
+            <PropertyPath>CreatedAt</PropertyPath>
+            <PropertyPath>StartTime</PropertyPath>
+            <PropertyPath>Status</PropertyPath>
+            <PropertyPath>Currency</PropertyPath>
+            <PropertyPath>Paid</PropertyPath>
+            <PropertyPath>Customer</PropertyPath>
+            <PropertyPath>Amount</PropertyPath>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.FieldGroup" Qualifier="Logistics">
+          <Record Type="UI.FieldGroupType">
+            <PropertyValue Property="Label" String="Logistics"/>
+            <PropertyValue Property="Data">
+              <Collection>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="Region"/>
+                  <PropertyValue Property="Label" String="Sales Region"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="Priority"/>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="UI.FilterFacets">
+          <Collection>
+            <Record Type="UI.ReferenceFacet">
+              <PropertyValue Property="Label" String="Shipping"/>
+              <PropertyValue Property="Target" AnnotationPath="@UI.FieldGroup#Logistics"/>
+            </Record>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.SelectionVariant" Qualifier="OpenOrders">
+          <Record Type="UI.SelectionVariantType">
+            <PropertyValue Property="Text" String="Open Orders"/>
+            <PropertyValue Property="SelectOptions">
+              <Collection>
+                <Record Type="UI.SelectOptionType">
+                  <PropertyValue Property="PropertyName" PropertyPath="Status"/>
+                  <PropertyValue Property="Ranges">
+                    <Collection>
+                      <Record Type="UI.SelectionRangeType">
+                        <PropertyValue Property="Sign" EnumMember="UI.SelectionRangeSignType/I"/>
+                        <PropertyValue Property="Option" EnumMember="UI.SelectionRangeOptionType/EQ"/>
+                        <PropertyValue Property="Low" String="O"/>
+                      </Record>
+                    </Collection>
+                  </PropertyValue>
+                </Record>
+                <Record Type="UI.SelectOptionType">
+                  <PropertyValue Property="PropertyName" PropertyPath="Region"/>
+                  <PropertyValue Property="Ranges">
+                    <Collection>
+                      <Record Type="UI.SelectionRangeType">
+                        <PropertyValue Property="Sign" EnumMember="UI.SelectionRangeSignType/I"/>
+                        <PropertyValue Property="Option" EnumMember="UI.SelectionRangeOptionType/CP"/>
+                        <PropertyValue Property="Low" String="EU*"/>
+                      </Record>
+                    </Collection>
+                  </PropertyValue>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="OrderService.Order/Status" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+        <Annotation Term="Common.ValueList">
+          <Record>
+            <PropertyValue Property="CollectionPath" String="StatusVH"/>
+            <PropertyValue Property="Parameters">
+              <Collection>
+                <Record Type="Common.ValueListParameterInOut">
+                  <PropertyValue Property="LocalDataProperty" PropertyPath="Status"/>
+                  <PropertyValue Property="ValueListProperty" String="Code"/>
+                </Record>
+                <Record Type="Common.ValueListParameterDisplayOnly">
+                  <PropertyValue Property="ValueListProperty" String="Text"/>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="OrderService.Order/Currency" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+        <Annotation Term="Common.ValueList">
+          <Record>
+            <PropertyValue Property="CollectionPath" String="CurrencyVH"/>
+            <PropertyValue Property="Parameters">
+              <Collection>
+                <Record Type="Common.ValueListParameterInOut">
+                  <PropertyValue Property="LocalDataProperty" PropertyPath="Currency"/>
+                  <PropertyValue Property="ValueListProperty" String="Code"/>
+                </Record>
+                <Record Type="Common.ValueListParameterDisplayOnly">
+                  <PropertyValue Property="ValueListProperty" String="Name"/>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="OrderService.Order/Customer" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+        <Annotation Term="Common.ValueList">
+          <Record>
+            <PropertyValue Property="CollectionPath" String="CustomerVH"/>
+            <PropertyValue Property="SearchSupported" Bool="true"/>
+            <PropertyValue Property="Parameters">
+              <Collection>
+                <Record Type="Common.ValueListParameterInOut">
+                  <PropertyValue Property="LocalDataProperty" PropertyPath="Customer"/>
+                  <PropertyValue Property="ValueListProperty" String="CustomerId"/>
+                </Record>
+                <Record Type="Common.ValueListParameterDisplayOnly">
+                  <PropertyValue Property="ValueListProperty" String="Name"/>
+                </Record>
+                <Record Type="Common.ValueListParameterDisplayOnly">
+                  <PropertyValue Property="ValueListProperty" String="City"/>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+      </Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>
