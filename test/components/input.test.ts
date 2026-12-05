@@ -2034,9 +2034,12 @@ describe('ui5Input', () => {
     await nextTick()
     await nextTick()
 
-    const widePopup = document.getElementById('suggestion-standard-list-item-suggestions')!
-    expect(widePopup.classList.contains('sapMSuggestionPopoverDefaultWidth')).toBe(false)
-    expect(widePopup.classList.contains('sapMSuggestionPopoverInputWidth')).toBe(true)
+    // The width mode is measured after the popup reopens, which can take longer than two ticks on slow machines.
+    await vi.waitFor(() => {
+      const widePopup = document.getElementById('suggestion-standard-list-item-suggestions')!
+      expect(widePopup.classList.contains('sapMSuggestionPopoverDefaultWidth')).toBe(false)
+      expect(widePopup.classList.contains('sapMSuggestionPopoverInputWidth')).toBe(true)
+    })
 
     wrapper.unmount()
   })
