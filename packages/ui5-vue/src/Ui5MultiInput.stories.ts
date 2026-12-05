@@ -70,3 +70,44 @@ export const Disabled: Story = {
     template: '<Ui5MultiInput v-bind="args" v-model:tokens="tokens" :enabled="false" style="width: 20rem" />',
   }),
 }
+
+// Scenarios of the OpenUI5 MultiInput sample gallery, with this library's own sample data.
+const regions = [
+  { key: 'NE', text: 'North East' },
+  { key: 'NW', text: 'North West' },
+  { key: 'SE', text: 'South East' },
+  { key: 'SW', text: 'South West' },
+  { key: 'CE', text: 'Central' },
+]
+export const MaxTokens: Story = {
+  args: { suggestionItems: regions, maxTokens: 2, ariaLabel: 'Regions (at most two)' },
+  render: args => ({
+    components: { Ui5MultiInput },
+    setup: () => ({ args, tokens: ref([{ key: 'NE', text: 'North East' }]) }),
+    template: '<Ui5MultiInput v-bind="args" v-model:tokens="tokens" style="width: 20rem" />',
+  }),
+}
+export const ValueHelp: Story = {
+  args: { suggestionItems: regions, showValueHelp: true, ariaLabel: 'Regions' },
+  render: args => ({
+    components: { Ui5MultiInput },
+    setup: () => ({ args, tokens: ref([{ key: 'CE', text: 'Central' }]) }),
+    template: '<Ui5MultiInput v-bind="args" v-model:tokens="tokens" style="width: 20rem" />',
+  }),
+}
+export const WithoutSuggestions: Story = {
+  args: { suggestionItems: [], showSuggestion: false, placeholder: 'Type a value and press Enter', ariaLabel: 'Tags' },
+  render: args => ({
+    components: { Ui5MultiInput },
+    setup: () => ({ args, tokens: ref([]) }),
+    template: '<Ui5MultiInput v-bind="args" v-model:tokens="tokens" style="width: 20rem" />',
+  }),
+}
+export const MultiLineMode: Story = {
+  args: { suggestionItems: regions, enableMultiLineMode: true, ariaLabel: 'Regions' },
+  render: args => ({
+    components: { Ui5MultiInput },
+    setup: () => ({ args, tokens: ref(regions.slice(0, 4)) }),
+    template: '<Ui5MultiInput v-bind="args" v-model:tokens="tokens" style="width: 14rem" />',
+  }),
+}
