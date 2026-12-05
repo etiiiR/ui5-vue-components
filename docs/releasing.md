@@ -17,7 +17,7 @@ The three repositories share one process. Each has a `CI` workflow that runs lin
 
    Publish in this order: `@ui5-vue/core`, `@ui5-vue/odata`, `@ui5-vue/components`.
 
-3. On npmjs.com, open each package > Settings > Trusted publishing, add GitHub Actions with owner `etiiiR`, the repository (for example `ui5-vue-core-oss`), workflow `release.yml` and environment `npm`.
+3. On npmjs.com, open each package > Settings > Trusted publishing, add GitHub Actions with owner `etiiiR`, the repository (for example `ui5-vue-core`), workflow `release.yml` and environment `npm`.
 4. In each GitHub repository, add the variable `NPM_PUBLISH` = `true` (Settings > Secrets and variables > Actions > Variables). Until it is set, the `Release` workflow does nothing.
 
 If you prefer a token over trusted publishing, add a granular npm access token as the `NPM_TOKEN` secret instead of step 3.

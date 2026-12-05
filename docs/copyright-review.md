@@ -44,7 +44,7 @@ The project therefore reuses UI5 control names, property names, defaults and DOM
 2. **Proprietary SAPUI5 styles.** Local stylesheets and Vue style blocks (1,358 rules) were compared with the Horizon stylesheets of `sap.ui.comp`, `sap.suite.ui.commons`, `sap.suite.ui.microchart` and `sap.ushell`. There were no identical rules and no shared declaration blocks.
 3. **Code.** The source was compared line by line with `sap.ui.comp` (FilterBar, SmartFilterBar, ValueHelpDialog, VariantManagement, SmartVariantManagement, SmartTable, NavigationPopoverHandler, SemanticObjectController), `sap.fe` draft and table helpers, and 57 `sap.m` and `sap.ui.core` modules. No shared line of 45 characters or more was found.
 4. **Bundled theme.** Every selector of the bundled Horizon stylesheet was matched against the OpenUI5 1.153.0 library stylesheets downloaded from `sdk.openui5.org`.
-5. **Repository checks.** `pnpm check:source ../ui5-vue-core-oss ../ui5-vue-odata-oss .` and `pnpm check:package` in each repository scan tracked files and built archives for private inputs, company endpoints, excluded fonts and missing notices, and verify font and Hyphenopoly hashes.
+5. **Repository checks.** `pnpm check:source ../ui5-vue-core ../ui5-vue-odata .` and `pnpm check:package` in each repository scan tracked files and built archives for private inputs, company endpoints, excluded fonts and missing notices, and verify font and Hyphenopoly hashes.
 
 ## Changes made for the release
 

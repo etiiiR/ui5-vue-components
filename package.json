@@ -6,13 +6,13 @@
   "description": "Vue 3 components that follow the UI5 control API and use the OpenUI5 Horizon theme.",
   "author": "Etienne Roulet",
   "license": "Apache-2.0",
-  "homepage": "https://github.com/etiiiR/ui5-vue-components-oss#readme",
+  "homepage": "https://github.com/etiiiR/ui5-vue-components#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/etiiiR/ui5-vue-components-oss.git"
+    "url": "git+https://github.com/etiiiR/ui5-vue-components.git"
   },
   "bugs": {
-    "url": "https://github.com/etiiiR/ui5-vue-components-oss/issues"
+    "url": "https://github.com/etiiiR/ui5-vue-components/issues"
   },
   "sideEffects": [
     "**/*.css"

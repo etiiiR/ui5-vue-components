@@ -1,7 +1,7 @@
 # @ui5-vue/components
 
-[![CI](https://github.com/etiiiR/ui5-vue-components-oss/actions/workflows/ci.yml/badge.svg)](https://github.com/etiiiR/ui5-vue-components-oss/actions/workflows/ci.yml)
-[![Storybook](https://github.com/etiiiR/ui5-vue-components-oss/actions/workflows/storybook.yml/badge.svg)](https://github.com/etiiiR/ui5-vue-components-oss/actions/workflows/storybook.yml)
+[![CI](https://github.com/etiiiR/ui5-vue-components/actions/workflows/ci.yml/badge.svg)](https://github.com/etiiiR/ui5-vue-components/actions/workflows/ci.yml)
+[![Storybook](https://github.com/etiiiR/ui5-vue-components/actions/workflows/storybook.yml/badge.svg)](https://github.com/etiiiR/ui5-vue-components/actions/workflows/storybook.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Vue 3.5+](https://img.shields.io/badge/vue-3.5%2B-42b883.svg)](https://vuejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)](https://www.typescriptlang.org)
@@ -19,7 +19,7 @@
 
 - **326 Vue components** with UI5 names, properties, events and defaults: inputs, selects, date and time pickers, grid and responsive tables, dialogs, popovers, wizards, ShellBar, DynamicPage and Flexible Column Layout.
 - **Fiori floorplans** as components: `Ui5FioriListReport`, `Ui5FioriObjectPage`, `Ui5FioriAnalyticalListPage`, plus SmartFilterBar and ValueHelpDialog-style controls.
-- **Data binding** to a reactive JSON model or to OData V2/V4 through [`@ui5-vue/odata`](https://github.com/etiiiR/ui5-vue-odata-oss).
+- **Data binding** to a reactive JSON model or to OData V2/V4 through [`@ui5-vue/odata`](https://github.com/etiiiR/ui5-vue-odata).
 - **Themes:** Horizon Light, Dark, High Contrast Black and White, switchable at runtime or following the operating system.
 - **18 languages** with right-to-left support.
 - **Typed:** declarations generated from the sources. Tested with 5,000+ unit tests and pixel comparisons.
@@ -30,8 +30,8 @@
 
 | Package               | Repository                                                       | What it contains                                             |
 | --------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------ |
-| `@ui5-vue/core`       | [ui5-vue-core-oss](https://github.com/etiiiR/ui5-vue-core-oss)   | JSON model, simple types, locale and message bundles         |
-| `@ui5-vue/odata`      | [ui5-vue-odata-oss](https://github.com/etiiiR/ui5-vue-odata-oss) | OData V2 and V4 models: batch, ETags, drafts, CSRF, messages |
+| `@ui5-vue/core`       | [ui5-vue-core](https://github.com/etiiiR/ui5-vue-core)   | JSON model, simple types, locale and message bundles         |
+| `@ui5-vue/odata`      | [ui5-vue-odata](https://github.com/etiiiR/ui5-vue-odata) | OData V2 and V4 models: batch, ETags, drafts, CSRF, messages |
 | `@ui5-vue/components` | this repository                                                  | The `Ui5*` components, themes, Storybook and demo service    |
 
 ## Installation
@@ -39,11 +39,11 @@
 The packages are not on npm yet. Until the first release, build them from source. You need Node.js 22.12 or later and pnpm 10.
 
 ```sh
-git clone https://github.com/etiiiR/ui5-vue-core-oss.git
-git clone https://github.com/etiiiR/ui5-vue-odata-oss.git
-git clone https://github.com/etiiiR/ui5-vue-components-oss.git
+git clone https://github.com/etiiiR/ui5-vue-core.git
+git clone https://github.com/etiiiR/ui5-vue-odata.git
+git clone https://github.com/etiiiR/ui5-vue-components.git
 
-for repo in ui5-vue-core-oss ui5-vue-odata-oss ui5-vue-components-oss; do
+for repo in ui5-vue-core ui5-vue-odata ui5-vue-components; do
   (cd "$repo" && pnpm install --frozen-lockfile && pnpm build && pnpm pack --pack-destination ../packs)
 done
 ```
