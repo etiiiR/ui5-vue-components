@@ -2,7 +2,7 @@ import type { Ui5MessageBundles } from '@ui5-vue/core/ui5Messages'
 import { useUi5Messages } from '@ui5-vue/core/ui5Messages'
 import { ui5MacroTableLocaleMessages } from './ui5MacroLocaleMessages'
 
-export type Ui5MacroTableMessageKey = 'deferredSearch' | 'filter' | 'sort' | 'columns' | 'exportCsv' | 'exportUnavailable' | 'exportFileName' | 'toggleDetails' | 'showDetails' | 'hideDetails'
+export type Ui5MacroTableMessageKey = 'deferredSearch' | 'filter' | 'sort' | 'columns' | 'exportCsv' | 'exportUnavailable' | 'exportFileName' | 'toggleDetails' | 'showDetails' | 'hideDetails' | 'retry'
 
 /**
  * Table actions and search hints. The filter, sort, columns, and details labels use the
@@ -20,6 +20,7 @@ export const ui5MacroTableMessages: Ui5MessageBundles<Ui5MacroTableMessageKey> =
     toggleDetails: 'Toggle Details',
     showDetails: 'Show More per Row',
     hideDetails: 'Show Less per Row',
+    retry: 'Retry',
   },
   de: {
     deferredSearch: 'Start wählen, um die Ergebnisse zu laden',
@@ -32,6 +33,7 @@ export const ui5MacroTableMessages: Ui5MessageBundles<Ui5MacroTableMessageKey> =
     toggleDetails: 'Details ein-/ausblenden',
     showDetails: 'Mehr je Zeile anzeigen',
     hideDetails: 'Weniger je Zeile anzeigen',
+    retry: 'Erneut versuchen',
   },
   fr: {
     deferredSearch: 'Appuyez sur Lancer pour charger les résultats',
@@ -44,6 +46,7 @@ export const ui5MacroTableMessages: Ui5MessageBundles<Ui5MacroTableMessageKey> =
     toggleDetails: 'Activer/désactiver les détails',
     showDetails: 'Afficher plus par ligne',
     hideDetails: 'Afficher moins par ligne',
+    retry: 'Réessayer',
   },
   it: {
     deferredSearch: 'Premere Avvio per caricare i risultati',
@@ -56,6 +59,7 @@ export const ui5MacroTableMessages: Ui5MessageBundles<Ui5MacroTableMessageKey> =
     toggleDetails: 'Attiva/Disattiva dettagli',
     showDetails: 'Mostra di più per riga',
     hideDetails: 'Mostra di meno per riga',
+    retry: 'Riprova',
   },
 }
 

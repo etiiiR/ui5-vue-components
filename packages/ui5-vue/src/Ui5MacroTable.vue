@@ -178,7 +178,32 @@ const { actions, pending, isEnabled, canStart, invokeAction, actionError, parame
     },
   },
 )
-const failure = computed(() => actionError.value || String(queryError.value ?? metadataError.value ?? metadata.queryMetadataError.value ?? list.value?.error.value ?? ''))
+/** The error text without the class-name prefix of String(error), plus the service's error code to look it up in the backend logs. */
+function describeFailure(error: unknown) {
+  if (!(error instanceof Error))
+    return error == null ? '' : String(error)
+  const payload = (error as { payload?: unknown }).payload
+  const serviceError = payload && typeof payload === 'object' ? (payload as { error?: { code?: unknown } }).error : undefined
+  const code = typeof serviceError?.code === 'string' && serviceError.code && !error.message.includes(serviceError.code) ? serviceError.code : ''
+  return code ? `${error.message} (${code})` : error.message
+}
+const readFailure = computed(() => queryError.value ?? metadataError.value ?? metadata.queryMetadataError.value ?? list.value?.error.value)
+const failure = computed(() => actionError.value || describeFailure(readFailure.value))
+/** A failed list read can be repeated; metadata and action failures need a change first. */
+const canRetry = computed(() => !actionError.value && readFailure.value != null && readFailure.value === (queryError.value ?? list.value?.error.value) && Boolean(list.value) && props.listBinding === undefined)
+async function retryRead() {
+  const binding = list.value
+  if (!binding)
+    return
+  queryError.value = undefined
+  try {
+    await binding.refresh()
+  }
+  catch (error) {
+    if (list.value === binding)
+      queryError.value = error
+  }
+}
 const fieldsByPath = computed(() => new Map(fields.value.map(field => [field.path, field])))
 
 const dataPath = computed(() => {
@@ -477,7 +502,11 @@ defineExpose({ binding: list, settings, fields, createCsv, downloadCsv, getTable
 <template>
   <slot name="before" v-bind="scope" />
   <slot v-if="failure" name="error" :message="failure">
-    <Ui5MessageStrip class="sapUiTinyMarginBottom" :text="failure" type="Error" show-icon />
+    <Ui5MessageStrip class="sapUiTinyMarginBottom" :text="failure" type="Error" show-icon>
+      <template v-if="canRetry" #link>
+        <Ui5Link class="ui5-macro-table-retry" :text="messages.retry" @press="retryRead" />
+      </template>
+    </Ui5MessageStrip>
   </slot>
   <component
     :is="tableSettingsComponent"
