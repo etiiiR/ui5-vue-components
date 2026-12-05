@@ -44,3 +44,29 @@ export const VisualParity: Story = {
     items: [{ key: '0', text: 'item 0' }, { key: '1', text: 'item 1' }],
   },
 }
+
+// Scenarios of the OpenUI5 MultiComboBox sample gallery, with this library's own sample data.
+const countries = [
+  { key: 'europe', text: 'Europe', separator: true },
+  { key: 'ch', text: 'Switzerland', additionalText: 'CH' },
+  { key: 'de', text: 'Germany', additionalText: 'DE' },
+  { key: 'fr', text: 'France', additionalText: 'FR' },
+  { key: 'america', text: 'Americas', separator: true },
+  { key: 'ca', text: 'Canada', additionalText: 'CA' },
+  { key: 'us', text: 'United States', additionalText: 'US' },
+  { key: 'asia', text: 'Asia', separator: true },
+  { key: 'jp', text: 'Japan', additionalText: 'JP' },
+  { key: 'sg', text: 'Singapore', additionalText: 'SG' },
+]
+export const Grouping: Story = { args: { ariaLabel: 'Countries', selectedKeys: ['ch'], items: countries, showSelectAll: false } }
+export const TwoColumns: Story = { args: { ariaLabel: 'Countries', selectedKeys: [], items: countries.filter(item => !item.separator), showSecondaryValues: true } }
+export const SelectAll: Story = { args: { ariaLabel: 'Countries', selectedKeys: [], items: countries.filter(item => !item.separator), showSelectAll: true } }
+export const ClearIcon: Story = { args: { ariaLabel: 'Countries', selectedKeys: ['de', 'fr'], items: countries.filter(item => !item.separator), showClearIcon: true } }
+export const MaxPickerHeight: Story = { args: { ariaLabel: 'Countries', selectedKeys: [], items: countries.filter(item => !item.separator), maxPickerHeight: '8rem' } }
+export const ValueStates: Story = {
+  render: args => ({
+    components: { Ui5MultiComboBox },
+    setup: () => ({ args, items: countries.filter(item => !item.separator) }),
+    template: '<div style="display:grid;gap:1rem;width:300px"><ui5-multi-combo-box v-for="state in [\'Error\', \'Warning\', \'Success\', \'Information\']" :key="state" :value-state="state" :placeholder="state" :aria-label="state" :items="items" width="300px" /></div>',
+  }),
+}

@@ -41,3 +41,41 @@ export const CollapsedOverflow: Story = {
     default: () => h(Ui5NavigationList, { id: 'nl' }, () => Array.from({ length: 8 }, (_, index) => h(Ui5NavigationListItem, { id: `i${index}`, itemKey: `i${index}`, text: `Item ${index}`, icon: 'sap-icon://home' }))),
   })]),
 }
+
+// Scenarios of the OpenUI5 SideNavigation sample gallery, with this library's own content.
+/** Parent items that only group their children: pressing them expands instead of selecting. */
+export const UnselectableParents: Story = {
+  render: () => () => h('div', { style: 'height: 400px' }, [h(Ui5SideNavigation, { selectedKey: 'invoices' }, {
+    default: () => h(Ui5NavigationList, null, () => [
+      h(Ui5NavigationListItem, { itemKey: 'finance', text: 'Finance', icon: 'sap-icon://lead', selectable: false }, () => [
+        h(Ui5NavigationListItem, { itemKey: 'invoices', text: 'Invoices' }),
+        h(Ui5NavigationListItem, { itemKey: 'payments', text: 'Payments' }),
+      ]),
+      h(Ui5NavigationListItem, { itemKey: 'logistics', text: 'Logistics', icon: 'sap-icon://shipping-status', selectable: false }, () => [
+        h(Ui5NavigationListItem, { itemKey: 'inbound', text: 'Inbound deliveries' }),
+        h(Ui5NavigationListItem, { itemKey: 'outbound', text: 'Outbound deliveries' }),
+      ]),
+    ]),
+  })]),
+}
+/** Long item texts wrap instead of being truncated. */
+export const LongTexts: Story = {
+  render: () => () => h('div', { style: 'height: 300px' }, [h(Ui5SideNavigation, { selectedKey: 'a' }, {
+    default: () => h(Ui5NavigationList, null, () => [
+      h(Ui5NavigationListItem, { itemKey: 'a', text: 'Quarterly revenue and margin analysis by region', icon: 'sap-icon://area-chart' }),
+      h(Ui5NavigationListItem, { itemKey: 'b', text: 'Supplier evaluation and contract renewals', icon: 'sap-icon://supplier' }),
+    ]),
+  })]),
+}
+/** An external link item that opens in a new tab, and a disabled item. */
+export const LinksAndDisabledItems: Story = {
+  render: () => () => h('div', { style: 'height: 300px' }, [h(Ui5SideNavigation, { selectedKey: 'dashboard' }, {
+    default: () => h(Ui5NavigationList, null, () => [
+      h(Ui5NavigationListItem, { itemKey: 'dashboard', text: 'Dashboard', icon: 'sap-icon://home' }),
+      h(Ui5NavigationListItem, { itemKey: 'help', text: 'Help portal', icon: 'sap-icon://sys-help', href: 'https://example.com', target: '_blank' }),
+      h(Ui5NavigationListItem, { itemKey: 'admin', text: 'Administration', icon: 'sap-icon://action-settings', enabled: false }),
+    ]),
+  })]),
+}
+/** Collapsed with a selected sub item: the parent shows as selected and its children open in a popover. */
+export const CollapsedWithSubItems: Story = { render: () => navigation({ expanded: false, selectedKey: 'archived' }) }

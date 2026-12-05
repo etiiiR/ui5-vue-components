@@ -176,3 +176,46 @@ export const VisualParityMatrix: Story = {
     ])),
   ]))),
 }
+
+// Scenarios of the OpenUI5 Input sample gallery, with this library's own sample data.
+export const Password: Story = { args: { modelValue: 'secret-value', type: 'Password', ariaLabel: 'Password', placeholder: 'Enter password' } }
+export const Types: Story = {
+  render: () => ({
+    components: { Ui5Input },
+    template: `<div style="display:grid;gap:0.75rem;max-width:24rem">
+      <Ui5Input type="Text" placeholder="Text" aria-label="Text" />
+      <Ui5Input type="Email" placeholder="name@example.com" aria-label="Email" />
+      <Ui5Input type="Number" placeholder="Number" aria-label="Number" />
+      <Ui5Input type="Tel" placeholder="+41 44 000 00 00" aria-label="Phone" />
+      <Ui5Input type="Url" placeholder="https://example.com" aria-label="URL" />
+      <Ui5Input type="Password" placeholder="Password" aria-label="Password" />
+    </div>`,
+  }),
+}
+export const Description: Story = {
+  render: () => ({
+    components: { Ui5Input },
+    template: `<div style="display:grid;gap:0.75rem;max-width:28rem">
+      <Ui5Input model-value="1,250.00" description="EUR" field-width="70%" aria-label="Amount" />
+      <Ui5Input model-value="42" description="pieces" field-width="50%" aria-label="Quantity" />
+      <Ui5Input model-value="18.5" description="kg per pallet" field-width="40%" aria-label="Weight" />
+    </div>`,
+  }),
+}
+export const ValueHelp: Story = { args: { modelValue: '', placeholder: 'Choose a supplier', showValueHelp: true, ariaLabel: 'Supplier' } }
+export const CustomValueHelpIcon: Story = { args: { modelValue: '', placeholder: 'Pick a date range', showValueHelp: true, valueHelpIconSrc: 'sap-icon://appointment-2', ariaLabel: 'Date range' } }
+export const ValueHelpOnly: Story = { args: { modelValue: 'Very Best Screens', showValueHelp: true, valueHelpOnly: true, ariaLabel: 'Supplier' } }
+export const ClearIcon: Story = { args: { modelValue: 'Notebook', showClearIcon: true, ariaLabel: 'Search products' } }
+export const Required: Story = { args: { modelValue: '', required: true, placeholder: 'Required field', ariaLabel: 'Order number' } }
+export const MaxLength: Story = { args: { modelValue: 'ABC', maxLength: 5, placeholder: 'Up to 5 characters', ariaLabel: 'Code' } }
+export const InformationState: Story = { args: { valueState: 'Information', valueStateText: 'The product ID is checked when you save.', ariaLabel: 'Product ID' } }
+export const TextAlignment: Story = {
+  render: () => ({
+    components: { Ui5Input },
+    template: `<div style="display:grid;gap:0.75rem;max-width:24rem">
+      <Ui5Input model-value="Begin" text-align="Begin" aria-label="Begin" />
+      <Ui5Input model-value="Center" text-align="Center" aria-label="Center" />
+      <Ui5Input model-value="End" text-align="End" aria-label="End" />
+    </div>`,
+  }),
+}
