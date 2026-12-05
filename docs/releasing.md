@@ -12,8 +12,10 @@ The three repositories share one process. Each has a `CI` workflow that runs lin
    ```sh
    npm login
    pnpm install --frozen-lockfile && pnpm build && pnpm check:package
-   npm publish --access public
+   pnpm publish --access public
    ```
+
+   Use `pnpm publish`, not `npm publish`: only pnpm replaces the `catalog:` dependency versions with real ones. npm asks for your one-time password when 2FA is on; pnpm passes it through (`--otp <code>` also works).
 
    Publish in this order: `@ui5-vue/core`, `@ui5-vue/odata`, `@ui5-vue/components`.
 

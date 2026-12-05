@@ -1,7 +1,7 @@
 {
   "name": "@ui5-vue/components",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "packageManager": "pnpm@10.30.2",
   "description": "Vue 3 components that follow the UI5 control API and use the OpenUI5 Horizon theme.",
   "author": "Etienne Roulet",
