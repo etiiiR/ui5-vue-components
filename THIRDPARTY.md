@@ -4,8 +4,6 @@ This package is an independent implementation for Vue. SAP product and technolog
 
 The package implementation is licensed under the Apache License, Version 2.0. [License](LICENSE) · [Notice](NOTICE)
 
-The MIT notice covers the Vitesse template material. [Vitesse MIT notice](VITESSE-LICENSE.txt)
-
 - OpenUI5 1.153.0 is a source of control resources and an implementation reference. Its Apache-2.0 license is included. [Pinned source](https://github.com/UI5/openui5/tree/1.153.0) · [License](OPENUI5-LICENSE.txt)
 - OpenUI5's Unicode CLDR 48.0.0 data supplies portions of the generated locale tables. The tables extract and reshape locale fields into TypeScript. [Pinned notice](https://github.com/UI5/openui5/blob/1.153.0/THIRDPARTY.txt) · [Unicode license](UNICODE-LICENSE.txt)
 - Horizon Light, Dark, High Contrast Black and High Contrast White come from the OpenUI5 1.153.0 SDK resources. The additional Vue filter and value-help layout rules are maintained in this repository. Font declarations and theme-loader metadata were removed in the generated copies, and relative image paths were normalized. Invalid generated selectors and one invalid media query were removed so applications can run standard CSS minifiers. The sourced SAP icon fonts are the core `SAP-icons.woff2` and the `sap.tnt` `SAP-icons-TNT.woff2`. The bundled Busy image and color-picker images come from the same OpenUI5 themes. [Pinned source distribution](https://sdk.openui5.org/1.153.0/) · [Refresh script](scripts/fetch-ui5-themes.mjs)

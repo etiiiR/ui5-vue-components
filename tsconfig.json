@@ -41,7 +41,6 @@
     "packages/*/dist",
     "**/node_modules",
     "cypress",
-    "references/openui5",
-    "allocation_manager_reference"
+    "references/openui5"
   ]
 }

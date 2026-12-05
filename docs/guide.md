@@ -1,10 +1,10 @@
-# `@ui5-vue/components`
+# `@ui5-vue/components` usage guide
 
 This is an independent open-source project. It is not affiliated with, sponsored by, or endorsed by SAP SE. SAP, SAPUI5, OpenUI5, UI5, and SAP Fiori are trademarks or registered trademarks of SAP SE in Germany and other countries and are used here only to describe compatibility.
 
 Vue 3 components that follow the UI5 control API. The package includes reusable controls and the OpenUI5 Horizon themes. This repository contains their examples, Storybook, and demo data.
 
-The [copyright review](docs/copyright-review.md) records the source provenance of the bundled material.
+The [copyright review](copyright-review.md) records the source provenance of the bundled material.
 
 ## Install after the npm release
 
@@ -34,7 +34,7 @@ Import the theme once in the application entry point:
 import '@ui5-vue/components/style.css'
 ```
 
-The default theme is OpenUI5 Horizon Light. Dark, high-contrast, and Modern Horizon variants use the existing theme IDs so saved settings continue to work. The stylesheet includes the licensed 72 and 72Mono fonts. [Theme and font sources](THIRDPARTY.md)
+The default theme is OpenUI5 Horizon Light. Dark, high-contrast, and Modern Horizon variants use the existing theme IDs so saved settings continue to work. The stylesheet includes the licensed 72 and 72Mono fonts. [Theme and font sources](../THIRDPARTY.md)
 
 ## Use Image
 
@@ -1003,13 +1003,3 @@ Put `Ui5DynamicPageTitle` in the page's `title` slot and `Ui5DynamicPageHeader` 
 The title accepts `heading`, `expandedHeading`, `snappedHeading`, `content`, `expandedContent`, `snappedContent`, `snappedTitleOnMobile`, `breadcrumbs`, `actions`, and `navigationActions` slots. Set `areaShrinkRatio` in heading, content, and actions order, such as `1:2:1`. Navigation actions appear above the main actions below 1280 px. The title emits `stateChange` when expansion changes.
 
 For standalone composition, bind `v-model:expanded` on the title and header. Enable title toggling with `toggle-enabled` and the header collapse button with `collapsible`. The header also supports `v-model:pinned`, `pinnable`, and a named `content` slot.
-
-## License
-
-Copyright 2026 Etienne Roulet. Licensed under the [Apache License, Version 2.0](LICENSE).
-
-Bundled third-party material keeps its own license. [NOTICE](NOTICE) lists each item, and [THIRDPARTY.md](THIRDPARTY.md) records where it came from and how it was changed.
-
-## Trademarks
-
-SAP, SAPUI5, OpenUI5, UI5, SAP Fiori and other SAP product names and logos are trademarks or registered trademarks of SAP SE (or an SAP affiliate company) in Germany and other countries. This project is not affiliated with, sponsored by, or endorsed by SAP SE. The Apache License does not grant permission to use SAP's trademarks.

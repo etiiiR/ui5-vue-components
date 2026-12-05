@@ -47,7 +47,7 @@ const icon = computed(() => status.value?.kind === 'locked' ? 'sap-icon://locked
 </script>
 
 <template>
-  <!-- A click here opens the draft information; it must not reach the row (which would open the allocation). -->
+  <!-- A click here opens the draft information; it must not reach the row (which would open the object). -->
   <div v-if="status" class="ui5-draft-row-status" :class="{ 'ui5-draft-row-status--inline': inline }" @click.stop>
     <slot :status="status" :context="context" :text="text">
       <Ui5ObjectStatus

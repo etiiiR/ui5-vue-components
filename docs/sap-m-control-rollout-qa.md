@@ -4,7 +4,7 @@
 
 **TypeScript declarations (resolved 2026-12-01):** the package declarations are generated from the sources at build time (`packages/ui5-vue/scripts/build-declarations.mjs`, vue-tsc with `packages/ui5-vue/tsconfig.declarations.json`) instead of the former hand-maintained `src/*.d.ts` files, so every runtime export is declared with the types of its source. `pnpm test:package` type-checks a consumer that imports every export (with `skipLibCheck: false`) and fails on an undeclared one.
 
-**Release build inputs.** `build:components` uses the licensed Horizon assets and notices checked into this repository. `pnpm check:package` verifies the built files and their provenance records. [Release review](copyright-review.md)
+**Release build inputs.** `build:components` uses the licensed Horizon assets and notices checked into this repository. `pnpm check:package` verifies the built files and their provenance records. [Copyright review](copyright-review.md)
 
 Generated API docs for every control live in [`docs/controls`](controls/README.md) (`pnpm docs:controls`).
 

@@ -1,8 +1,6 @@
 /**
- * The application language, as the SAPUI5 bootstrap of the allocation manager decides it
- * (allocation_manager_reference/webapp/index.html: `data-sap-ui-language="de"`): the `sap-language` or
- * `sap-ui-language` URL parameter (`?sap-language=FR`, as the Fiori launchpad and SAP GUI links pass it) wins,
- * otherwise the bootstrap's German.
+ * The application language: the `sap-language` or `sap-ui-language` URL parameter
+ * (`?sap-language=FR`, as Fiori launchpad and SAP GUI links pass it) wins, otherwise the demo default, German.
  */
 export const defaultAppLanguage = 'de'
 

@@ -42,7 +42,7 @@ async function auditVendor(file, project, lock) {
     return 'vendor archive has unexpected package metadata'
   if (pkg.license !== project.license)
     return `vendor archive license ${pkg.license} does not match ${project.license}`
-  if (['LICENSE', 'NOTICE', 'VITESSE-LICENSE.txt', 'OPENUI5-LICENSE.txt', 'THIRDPARTY.md'].some(notice => !names.has(`package/${notice}`)))
+  if (['LICENSE', 'NOTICE', 'OPENUI5-LICENSE.txt', 'THIRDPARTY.md'].some(notice => !names.has(`package/${notice}`)))
     return 'vendor archive is missing license notices'
 
   const relative = `file:vendor/${basename(file)}`

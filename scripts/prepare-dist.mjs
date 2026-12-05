@@ -47,7 +47,7 @@ for (const fontFace of fontFaces) {
 
 await writeFile(cssFile, portableCss)
 
-// Vitesse uses the public component names for template auto-imports.
+// Lists the public component names, for example for component auto-import resolvers.
 const indexSource = await readFile(path.join(packageRoot, 'packages/ui5-vue/src/index.ts'), 'utf8')
 const componentNames = [...indexSource.matchAll(/export \{ default as (\w+) \} from ['"][^'"]+\.vue['"]/g)]
   .map(([, name]) => name)
