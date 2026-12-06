@@ -24,14 +24,14 @@ const localExpanded = ref(props.expanded)
 watch(() => props.expanded, value => localExpanded.value = value)
 // Items in a group are first level; a disabled group disables them (NavigationListGroup#render).
 provide(ui5NavigationListParentKey, { level: 0, enabled: computed(() => props.enabled) })
-const itemCount = computed(() => ui5SlotChildren(slots.default?.()).length)
+const itemCount = () => ui5SlotChildren(slots.default?.()).length
 const listExpanded = computed(() => list.expanded.value)
 const expandIcon = computed(() => sapIconRegistry[localExpanded.value ? 'navigation-down-arrow' : 'navigation-right-arrow'])
 const expandTooltip = computed(() => !props.enabled ? '' : getUi5IconInfo(localExpanded.value ? 'sap-icon://collapse' : 'sap-icon://expand')?.text ?? '')
 const textSegments = computed(() => ui5NavigationListHighlight(props.text, list.highlightedText.value))
 
 function setExpanded(value: boolean) {
-  if (!props.enabled || localExpanded.value === value || !props.hasExpander || !itemCount.value)
+  if (!props.enabled || localExpanded.value === value || !props.hasExpander || !itemCount())
     return false
   localExpanded.value = value
   emit('update:expanded', value)
@@ -87,7 +87,7 @@ defineExpose({ getId: () => id.value, getExpanded: () => localExpanded.value, ex
         @keydown="onKeydown"
       >
         <span class="sapTntNLGroupText"><template v-for="(segment, index) in textSegments" :key="index"><span v-if="segment.highlight" class="sapTntNLIHighlight">{{ segment.text }}</span><template v-else>{{ segment.text }}</template></template></span>
-        <span v-if="hasExpander && itemCount" :id="`${id}-expandIcon`" class="sapUiIcon sapUiIconMirrorInRTL sapTntNLIExpandIcon sapTntNLGroupIcon" :data-sap-ui-icon-content="expandIcon?.content" role="presentation" aria-hidden="true" :aria-label="expandTooltip || undefined" style="font-family: SAP-icons"><span v-if="expandTooltip" class="sapUiIconTitle" :title="expandTooltip" aria-hidden="true" /></span>
+        <span v-if="hasExpander && itemCount()" :id="`${id}-expandIcon`" class="sapUiIcon sapUiIconMirrorInRTL sapTntNLIExpandIcon sapTntNLGroupIcon" :data-sap-ui-icon-content="expandIcon?.content" role="presentation" aria-hidden="true" :aria-label="expandTooltip || undefined" style="font-family: SAP-icons"><span v-if="expandTooltip" class="sapUiIconTitle" :title="expandTooltip" aria-hidden="true" /></span>
         <span v-else :id="`sap-ui-invisible-${id}-expandIcon`" class="sapUiHiddenPlaceholder" aria-hidden="true" />
       </div>
       <ul :id="`${id}-subtree`" class="sapTntNLIItemsContainer" :class="{ sapTntNLIItemsContainerHidden: !localExpanded }" role="group" :aria-label="text">

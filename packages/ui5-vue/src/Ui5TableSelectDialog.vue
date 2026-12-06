@@ -2,7 +2,7 @@
 import type { Ui5DialogEvent } from './ui5Dialog'
 import type { Ui5TableSelectDialogEvent, Ui5TableSelectDialogProps, Ui5TableSelectDialogPublicApi, Ui5TableSelectDialogRow } from './ui5TableSelectDialog'
 import { useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
-import { computed, getCurrentInstance, nextTick, ref, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import Ui5Bar from './Ui5Bar.vue'
 import Ui5BusyIndicator from './Ui5BusyIndicator.vue'
 import Ui5Button from './Ui5Button.vue'
@@ -70,8 +70,9 @@ const growing = ref(props.growing)
 const growingThreshold = ref(props.growingThreshold)
 const confirmButtonText = ref(props.confirmButtonText)
 const query = ref('')
-const dialog = ref<InstanceType<typeof Ui5Dialog> | null>(null)
-const baseId = props.id || 'ui5-table-select-dialog'
+const dialog = useTemplateRef<InstanceType<typeof Ui5Dialog>>('dialog')
+const generatedId = useId()
+const baseId = props.id || `ui5-table-select-dialog-${generatedId}`
 const dialogId = `${baseId}-dialog`
 // TableSelectDialog#init: stretch on Device.system.phone, draggable/resizable only on Device.system.desktop.
 const hasNavigator = typeof navigator !== 'undefined'
@@ -100,10 +101,10 @@ const filteredItems = computed(() => {
 })
 const selectedItems = computed(() => props.items.filter((row, index) => selectedKeys.value.includes(keyFor(row, index))))
 // SelectDialogBase#updateDialogAriaDescribedBy: the dialog is described by the selection indicator only while it has text.
-const selectionDescriptionId = `${props.id || 'ui5-table-select-dialog'}-selection-description`
+const selectionDescriptionId = `${baseId}-selection-description`
 // TableSelectDialog#_updateSelectionIndicator: TABLESELECTDIALOG_SELECTEDITEMS(_SR); the list is labelled by SELECTDIALOGBASE_LISTLABEL.
 const selectionDescription = computed(() => selectedKeys.value.length ? getUi5SelectDialogBaseMessage('TABLESELECTDIALOG_SELECTEDITEMS_SR', selectedKeys.value.length) : '')
-const tableLabelId = `${props.id || 'ui5-table-select-dialog'}-table-label`
+const tableLabelId = `${baseId}-table-label`
 const dialogDescribedBy = ref<string[]>([])
 function updateDialogAriaDescribedBy() {
   dialogDescribedBy.value = selectionDescription.value ? [selectionDescriptionId] : []

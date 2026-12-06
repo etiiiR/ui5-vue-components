@@ -2,7 +2,8 @@
 import type { Ui5NotificationListBaseCloseEvent } from './ui5NotificationListBase'
 import type { Ui5NotificationListItemProps, Ui5NotificationListItemPublicApi } from './ui5NotificationListItem'
 import { formatUi5Message, useUi5Messages } from '@ui5-vue/core/ui5Messages'
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, reactive, ref, useId, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import Ui5Avatar from './Ui5Avatar.vue'
 import Ui5Button from './Ui5Button.vue'
 import { withUi5ControlBase } from './ui5ControlBase'
@@ -64,10 +65,9 @@ const emit = defineEmits<{
 const slots = defineSlots<{ buttons?: () => unknown, processingMessage?: () => unknown }>()
 
 const generatedId = useId()
-const values = reactive({ ...props })
+const values = useUi5PropState(props)
 const root = ref<HTMLLIElement | null>(null)
 let api!: Ui5NotificationListItemPublicApi
-watch(() => ({ ...props }), value => Object.assign(values, value))
 const controlId = computed(() => props.id || `ui5-notification-list-item-${generatedId}`)
 const isPriority = computed(() => values.priority !== 'None')
 /** NotificationListBase#_getPriorityIcon: always message-error; the priority class colors it. */

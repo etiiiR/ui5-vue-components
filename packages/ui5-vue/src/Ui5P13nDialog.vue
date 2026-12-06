@@ -102,6 +102,7 @@ defineExpose({ getVisiblePanelType: () => active.value, setVisiblePanelType: swi
 <template>
   <Ui5Dialog
     :id="props.id || `ui5-p13n-dialog-${id}`"
+    class="ui5-vue-p13n-dialog"
     :open="open"
     :title="props.title || (phone ? panelTitle : undefined) || messages.settings"
     :stretch="phone"
@@ -149,3 +150,9 @@ defineExpose({ getVisiblePanelType: () => active.value, setVisiblePanelType: swi
     </template>
   </Ui5Dialog>
 </template>
+
+<style>
+.sapMDialog.ui5-vue-p13n-dialog > .sapMDialogHeader > .sapMDialogSubHeader {
+  height: auto;
+}
+</style>

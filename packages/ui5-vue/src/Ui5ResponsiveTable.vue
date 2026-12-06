@@ -5,7 +5,8 @@ import type { Ui5ColumnImportance, Ui5ColumnPublicApi } from './ui5Column'
 import type { Ui5ResponsiveTableCellSlotContext, Ui5ResponsiveTableColumn, Ui5ResponsiveTableColumnSource, Ui5ResponsiveTableEvent, Ui5ResponsiveTableHeaderLevel, Ui5ResponsiveTableHeaderMenu, Ui5ResponsiveTablePublicApi, Ui5ResponsiveTableRow, Ui5ResponsiveTableSeparators } from './ui5ResponsiveTable'
 import type { Ui5TableClipboardPlugins } from './ui5TableClipboard'
 import { useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
-import { cloneVNode, computed, defineComponent, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import { useEventListener, useResizeObserver } from '@vueuse/core'
+import { cloneVNode, computed, defineComponent, getCurrentInstance, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue'
 import { getUi5ColumnBaseFontSize, getUi5ColumnMinScreenWidth, getUi5TableContextualWidth } from './ui5ColumnResponsive'
 import { isUi5CssSize } from './ui5CssSize'
 import { useUi5GridTableMessages } from './ui5GridTableMessages'
@@ -136,7 +137,7 @@ const headerLevel = ref(props.headerLevel)
 const contextualWidth = ref(props.contextualWidth)
 const autoPopinMode = ref(props.autoPopinMode)
 const viewportWidth = ref(typeof window === 'undefined' ? 1280 : window.innerWidth)
-const listBase = ref<InstanceType<typeof Ui5ListBase> | null>(null)
+const listBase = useTemplateRef<InstanceType<typeof Ui5ListBase>>('listBase')
 
 // sap.m.Table properties: imperative setters override the prop until the parent passes a new value.
 const columns = ref<Ui5ResponsiveTableColumnSource[]>([...props.columns])
@@ -173,7 +174,6 @@ const rightModeCellCount = computed(() => tableMode.value === 'SingleSelect' || 
 const genericTableRoot = computed(() => (listBase.value?.getDomRef() as HTMLElement | null | undefined) ?? null)
 const genericContainerWidth = ref(0)
 const attachedColumns = new Set<Ui5ColumnPublicApi>()
-let tableResizeObserver: ResizeObserver | undefined
 
 const rowBinding = computed(() => props.rows === undefined && props.bindingContexts === undefined ? props.binding : undefined)
 const rowContexts = computed(() => props.bindingContexts ?? rowBinding.value?.getAllCurrentContexts())
@@ -226,7 +226,7 @@ const autoPopinColumns = computed(() => {
 
   let accumulatedWidth = 1.25 // Matches sap.m.Table's Mode.None initial gap calculation.
   const baseFontSize = getUi5ColumnBaseFontSize()
-  const effectiveLayout = new Map<Ui5ResponsiveTableColumnSource, { minScreenWidth: string, demandPopin: boolean }>()
+  const effectiveLayout = new Map<Ui5ResponsiveTableColumn, { minScreenWidth: string, demandPopin: boolean }>()
   for (const group of orderedGroups) {
     for (const column of group) {
       const width = column.width ?? ''
@@ -238,15 +238,15 @@ const autoPopinColumns = computed(() => {
         accumulatedWidth += widthValue
       else
         accumulatedWidth += column.autoPopinWidth ?? 8
-      effectiveLayout.set(columns.value[genericColumns.value.indexOf(column)]!, {
+      effectiveLayout.set(column, {
         minScreenWidth: column === mostImportantColumn ? '' : `${accumulatedWidth.toFixed(2)}rem`,
         demandPopin: column !== mostImportantColumn,
       })
     }
   }
 
-  return genericColumns.value.map((column, index) => {
-    const autoLayout = effectiveLayout.get(columns.value[index]!)
+  return genericColumns.value.map((column) => {
+    const autoLayout = effectiveLayout.get(column)
     return autoLayout ? { ...column, ...autoLayout } : column
   })
 })
@@ -793,33 +793,13 @@ function onColumnHeaderFocusOut(column: ReturnType<typeof resolveUi5ResponsiveTa
   column.columnApi?.onfocusout()
 }
 
-function updateViewportWidth() {
+useEventListener('resize', () => {
   viewportWidth.value = window.innerWidth
-}
-
-async function observeGenericTable() {
-  await nextTick()
-  tableResizeObserver?.disconnect()
-  const element = genericTableRoot.value
-  if (!element || typeof ResizeObserver === 'undefined')
-    return
-  tableResizeObserver = new ResizeObserver((entries) => {
-    genericContainerWidth.value = entries[0]?.contentRect.width ?? 0
-  })
-  tableResizeObserver.observe(element)
-}
-
-watch(genericTableRoot, () => {
-  void observeGenericTable()
-})
-
-onMounted(() => {
-  window.addEventListener('resize', updateViewportWidth, { passive: true })
-  void observeGenericTable()
+}, { passive: true })
+useResizeObserver(genericTableRoot, ([entry]) => {
+  genericContainerWidth.value = entry?.contentRect.width ?? 0
 })
 onBeforeUnmount(() => {
-  window.removeEventListener('resize', updateViewportWidth)
-  tableResizeObserver?.disconnect()
   for (const column of attachedColumns) {
     if (column.getParent() === tableApi)
       column.setParent(null)

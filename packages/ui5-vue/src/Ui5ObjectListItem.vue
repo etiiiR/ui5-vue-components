@@ -2,8 +2,9 @@
 import type { Ui5ListItemBaseEvent, Ui5ListItemBaseProperty, Ui5ListItemBasePropertyValue } from './ui5ListItemBaseApi'
 import type { Ui5ObjectListItemProps, Ui5ObjectListItemPublicApi } from './ui5ObjectListItem'
 import { useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
-import { computed, getCurrentInstance, inject, onMounted, onUpdated, reactive, ref, toRaw, useId, useSlots, watch } from 'vue'
+import { computed, getCurrentInstance, inject, onMounted, onUpdated, ref, toRaw, useId, useSlots } from 'vue'
 import Ui5ListItemSelectionControl from './internal/Ui5ListItemSelectionControl.vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { sapIconRegistry } from './ui5IconRegistry'
 import Ui5Image from './Ui5Image.vue'
@@ -65,11 +66,10 @@ const emit = defineEmits<{
 }>()
 const uid = useId()
 const id = props.id || `ui5-object-list-item-${uid}`
-const values = reactive({ ...props })
+const values = useUi5PropState(props)
 const root = ref<HTMLElement | null>(null)
 const slots = useSlots()
 const pressed = ref(false)
-watch(() => ({ ...props }), value => Object.assign(values, value))
 const introDirection = computed(() => values.introTextDirection === 'Inherit' ? undefined : values.introTextDirection.toLowerCase())
 const numberDirection = computed(() => values.numberTextDirection === 'Inherit' ? undefined : values.numberTextDirection.toLowerCase())
 const iconSource = computed(() => pressed.value && values.activeIcon ? values.activeIcon : values.icon)

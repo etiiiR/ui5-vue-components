@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Ui5FacetFilterListDataType, Ui5FacetFilterListEvent, Ui5FacetFilterListProps, Ui5FacetFilterListPublicApi } from './ui5FacetFilterList'
 import type { Ui5ListMode } from './ui5ListBase'
-import { computed, provide, ref, watch } from 'vue'
+import { computed, provide, ref } from 'vue'
+import { syncUi5PropChanges } from './internal/useUi5PropState'
 import { ui5FacetFilterListWordWrapKey } from './ui5FacetFilterItem'
 import { ui5FacetFilterListMetadata } from './ui5FacetFilterListMetadata'
 import Ui5List from './Ui5List.vue'
@@ -45,7 +46,7 @@ const emitDynamic = emit as unknown as (event: string, ...args: unknown[]) => vo
 const list = ref<InstanceType<typeof Ui5List> | null>(null)
 const values = ref({ ...props })
 provide(ui5FacetFilterListWordWrapKey, computed(() => Boolean(values.value.wordWrap)))
-watch(() => ({ ...props }), next => Object.assign(values.value, next))
+syncUi5PropChanges(props, values.value)
 const mode = computed<Ui5ListMode>(() => values.value.mode === 'MultiSelect' || values.value.mode === 'SingleSelectMaster' ? values.value.mode : values.value.multiSelect ? 'MultiSelect' : 'SingleSelectMaster')
 let api!: Ui5FacetFilterListPublicApi
 function update<K extends keyof Ui5FacetFilterListProps>(key: K, value: Ui5FacetFilterListProps[K]) {

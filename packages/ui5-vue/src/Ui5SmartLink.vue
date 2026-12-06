@@ -5,17 +5,17 @@ import Ui5Link from './Ui5Link.vue'
 import Ui5NavigationPopoverHandler from './Ui5NavigationPopoverHandler.vue'
 
 defineOptions({ inheritAttrs: false })
-const props = withDefaults(defineProps<{
+const { id: providedId, text, href, enabled = true, wrapping, navigation } = defineProps<{
   id?: string
   text?: string
   href?: string
   enabled?: boolean
   wrapping?: boolean
   navigation?: Omit<Ui5NavigationPopoverHandlerProps, 'id' | 'control'>
-}>(), { enabled: true })
+}>()
 const emit = defineEmits<{ innerNavigate: [event: Ui5NavigationPopoverInnerNavigateEvent] }>()
 const generatedId = useId()
-const id = computed(() => props.id || `ui5-smart-link-${generatedId}`)
+const id = computed(() => providedId || `ui5-smart-link-${generatedId}`)
 const handler = useTemplateRef('handler')
 
 function openPopover() {

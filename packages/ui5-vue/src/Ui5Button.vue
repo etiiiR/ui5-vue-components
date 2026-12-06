@@ -2,7 +2,8 @@
 import type { Ui5BadgeAnimationType, Ui5BadgeCustomData, Ui5BadgeParent } from './ui5BadgeCustomData'
 import type { Ui5ButtonAssociationValue, Ui5ButtonEvent, Ui5ButtonEventHandler, Ui5ButtonFieldGroupControlHandle, Ui5ButtonProps, Ui5ButtonPublicApi, Ui5ButtonTooltip, Ui5ButtonType, Ui5ButtonValidateFieldGroupEvent, Ui5ButtonValidateFieldGroupHandler } from './ui5Button'
 import type { Ui5ButtonMessageKey } from './ui5ButtonMessages'
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, reactive, ref, shallowRef, toRaw, useAttrs, useId, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, shallowRef, toRaw, useAttrs, useId, watch } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { getUi5ButtonMessage } from './ui5ButtonMessages'
 import { ui5ButtonMetadata } from './ui5ButtonMetadata'
 import { withUi5ControlBase } from './ui5ControlBase'
@@ -69,8 +70,7 @@ const emit = defineEmits<{
 }>()
 
 const generatedId = useId()
-const local = reactive({ ...props })
-watch(() => ({ ...props }), value => Object.assign(local, value))
+const local = useUi5PropState(props)
 watch(() => local.text, (value) => {
   if (value)
     local.accesskey = value[0]!.toLowerCase()

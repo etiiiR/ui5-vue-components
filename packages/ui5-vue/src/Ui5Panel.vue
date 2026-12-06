@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Ui5IBarParentContext } from './ui5IBarContext'
 import type { Ui5PanelAccessibleRole, Ui5PanelBackgroundDesign, Ui5PanelExpandEvent, Ui5PanelProps, Ui5PanelPublicApi } from './ui5Panel'
-import { computed, getCurrentInstance, nextTick, onMounted, onUpdated, ref, useId, useSlots, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, onMounted, onUpdated, ref, useId, useSlots, useTemplateRef, watch } from 'vue'
 import Ui5Button from './Ui5Button.vue'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { Ui5IBarContextProvider } from './ui5IBarContext'
@@ -34,11 +34,11 @@ const emit = defineEmits<{
 const generatedId = useId()
 const slots = useSlots()
 const id = computed(() => props.id || `ui5-panel-${generatedId}`)
-const root = ref<HTMLElement | null>(null)
-const wrapper = ref<HTMLElement | null>(null)
-const infoPart = ref<HTMLElement | null>(null)
-const content = ref<HTMLElement | null>(null)
-const expandButton = ref<{ getDomRef?: () => HTMLElement | null } | null>(null)
+const root = useTemplateRef<HTMLElement>('root')
+const wrapper = useTemplateRef<HTMLElement>('wrapper')
+const infoPart = useTemplateRef<HTMLElement>('infoPart')
+const content = useTemplateRef<HTMLElement>('content')
+const expandButton = useTemplateRef<{ getDomRef?: () => HTMLElement | null }>('expandButton')
 
 // The expanded property; DOM classes and aria-expanded follow it only on re-rendering,
 // which Panel#setExpanded defers until the slide animation completes.
@@ -55,7 +55,7 @@ let pendingToggle = false
 let interactiveExpand = false
 let animationRun = 0
 
-const hasHeaderToolbar = computed(() => Boolean(slots.headerToolbar))
+const hasHeaderToolbar = () => Boolean(slots.headerToolbar)
 const classes = computed(() => [
   'sapMPanel',
   props.stickyHeader && 'sapMPanelHasStickyHeader',
@@ -65,19 +65,19 @@ const classes = computed(() => [
 ])
 const panelRole = computed(() => props.accessibleRole === 'None' ? undefined : props.accessibleRole.toLowerCase())
 // Panel#_getLabellingElementId: the header toolbar's title id is only known after rendering.
-const ariaLabelledBy = computed(() => {
-  if (hasHeaderToolbar.value)
+function ariaLabelledBy() {
+  if (hasHeaderToolbar())
     return toolbarTitleId.value ?? undefined
   return !props.expandable && props.headerText ? `${id.value}-header` : undefined
-})
-const wrapperClass = computed(() => hasHeaderToolbar.value ? 'sapMPanelWrappingDivTb' : 'sapMPanelWrappingDiv')
+}
+const wrapperClass = () => hasHeaderToolbar() ? 'sapMPanelWrappingDivTb' : 'sapMPanelWrappingDiv'
 const headerToolbarContext: Ui5IBarParentContext = { autoDesign: 'Transparent', styleClasses: ['sapMPanelHeaderTB'] }
 const infoToolbarContext: Ui5IBarParentContext = { autoDesign: 'Info', styleClasses: ['sapMPanelInfoTB'] }
 const partStyle = computed(() => partsHidden.value ? { display: 'none' } : undefined)
 
 // Panel#onAfterRendering: header toolbar title id and Panel#_setContentHeight.
 function syncAfterRendering() {
-  const next = hasHeaderToolbar.value ? root.value?.querySelector('.sapMPanelHeaderTB > .sapMTitle')?.id || null : null
+  const next = hasHeaderToolbar() ? root.value?.querySelector('.sapMPanelHeaderTB > .sapMTitle')?.id || null : null
   if (toolbarTitleId.value !== next)
     toolbarTitleId.value = next
   let height = props.height
@@ -159,7 +159,7 @@ function toggleInteractive() {
 }
 // Panel#ontap: only the header wrapper toggles a panel without a header toolbar.
 function onTap(event: Event) {
-  if (!props.expandable || hasHeaderToolbar.value || !wrapper.value)
+  if (!props.expandable || hasHeaderToolbar() || !wrapper.value)
     return
   if (event.target instanceof Node && wrapper.value.contains(event.target))
     toggleInteractive()
@@ -241,22 +241,22 @@ defineExpose(withUi5ControlBase(api, ui5PanelMetadata, { instance: getCurrentIns
 
 <template>
   <div
-    v-bind="$attrs" :id="id" ref="root" data-sap-ui-fastnavgroup="true" :role="panelRole" :aria-labelledby="ariaLabelledBy"
+    v-bind="$attrs" :id="id" ref="root" data-sap-ui-fastnavgroup="true" :role="panelRole" :aria-labelledby="ariaLabelledBy()"
     :class="classes" :style="{ width: props.width, height: props.height }"
     @click="onTap" @keydown="onKeydown" @keyup="onKeyup"
   >
     <div
-      :role="hasHeaderToolbar ? undefined : 'heading'" :aria-level="hasHeaderToolbar ? undefined : '2'"
+      :role="hasHeaderToolbar() ? undefined : 'heading'" :aria-level="hasHeaderToolbar() ? undefined : '2'"
       class="sapMPanelHeadingDiv" :class="{ sapMPanelStickyHeadingDiv: props.stickyHeader }"
     >
       <div
         v-if="props.expandable" ref="wrapper"
-        :tabindex="hasHeaderToolbar ? undefined : 0" :role="hasHeaderToolbar ? undefined : 'button'"
-        :aria-expanded="hasHeaderToolbar ? undefined : rendered" :aria-controls="hasHeaderToolbar ? undefined : `${id}-content`"
-        :class="[wrapperClass, rendered && `${wrapperClass}Expanded`]"
+        :tabindex="hasHeaderToolbar() ? undefined : 0" :role="hasHeaderToolbar() ? undefined : 'button'"
+        :aria-expanded="hasHeaderToolbar() ? undefined : rendered" :aria-controls="hasHeaderToolbar() ? undefined : `${id}-content`"
+        :class="[wrapperClass(), rendered && `${wrapperClass()}Expanded`]"
       >
         <Ui5Button
-          v-if="hasHeaderToolbar" :id="`${id}-expandButton`" ref="expandButton" icon="sap-icon://slim-arrow-right" type="Transparent"
+          v-if="hasHeaderToolbar()" :id="`${id}-expandButton`" ref="expandButton" icon="sap-icon://slim-arrow-right" type="Transparent"
           :tooltip="iconTooltip" :class="{ sapMPanelExpandBtnRotated: current }" :aria-expanded="rendered" :aria-controls="`${id}-content`"
           @press="toggleInteractive"
         />
@@ -264,14 +264,14 @@ defineExpose(withUi5ControlBase(api, ui5PanelMetadata, { instance: getCurrentIns
           v-else role="presentation" aria-hidden="true" :aria-label="iconTooltip" :data-sap-ui-icon-content="sapIconRegistry['slim-arrow-right']?.content"
           class="sapUiIcon sapUiIconMirrorInRTL" :class="{ sapMPanelExpandIconRotated: current }" style="font-family: SAP-icons"
         ><span :title="iconTooltip" aria-hidden="true" class="sapUiIconTitle" /></span>
-        <Ui5IBarContextProvider v-if="hasHeaderToolbar" :value="headerToolbarContext">
+        <Ui5IBarContextProvider v-if="hasHeaderToolbar()" :value="headerToolbarContext">
           <slot name="headerToolbar" />
         </Ui5IBarContextProvider>
         <div v-else :id="`${id}-header`" class="sapMPanelHdr">
           {{ props.headerText }}
         </div>
       </div>
-      <Ui5IBarContextProvider v-else-if="hasHeaderToolbar" :value="headerToolbarContext">
+      <Ui5IBarContextProvider v-else-if="hasHeaderToolbar()" :value="headerToolbarContext">
         <slot name="headerToolbar" />
       </Ui5IBarContextProvider>
       <div v-else-if="props.headerText" :id="`${id}-header`" class="sapMPanelHdr">

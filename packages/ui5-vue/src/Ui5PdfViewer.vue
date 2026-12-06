@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Ui5PdfViewerEvent, Ui5PdfViewerProps, Ui5PdfViewerPublicApi } from './ui5PdfViewer'
 import { useUi5Messages } from '@ui5-vue/core/ui5Messages'
-import { computed, getCurrentInstance, nextTick, ref, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import Ui5Button from './Ui5Button.vue'
 import { withUi5ControlBase } from './ui5ControlBase'
 import Ui5Dialog from './Ui5Dialog.vue'
@@ -35,8 +35,9 @@ const emit = defineEmits<{
   'error': [event: Ui5PdfViewerEvent]
   'sourceValidationFailed': [event: Ui5PdfViewerEvent]
 }>()
-const id = props.id || `ui5-pdf-viewer-${Math.random().toString(36).slice(2, 9)}`
-const root = ref<HTMLDivElement | null>(null)
+const generatedId = useId()
+const id = props.id || `ui5-pdf-viewer-${generatedId}`
+const root = useTemplateRef<HTMLDivElement>('root')
 const loaded = ref(false)
 const loadFailed = ref(false)
 const current = ref({ height: props.height, width: props.width, source: props.source, displayType: props.displayType })

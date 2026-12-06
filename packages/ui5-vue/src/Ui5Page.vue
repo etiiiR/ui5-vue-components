@@ -3,7 +3,8 @@ import type { VNode } from 'vue'
 import type { Ui5IBarParentContext } from './ui5IBarContext'
 import type { Ui5AccessibleLandmarkRole, Ui5PageAccessibleLandmarkInfo, Ui5PageEvent, Ui5PageNavButtonTapEvent, Ui5PageProps, Ui5PagePublicApi } from './ui5Page'
 import { useUi5Messages } from '@ui5-vue/core/ui5Messages'
-import { Comment, computed, getCurrentInstance, inject, isVNode, onBeforeUnmount, reactive, ref, shallowReactive, useId, useSlots, watch } from 'vue'
+import { Comment, computed, getCurrentInstance, inject, isVNode, onBeforeUnmount, ref, shallowReactive, useId, useSlots, watch } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import Ui5Bar from './Ui5Bar.vue'
 import Ui5Button from './Ui5Button.vue'
 import { withUi5ControlBase } from './ui5ControlBase'
@@ -116,8 +117,7 @@ const slots = useSlots()
 const generatedId = useId()
 const id = computed(() => props.id || `ui5-page-${generatedId}`)
 const root = ref<HTMLElement | null>(null)
-const values = reactive({ ...props })
-watch(() => ({ ...props }), value => Object.assign(values, value))
+const values = useUi5PropState(props)
 const header = computed(() => getAggregationNodes('customHeader'))
 const subHeader = computed(() => getAggregationNodes('subHeader'))
 const footer = computed(() => getAggregationNodes('footer'))

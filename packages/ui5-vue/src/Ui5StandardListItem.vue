@@ -4,8 +4,9 @@ import type { Ui5ManagedObjectMetadata } from './ui5InputBaseMetadata'
 import type { Ui5ListItemBaseActionNode, Ui5ListItemBaseEvent, Ui5ListItemBasePropertyApi } from './ui5ListItemBaseApi'
 import type { Ui5StandardListItemInfoState, Ui5StandardListItemProperty, Ui5StandardListItemProps, Ui5StandardListItemPublicApi } from './ui5StandardListItem'
 import { useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
-import { cloneVNode, computed, defineComponent, Fragment, getCurrentInstance, h, inject, isVNode, onBeforeUnmount, reactive, ref, shallowRef, useId, useSlots, watch } from 'vue'
+import { cloneVNode, computed, defineComponent, Fragment, getCurrentInstance, h, inject, isVNode, onBeforeUnmount, ref, shallowRef, useId, useSlots, watch } from 'vue'
 import Ui5ListItemSelectionControl from './internal/Ui5ListItemSelectionControl.vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { createUi5ControlStyleClassApi } from './ui5ControlStyleClassApi'
 import { getUi5DeviceSystem } from './ui5DocumentEnvironment'
@@ -79,7 +80,7 @@ const emit = defineEmits<{
 
 const generatedId = useId()
 const slots = useSlots()
-const values = reactive({ ...props })
+const values = useUi5PropState(props)
 const root = ref<HTMLElement | null>(null)
 const styleClasses = ref<string[]>([])
 const avatarOverride = shallowRef<VNode | null | undefined>(props.avatar ?? undefined)
@@ -88,7 +89,6 @@ const activeFeedback = ref(false)
 let activeFeedbackTimer: ReturnType<typeof setTimeout> | undefined
 const titleExpanded = ref(false)
 const descriptionExpanded = ref(false)
-watch(() => ({ ...props }), next => Object.assign(values, next))
 watch(() => props.avatar, value => avatarOverride.value = value ?? undefined)
 watch(() => [values.title, values.description, values.wrapping, values.wrapCharLimit], () => {
   titleExpanded.value = false

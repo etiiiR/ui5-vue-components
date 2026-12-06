@@ -2,7 +2,8 @@
 import type { CSSProperties, PropType, VNodeChild } from 'vue'
 import type { Ui5MessageStripCloseEvent, Ui5MessageStripCloseHandler, Ui5MessageStripProps, Ui5MessageStripPublicApi, Ui5MessageStripType } from './ui5MessageStrip'
 import { useUi5Messages } from '@ui5-vue/core/ui5Messages'
-import { computed, defineComponent, reactive, ref, shallowRef, useId, watch } from 'vue'
+import { computed, defineComponent, ref, shallowRef, useId, watch } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { sanitizeMessageStripFormattedText } from './ui5FormattedText'
 import { sapIconRegistry } from './ui5IconRegistry'
 import { ui5MessageStripMetadata } from './ui5MessageStrip'
@@ -37,7 +38,7 @@ const emit = defineEmits<{
 }>()
 
 const generatedId = useId()
-const values = reactive({ ...props })
+const values = useUi5PropState(props)
 const root = ref<HTMLElement | null>(null)
 const linkValue = shallowRef<VNodeChild | null>(props.link ?? null)
 const closeListeners: { handler: Ui5MessageStripCloseHandler, listener?: unknown, data?: unknown }[] = []
@@ -45,7 +46,6 @@ const SlotContent = defineComponent({
   props: { render: { type: Function as PropType<() => VNodeChild>, required: true } },
   setup: props => () => props.render(),
 })
-watch(() => ({ ...props }), value => Object.assign(values, value))
 watch(() => props.link, value => linkValue.value = value ?? null)
 const controlId = computed(() => values.id || `ui5-message-strip-${generatedId}`)
 const normalizedType = computed<Ui5MessageStripType>(() => values.type === 'Success' || values.type === 'Warning' || values.type === 'Error' ? values.type : 'Information')

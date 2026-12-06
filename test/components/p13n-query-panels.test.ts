@@ -2,10 +2,33 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import Ui5P13nGroupPanel from '../../packages/ui5-vue/src/Ui5P13nGroupPanel.vue'
+import Ui5P13nQueryPanel from '../../packages/ui5-vue/src/Ui5P13nQueryPanel.vue'
 import Ui5P13nSortPanel from '../../packages/ui5-vue/src/Ui5P13nSortPanel.vue'
 
 const sortItems = [{ name: 'a', label: 'Alpha', sorted: true, descending: false }, { name: 'b', label: 'Beta' }, { name: 'c', label: 'Gamma' }]
 const groupItems = [{ name: 'a', label: 'Alpha', grouped: true, showIfGrouped: true }, { name: 'b', label: 'Beta' }]
+
+it('reacts to query kind and limit changes while retaining active criteria', async () => {
+  const wrapper = mount(Ui5P13nQueryPanel, {
+    props: {
+      kind: 'sort',
+      items: [...sortItems, { name: 'd', label: 'Delta', grouped: true }],
+    },
+  })
+  const rows = () => wrapper.findAll('li.sapMCLI').map(row => row.get('input').element.value)
+  try {
+    expect(rows()).toEqual(['Alpha', ''])
+    await wrapper.setProps({ kind: 'group' })
+    expect(rows()).toEqual(['Delta', ''])
+    await wrapper.setProps({ queryLimit: 1 })
+    expect(rows()).toEqual(['Delta'])
+    await wrapper.setProps({ queryLimit: 2 })
+    expect(rows()).toEqual(['Delta', ''])
+  }
+  finally {
+    wrapper.unmount()
+  }
+})
 
 describe('sap.m.p13n.SortPanel', () => {
   it('renders a row per sorted item plus the empty row with the segmented order control', async () => {

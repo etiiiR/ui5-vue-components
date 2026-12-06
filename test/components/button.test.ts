@@ -1,9 +1,27 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import { Ui5BadgeCustomData } from '../../packages/ui5-vue/src/ui5BadgeCustomData'
 import Ui5Button from '../../packages/ui5-vue/src/Ui5Button.vue'
 
 describe('sap.m.Button', () => {
+  it('preserves an imperative override until the corresponding prop changes', async () => {
+    const wrapper = mount(Ui5Button, { props: { text: 'Save' } })
+    try {
+      wrapper.vm.setText('Confirm')
+      await nextTick()
+      expect(wrapper.get('.sapMBtnContent').text()).toBe('Confirm')
+      await wrapper.setProps({ enabled: false })
+      expect(wrapper.get('.sapMBtnContent').text()).toBe('Confirm')
+      expect(wrapper.element.disabled).toBe(true)
+      await wrapper.setProps({ text: 'Apply' })
+      expect(wrapper.get('.sapMBtnContent').text()).toBe('Apply')
+    }
+    finally {
+      wrapper.unmount()
+    }
+  })
+
   it('renders text and the default SAP button structure', () => {
     const wrapper = mount(Ui5Button, { props: { text: 'Save' } })
 

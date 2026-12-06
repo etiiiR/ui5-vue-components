@@ -2,7 +2,8 @@
 import type { CSSProperties, PropType } from 'vue'
 import type { Ui5ExpandableTextOverflowMode, Ui5ExpandableTextProperty, Ui5ExpandableTextProps, Ui5ExpandableTextPublicApi } from './ui5ExpandableText'
 import { getUi5EmptyIndicatorText, getUi5ExpandableTextMessages, useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
-import { computed, getCurrentInstance, reactive, ref, useId, watch } from 'vue'
+import { computed, getCurrentInstance, reactive, ref, useId } from 'vue'
+import { syncUi5PropChanges } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { ui5ExpandableTextMetadata } from './ui5ExpandableTextMetadata'
 import Ui5Link from './Ui5Link.vue'
@@ -61,7 +62,7 @@ const textElement = ref<HTMLSpanElement | null>(null)
 const popoverOpen = ref(false)
 const popoverCreated = ref(false)
 const controlId = computed(() => values.id || `ui5-expandable-text-${generatedId}`)
-watch(() => ({ ...props }), next => Object.assign(values, next))
+syncUi5PropChanges(props, values)
 
 const reducedText = computed(() => values.renderWhitespace ? values.text : values.text.replace(/ {2,}/g, ' ').replace(/\t{2,}/g, ' '))
 const textForDisplay = computed(() => values.text.replace(/\r\n|\n\r|\r/g, '\n'))

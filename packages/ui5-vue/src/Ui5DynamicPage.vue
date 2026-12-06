@@ -8,6 +8,7 @@ import { useUi5ModelContext } from '@ui5-vue/core/ui5ModelContext'
 import { computed, getCurrentInstance, isVNode, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, reactive, ref, shallowReactive, shallowRef, useId, useSlots, watch } from 'vue'
 import Ui5DynamicPagePartHost from './internal/Ui5DynamicPagePartHost.vue'
 import { ui5SlotChildren } from './internal/ui5SlotChildren'
+import { applyUi5PropChanges } from './internal/useUi5PropState'
 import Ui5Button from './Ui5Button.vue'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { applyUi5DocumentEnvironment } from './ui5DocumentEnvironment'
@@ -106,10 +107,11 @@ const measuredTitleContentHeight = ref(0)
 const mediaRange = ref<Ui5DynamicPageMediaRange | undefined>()
 const verticalScrollbarWidth = ref(0)
 const needsVerticalScroll = ref(false)
-watch(() => ({ ...props }), (value) => {
-  const headerExpandedChanged = values.headerExpanded !== value.headerExpanded
-  Object.assign(values, value)
-  associationValues.set('stickySubheaderProvider', value.stickySubheaderProvider ?? null)
+watch(() => ({ ...props }), (value, previous) => {
+  const headerExpandedChanged = previous.headerExpanded !== value.headerExpanded && values.headerExpanded !== value.headerExpanded
+  applyUi5PropChanges(value, previous, values)
+  if (previous.stickySubheaderProvider !== value.stickySubheaderProvider)
+    associationValues.set('stickySubheaderProvider', value.stickySubheaderProvider ?? null)
   if (headerExpandedChanged)
     void nextTick(() => syncHeaderExpandedScroll(value.headerExpanded))
 })

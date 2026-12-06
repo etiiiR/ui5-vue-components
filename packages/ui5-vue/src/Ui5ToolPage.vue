@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { VNode } from 'vue'
 import type { Ui5ToolPageBackgroundDesign } from './ui5ToolPage'
-import { computed, onBeforeUnmount, onMounted, provide, ref, useId, watch } from 'vue'
+import { useEventListener } from '@vueuse/core'
+import { computed, provide, ref, useId, watch } from 'vue'
 import { ui5SlotChildren } from './internal/ui5SlotChildren'
 import { isUi5PhoneDevice } from './ui5Device'
 import { ui5ToolPageKey, ui5ToolPageMediaRange } from './ui5ToolPage'
@@ -46,14 +47,13 @@ function visibleNode(name: 'header' | 'subHeader' | 'sideContent'): VNode | unde
   const node = ui5SlotChildren(slots[name]?.())[0]
   return node && node.props?.visible !== false ? node : undefined
 }
-const hasHeader = computed(() => Boolean(ui5SlotChildren(slots.header?.()).length))
-const hasSubHeader = computed(() => Boolean(ui5SlotChildren(slots.subHeader?.()).length))
-
-function onResize() {
-  windowWidth.value = window.innerWidth
+function hasSlot(name: 'header' | 'subHeader' | 'sideContent') {
+  return ui5SlotChildren(slots[name]?.()).length > 0
 }
-onMounted(() => window.addEventListener('resize', onResize))
-onBeforeUnmount(() => window.removeEventListener('resize', onResize))
+
+useEventListener('resize', () => {
+  windowWidth.value = window.innerWidth
+})
 
 defineExpose({
   getId: () => id.value,
@@ -67,11 +67,11 @@ defineExpose({
   <div
     :id="id"
     class="sapTntToolPage"
-    :class="[{ sapTntToolPageWithSideContent: Boolean(ui5SlotChildren(slots.sideContent?.()).length) }, `sapTntToolPage-Layout${range}`]"
+    :class="[{ sapTntToolPageWithSideContent: hasSlot('sideContent') }, `sapTntToolPage-Layout${range}`]"
   >
-    <div v-if="hasHeader || hasSubHeader" class="sapTntToolPageHeaderWrapper" :class="{ sapTntToolPageHeaderWithSubHeaderWrapper: hasHeader && visibleNode('subHeader') }">
+    <div v-if="hasSlot('header') || hasSlot('subHeader')" class="sapTntToolPageHeaderWrapper" :class="{ sapTntToolPageHeaderWithSubHeaderWrapper: hasSlot('header') && visibleNode('subHeader') }">
       <header>
-        <div v-if="hasHeader" :id="`${id}-header`" class="sapTntToolPageHeader">
+        <div v-if="hasSlot('header')" :id="`${id}-header`" class="sapTntToolPageHeader">
           <slot name="header" />
         </div>
         <div v-if="visibleNode('subHeader')" :id="`${id}-subHeader`" class="sapTntToolPageHeader">

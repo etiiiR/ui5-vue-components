@@ -3,7 +3,8 @@ import type { VNodeChild } from 'vue'
 import type { Ui5ColumnListItemActionNode, Ui5ColumnListItemEvent, Ui5ColumnListItemProperty, Ui5ColumnListItemProps, Ui5ColumnListItemPublicApi } from './ui5ColumnListItem'
 import type { Ui5ManagedObjectMetadata } from './ui5InputBaseMetadata'
 import type { Ui5ListItemBaseEventName, Ui5ListItemBaseProperty, Ui5ListItemBasePropertyApi } from './ui5ListItemBaseApi'
-import { computed, defineComponent, Fragment, getCurrentInstance, h, inject, reactive, ref, shallowRef, useId, useSlots, watch } from 'vue'
+import { computed, defineComponent, Fragment, getCurrentInstance, h, inject, ref, shallowRef, useId, useSlots } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { ui5ColumnListItemMetadata } from './ui5ColumnListItemMetadata'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { createUi5ControlStyleClassApi } from './ui5ControlStyleClassApi'
@@ -46,12 +47,11 @@ const emit = defineEmits<{
 
 const generatedId = useId()
 const slots = useSlots()
-const values = reactive({ ...props })
+const values = useUi5PropState(props)
 const root = ref<HTMLTableRowElement | null>(null)
 const styleClasses = ref<string[]>([])
 const pressed = ref(false)
 const cellsOverride = shallowRef<VNodeChild[] | null>(null)
-watch(() => ({ ...props }), next => Object.assign(values, next))
 const id = computed(() => values.id || `ui5-column-list-item-${generatedId}`)
 let publicApi!: Ui5ColumnListItemPublicApi
 let listItemBaseApi!: Ui5ListItemBasePropertyApi<Ui5ColumnListItemPublicApi>

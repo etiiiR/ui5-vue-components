@@ -4,6 +4,7 @@ import type { Ui5ListItemBaseActionNode } from './ui5ListItemBaseApi'
 import { useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
 import { computed, getCurrentInstance, inject, reactive, ref, useId, useSlots, watch } from 'vue'
 import Ui5ListItemSelectionControl from './internal/Ui5ListItemSelectionControl.vue'
+import { applyUi5PropChanges } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { ui5FacetFilterListWordWrapKey } from './ui5FacetFilterItem'
 import { ui5FacetFilterItemMetadata } from './ui5FacetFilterItemMetadata'
@@ -42,7 +43,7 @@ const localeLanguage = useUi5LocaleLanguage()
 const parentWordWrap = inject(ui5FacetFilterListWordWrapKey, null)
 const wordWrap = computed(() => parentWordWrap?.value ?? false)
 watch(() => ({ ...props }), (next, previous) => {
-  Object.assign(values, next)
+  applyUi5PropChanges(next, previous, values)
   const countChanged = next.count !== previous.count
   const counterChanged = next.counter !== previous.counter
   if (countChanged && !counterChanged)

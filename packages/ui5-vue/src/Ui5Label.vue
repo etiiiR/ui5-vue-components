@@ -3,7 +3,8 @@ import type { Ui5ElementTooltip } from './ui5ElementTooltip'
 import type { Ui5ManagedObjectMetadata } from './ui5InputBaseMetadata'
 import type { Ui5LabelAccessibilityInfo, Ui5LabelOverflowToolbarConfig, Ui5LabelOverflowToolbarControlContext, Ui5LabelProperty, Ui5LabelProps, Ui5LabelPublicApi } from './ui5Label'
 import { getUi5LabelColon, useUi5LocaleDirection, useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
-import { computed, getCurrentInstance, onBeforeUnmount, reactive, ref, shallowRef, toRaw, useId, watch } from 'vue'
+import { computed, getCurrentInstance, onBeforeUnmount, ref, shallowRef, toRaw, useId, watch } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { getTooltipAsString, getTooltipText } from './ui5ElementTooltip'
 import { ui5LabelMetadata } from './ui5LabelMetadata'
@@ -51,7 +52,7 @@ const generatedId = useId()
 const localeIsRtl = useUi5LocaleDirection()
 const localeLanguage = useUi5LocaleLanguage()
 const labelColon = computed(() => getUi5LabelColon(localeLanguage.value))
-const values = reactive({ ...props })
+const values = useUi5PropState(props)
 const root = ref<HTMLElement | null>(null)
 const styleClasses = ref<string[]>([])
 const bdi = ref<HTMLElement | null>(null)
@@ -104,7 +105,6 @@ const justifyContent = computed(() => ({
   Right: 'right',
 }[values.textAlign]))
 
-watch(() => ({ ...props }), value => Object.assign(values, value))
 let registeredLabelId: string | undefined
 watch(
   () => [labelId.value, associationId() ?? null, values.required] as const,

@@ -2,6 +2,7 @@
 import type { Ui5ShellHomeIcon, Ui5ShellLogoutEvent, Ui5ShellProperty, Ui5ShellProps, Ui5ShellPublicApi } from './ui5Shell'
 import { useUi5Messages } from '@ui5-vue/core/ui5Messages'
 import { computed, getCurrentInstance, ref, shallowReactive, shallowRef, useId, useSlots, watch } from 'vue'
+import { syncUi5PropChanges } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { ui5ShellMessages } from './ui5ShellMessages'
 import { ui5ShellMetadata } from './ui5ShellMetadata'
@@ -47,11 +48,8 @@ const slots = useSlots()
 const messages = useUi5Messages(ui5ShellMessages)
 const values = shallowReactive({ ...props })
 const appOverride = shallowRef<Ui5ShellProps['app']>(props.app)
-watch(() => ({ ...props }), (next) => {
-  Object.assign(values, next)
-  if (next.app !== appOverride.value)
-    appOverride.value = next.app
-})
+syncUi5PropChanges(props, values)
+watch(() => props.app, value => appOverride.value = value)
 const titleTag = computed(() => values.titleLevel === 'Auto' ? 'h1' : `h${values.titleLevel.slice(1)}`)
 const shellClasses = computed(() => ['sapMShell', 'sapMShellGlobalOuterBackground', values.appWidthLimited && 'sapMShellAppWidthLimited'])
 const shellStyle = computed(() => ({ backgroundColor: values.backgroundColor || undefined }))

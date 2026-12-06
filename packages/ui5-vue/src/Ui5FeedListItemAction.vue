@@ -2,7 +2,8 @@
 import type { Ui5FeedListItemPublicApi } from './ui5FeedListItem'
 import type { Ui5FeedListItemActionEvent, Ui5FeedListItemActionEventHandler, Ui5FeedListItemActionProps, Ui5FeedListItemActionPublicApi } from './ui5FeedListItemAction'
 import type { Ui5ManagedObjectMetadata } from './ui5InputBaseMetadata'
-import { computed, getCurrentInstance, reactive, useId, watch } from 'vue'
+import { computed, getCurrentInstance, useId } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { ui5FeedListItemActionMetadata } from './ui5FeedListItemActionMetadata'
 
@@ -23,8 +24,7 @@ const emit = defineEmits<{
   'press': [event: Ui5FeedListItemActionEvent]
 }>()
 const generatedId = useId()
-const values = reactive({ ...props })
-watch(() => ({ ...props }), next => Object.assign(values, next))
+const values = useUi5PropState(props)
 const id = computed(() => values.id || `ui5-feed-list-item-action-${generatedId}`)
 const pressListeners: Array<{ handler: Ui5FeedListItemActionEventHandler, listener?: unknown, data?: unknown }> = []
 

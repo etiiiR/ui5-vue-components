@@ -8291,7 +8291,7 @@ async function requestVisibleContexts() {
 let rowsUpdatedFrame = 0
 function emitRowsUpdated() {
   if (rowsUpdatedFrame)
-    cancelAnimationFrame(rowsUpdatedFrame)
+    return
   rowsUpdatedFrame = requestAnimationFrame(() => {
     rowsUpdatedFrame = 0
     emitTableEvent('rowsUpdated', {})

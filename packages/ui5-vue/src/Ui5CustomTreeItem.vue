@@ -4,7 +4,8 @@ import type { Ui5CustomTreeItemProps, Ui5CustomTreeItemPublicApi } from './ui5Cu
 import type { Ui5ManagedObjectMetadata } from './ui5InputBaseMetadata'
 import type { Ui5ListItemBaseActionNode, Ui5ListItemBaseEvent, Ui5ListItemBaseProperty } from './ui5ListItemBaseApi'
 import { useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
-import { computed, defineComponent, Fragment, getCurrentInstance, h, ref, shallowReactive, shallowRef, useId, useSlots, watch } from 'vue'
+import { computed, defineComponent, Fragment, getCurrentInstance, h, ref, shallowReactive, shallowRef, useId, useSlots } from 'vue'
+import { syncUi5PropChanges } from './internal/useUi5PropState'
 import Ui5CheckBox from './Ui5CheckBox.vue'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { ui5CustomTreeItemMetadata } from './ui5CustomTreeItemMetadata'
@@ -53,7 +54,7 @@ const values = shallowReactive({ ...props })
 const root = ref<HTMLElement | null>(null)
 const pressed = ref(false)
 const contentOverride = shallowRef<VNodeChild[] | null>(null)
-watch(() => ({ ...props }), next => Object.assign(values, next))
+syncUi5PropChanges(props, values)
 const id = computed(() => values.id || `ui5-custom-tree-item-${generatedId}`)
 const treeLocaleLanguage = useUi5LocaleLanguage()
 const level = computed(() => values.treeContext?.level ?? values.level)

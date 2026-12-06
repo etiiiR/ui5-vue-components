@@ -208,17 +208,16 @@ export class Ui5P13nQueryPanelModel extends Ui5P13nBasePanelModel {
   override setP13nData(items: Ui5P13nPanelItem[]) {
     super.setP13nData(items)
     this.rows = []
-    for (const item of this.items) {
-      if (item[this.presenceAttribute])
-        this.addQueryRow(item)
+    if (!this.allEntriesUsed()) {
+      this.rows = this.getP13nData(true).map(item => ({ key: item.name }))
+      this.addQueryRow()
     }
-    this.addQueryRow()
     return this
   }
 
   /** QueryPanel#_allEntriesUsed */
   allEntriesUsed() {
-    return this.getP13nData().length === this.getP13nData(true).length
+    return this.items.every(item => !!item[this.presenceAttribute])
   }
 
   /** QueryPanel#_getAvailableItems: an item is enabled only when it is not queried yet or is the selected key of the row. */

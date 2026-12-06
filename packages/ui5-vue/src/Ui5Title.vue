@@ -3,6 +3,7 @@ import type { Ui5ElementTooltip } from './ui5ElementTooltip'
 import type { Ui5TitleAssociation, Ui5TitleContent, Ui5TitleProperty, Ui5TitleProps, Ui5TitlePublicApi } from './ui5Title'
 import { useUi5LocaleDirection } from '@ui5-vue/core/ui5Locale'
 import { computed, getCurrentInstance, reactive, ref, shallowRef, useId, useSlots, watch } from 'vue'
+import { applyUi5PropChanges } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { getTooltipAsString, getTooltipText } from './ui5ElementTooltip'
 import { ui5TitleMetadata } from './ui5TitleMetadata'
@@ -66,10 +67,8 @@ const slots = useSlots()
 const root = ref<HTMLElement | null>(null)
 const inner = ref<HTMLElement | null>(null)
 const localeIsRtl = useUi5LocaleDirection()
-watch(() => ({ ...props }), (value) => {
-  Object.assign(values, normalizeProps(value))
-  titleAssociation.value = value.title ?? null
-})
+watch(() => ({ ...props }), (value, previous) => applyUi5PropChanges(value, previous, values, normalizeProps(value)))
+watch(() => props.title, value => titleAssociation.value = value ?? null)
 watch(() => props.tooltip, value => tooltipValue.value = value ?? null)
 watch(() => props.content, value => contentValue.value = value ?? null)
 watch(() => props.layoutData, value => layoutDataValue.value = value ?? null)

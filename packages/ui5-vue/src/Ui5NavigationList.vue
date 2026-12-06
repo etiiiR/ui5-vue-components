@@ -79,8 +79,8 @@ function containsIcon(nodes: VNode[]): boolean {
     return Boolean(p.icon) || containsIcon(children)
   })
 }
-const visibleItems = computed(() => ui5SlotChildren(slots.default?.()).filter(node => node.props?.visible !== false))
-const hasIcons = computed(() => containsIcon(ui5SlotChildren(slots.default?.())))
+const hasVisibleItems = () => ui5SlotChildren(slots.default?.()).some(node => node.props?.visible !== false)
+const hasIcons = () => containsIcon(ui5SlotChildren(slots.default?.()))
 const role = computed(() => expanded.value ? 'tree' : 'menubar')
 // The popup list items select the real items: the popup only reports them (handled by the opener item).
 /** NavigationListRenderer: the first group renders a separator before itself. */
@@ -256,7 +256,7 @@ defineExpose({
     :id="id"
     ref="root"
     class="sapTntNL"
-    :class="{ sapTntNLCollapsed: !expanded, sapTntNLNoIcons: !hasIcons, sapTntNLPopup: _popup }"
+    :class="{ sapTntNLCollapsed: !expanded, sapTntNLNoIcons: !hasIcons(), sapTntNLPopup: _popup }"
     :style="width && expanded ? { width } : undefined"
     :role="role"
     :aria-orientation="role === 'menubar' ? 'vertical' : undefined"
@@ -268,7 +268,7 @@ defineExpose({
     @keydown="onKeydown"
     @focusin="onFocusIn"
   >
-    <li v-if="!visibleItems.length && highlightedText && expanded" :id="`${id}-nodata`" role="none">
+    <li v-if="highlightedText && expanded && !hasVisibleItems()" :id="`${id}-nodata`" role="none">
       <div class="sapTntNLI sapTntNLIFirstLevel sapTntNLIDisabled sapTntNLNoData">
         <div tabindex="0" role="treeitem">
           {{ getUi5TntMessage('SIDE_NAVIGATION_SEARCH_MATCHES_FOUND', 0) }}

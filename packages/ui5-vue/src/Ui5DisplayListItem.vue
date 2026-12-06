@@ -2,8 +2,9 @@
 import type { Ui5DisplayListItemProperty, Ui5DisplayListItemProps, Ui5DisplayListItemPublicApi } from './ui5DisplayListItem'
 import type { Ui5ManagedObjectMetadata } from './ui5InputBaseMetadata'
 import type { Ui5ListItemBaseActionNode, Ui5ListItemBaseEvent } from './ui5ListItemBaseApi'
-import { computed, getCurrentInstance, reactive, ref, useId, useSlots, watch } from 'vue'
+import { computed, getCurrentInstance, ref, useId, useSlots } from 'vue'
 import Ui5ListItemSelectionControl from './internal/Ui5ListItemSelectionControl.vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { createUi5ControlStyleClassApi } from './ui5ControlStyleClassApi'
 import { ui5DisplayListItemMetadata } from './ui5DisplayListItemMetadata'
@@ -47,10 +48,9 @@ const emit = defineEmits<{
 
 const generatedId = useId()
 const slots = useSlots()
-const values = reactive({ ...props })
+const values = useUi5PropState(props)
 const root = ref<HTMLElement | null>(null)
 const styleClasses = ref<string[]>([])
-watch(() => ({ ...props }), next => Object.assign(values, next))
 const id = computed(() => values.id || `ui5-display-list-item-${generatedId}`)
 const highlightClass = computed(() => values.highlight && values.highlight !== 'None' ? `sapMLIBHighlight${values.highlight}` : undefined)
 

@@ -85,6 +85,24 @@ describe('shared Control base layer', () => {
     expect(() => api.setProperty('unknown', 1)).toThrow('Property "unknown" does not exist')
   })
 
+  it('updates generated properties from the parent without discarding unrelated overrides', async () => {
+    const wrapper = mount(Ui5FlexBox, { attrs: { 'busy': false, 'busy-indicator-delay': 100 } })
+    const api = wrapper.vm as unknown as Api
+    try {
+      expect(api.getProperty('busyIndicatorDelay')).toBe(100)
+      api.setBusy(true)
+      await wrapper.setProps({ 'busy-indicator-delay': 250 } as Record<string, unknown>)
+      expect(api.isBusy()).toBe(true)
+      expect(api.getProperty('busyIndicatorDelay')).toBe(250)
+      await wrapper.setProps({ busy: true } as Record<string, unknown>)
+      await wrapper.setProps({ busy: false } as Record<string, unknown>)
+      expect(api.isBusy()).toBe(false)
+    }
+    finally {
+      wrapper.unmount()
+    }
+  })
+
   it('manages generated aggregations, parents and associations', () => {
     const api = mount(Ui5FlexBox).vm as unknown as Api
     const child = { getId: () => 'data-1', setParent: vi.fn(), getKey: () => 'k', getValue: () => 'v', isA: () => false }

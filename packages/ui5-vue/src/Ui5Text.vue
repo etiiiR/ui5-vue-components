@@ -4,6 +4,7 @@ import type { Ui5ElementTooltip } from './ui5ElementTooltip'
 import type { Ui5TextProperty, Ui5TextProps, Ui5TextPublicApi } from './ui5Text'
 import { getUi5EmptyIndicatorText, useUi5LocaleDirection, useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
 import { computed, getCurrentInstance, reactive, ref, shallowRef, toRaw, useId, watch } from 'vue'
+import { applyUi5PropChanges } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { getTooltipAsString, getTooltipText } from './ui5ElementTooltip'
 import { ui5TextMetadata } from './ui5TextMetadata'
@@ -71,7 +72,7 @@ const inner = ref<HTMLElement | null>(null)
 const layoutData = shallowRef<unknown>(toRaw(props.layoutData ?? null))
 const tooltipValue = shallowRef<Ui5ElementTooltip>(props.tooltip ?? null)
 const renderedText = ref(getText(true))
-watch(() => ({ ...props }), value => Object.assign(values, normalizeManagedPropertyDefaults(value)))
+watch(() => ({ ...props }), (value, previous) => applyUi5PropChanges(value, previous, values, normalizeManagedPropertyDefaults(value)))
 watch(() => props.layoutData, value => layoutData.value = toRaw(value ?? null))
 watch(() => props.tooltip, value => tooltipValue.value = value ?? null)
 

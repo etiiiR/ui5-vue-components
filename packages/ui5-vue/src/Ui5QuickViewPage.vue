@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Ui5QuickViewAvatar, Ui5QuickViewGroup, Ui5QuickViewGroupElement, Ui5QuickViewPageNavigateEvent, Ui5QuickViewPageProps, Ui5QuickViewPagePublicApi } from './ui5QuickViewPage'
 import { computed, getCurrentInstance, onBeforeUnmount, onMounted, reactive, ref, toRaw, useId, watch } from 'vue'
+import { applyUi5PropChanges } from './internal/useUi5PropState'
 import Ui5Avatar from './Ui5Avatar.vue'
 import { withUi5ControlBase } from './ui5ControlBase'
 import Ui5Label from './Ui5Label.vue'
@@ -39,7 +40,7 @@ const emit = defineEmits<{
 const id = props.id || `ui5-quick-view-page-${useId()}`
 const values = reactive({ ...props, groups: [...props.groups] })
 const root = ref<HTMLElement | null>(null)
-watch(() => ({ ...props }), next => Object.assign(values, { ...next, groups: [...next.groups] }))
+watch(() => ({ ...props }), (next, previous) => applyUi5PropChanges(next, previous, values, { ...next, groups: [...next.groups] }))
 const avatarData = computed<Ui5QuickViewAvatar>(() => values.avatar ?? { src: values.icon || undefined, fallbackIcon: values.fallbackIcon || undefined })
 const visibleGroups = computed(() => values.groups.filter(group => group.visible !== false))
 const hasAvatar = computed(() => Boolean(avatarData.value.src || avatarData.value.initials || avatarData.value.fallbackIcon))

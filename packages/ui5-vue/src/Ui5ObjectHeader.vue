@@ -9,6 +9,7 @@ import type { Ui5ObjectHeaderAdditionalNumber, Ui5ObjectHeaderAttribute, Ui5Obje
 import { useUi5Messages } from '@ui5-vue/core/ui5Messages'
 import { useUi5ModelContext } from '@ui5-vue/core/ui5ModelContext'
 import { computed, getCurrentInstance, h, markRaw, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, reactive, ref, shallowRef, toRaw, useId, useSlots, watch } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { createUi5ControlStyleClassApi } from './ui5ControlStyleClassApi'
 import { Ui5CustomData as Ui5CustomDataClass } from './ui5CustomData'
@@ -146,7 +147,7 @@ const responsiveWidth = ref(0)
 const responsiveViewportWidth = ref(0)
 const styleClasses = ref<string[]>([])
 const responsivePaddingClasses = ['sapUi-Std-PaddingS', 'sapUi-Std-PaddingM', 'sapUi-Std-PaddingL', 'sapUi-Std-PaddingXL']
-const propertyValues = reactive({ ...props })
+const propertyValues = useUi5PropState(props)
 const propertyBindings = new Map<string, ActiveObjectHeaderPropertyBinding>()
 const aggregationBindings = new Map<string, ActiveObjectHeaderAggregationBinding>()
 const objectBindings = new Map<string, ActiveObjectHeaderObjectBinding>()
@@ -321,7 +322,6 @@ onUpdated(() => {
   notifyEventDelegates('onAfterRendering')
 })
 watch(() => props.title, value => current.title = value)
-watch(() => ({ ...props }), value => Object.assign(propertyValues, value))
 watch(() => props.tooltip, value => tooltipValue.value = value)
 watch(() => props.headerContainer, (value) => {
   headerContainerValue.value = value ? markRaw(toRaw(value)) : null

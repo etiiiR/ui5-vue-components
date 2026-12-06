@@ -4,6 +4,7 @@ import type { Ui5NotificationListGroupProps, Ui5NotificationListGroupPublicApi }
 import type { Ui5NotificationListItemProps } from './ui5NotificationListItem'
 import { formatUi5Message, useUi5Messages } from '@ui5-vue/core/ui5Messages'
 import { computed, getCurrentInstance, onBeforeUnmount, onMounted, reactive, ref, useId, watch } from 'vue'
+import { syncUi5PropChanges } from './internal/useUi5PropState'
 import Ui5Button from './Ui5Button.vue'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { sapIconRegistry } from './ui5IconRegistry'
@@ -58,7 +59,7 @@ const generatedId = useId()
 const values = reactive({ ...props, items: [...props.items] })
 const root = ref<HTMLLIElement | null>(null)
 let api!: Ui5NotificationListGroupPublicApi
-watch(() => ({ ...props }), value => Object.assign(values, value))
+syncUi5PropChanges(props, values)
 watch(() => props.items, value => values.items = [...value])
 const controlId = computed(() => props.id || `ui5-notification-list-group-${generatedId}`)
 const visibleItems = computed(() => values.items.filter(item => item.visible !== false))

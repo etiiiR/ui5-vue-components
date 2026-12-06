@@ -6,6 +6,7 @@ import type { Ui5BindingHandle, Ui5BindingInfo, Ui5BindingInput } from './ui5Inp
 import type { Ui5ManagedObjectMetadata } from './ui5InputBaseMetadata'
 import { useUi5ModelContext } from '@ui5-vue/core/ui5ModelContext'
 import { cloneVNode, computed, defineComponent, Fragment, getCurrentInstance, h, isVNode, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, provide, reactive, shallowRef, toRaw, useId, useSlots, watch } from 'vue'
+import { applyUi5PropChanges } from './internal/useUi5PropState'
 import { ui5ActionTileMetadata } from './ui5ActionTileMetadata'
 import Ui5Avatar from './Ui5Avatar.vue'
 import { createUi5ControlStyleClassApi } from './ui5ControlStyleClassApi'
@@ -204,9 +205,7 @@ provide(ui5TileContentParentContextKey, {
   get state() { return values.state },
   get scope() { return values.scope },
 })
-watch(() => ({ ...props }), (next) => {
-  Object.assign(values, normalizeProperties(next))
-})
+watch(() => ({ ...props }), (next, previous) => applyUi5PropChanges(next, previous, values, normalizeProperties(next)))
 const id = computed(() => props.id || `ui5-generic-tile-${generatedId}`)
 const root = shallowRef<HTMLElement | null>(null)
 const actionAvatar = shallowRef<InstanceType<typeof Ui5Avatar> | null>(null)

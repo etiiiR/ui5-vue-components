@@ -4,7 +4,8 @@ import type { Ui5MenuEvent, Ui5MenuPublicApi } from './ui5Menu'
 import type { Ui5MenuButtonEvent, Ui5MenuButtonMenu, Ui5MenuButtonProps, Ui5MenuButtonPublicApi } from './ui5MenuButton'
 import type { Ui5MenuItemPublicApi } from './ui5MenuItem'
 import { formatUi5Message, useUi5Messages } from '@ui5-vue/core/ui5Messages'
-import { computed, getCurrentInstance, reactive, ref, useAttrs, useId, watch } from 'vue'
+import { computed, getCurrentInstance, ref, useAttrs, useId, watch } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import Ui5Button from './Ui5Button.vue'
 import { withUi5ControlBase } from './ui5ControlBase'
 import Ui5Menu from './Ui5Menu.vue'
@@ -58,7 +59,7 @@ const emit = defineEmits<{
 const attrs = useAttrs()
 const generatedId = useId()
 const controlId = computed(() => props.id || `ui5-menu-button-${generatedId}`)
-const local = reactive({ ...props })
+const local = useUi5PropState(props)
 const button = ref<InstanceType<typeof Ui5Button> | null>(null)
 const arrowButton = ref<InstanceType<typeof Ui5Button> | null>(null)
 const menuControl = ref<InstanceType<typeof Ui5Menu> | null>(null)
@@ -69,9 +70,6 @@ const lastSelectedItem = ref<Ui5MenuItemPublicApi | null>(null)
 const isSplit = computed(() => local.buttonMode === 'Split')
 let publicApi!: Ui5MenuButtonPublicApi
 
-watch(() => ({ ...props }), (value) => {
-  Object.assign(local, value)
-})
 watch(() => local.text, (value) => {
   if (!lastSelectedItem.value || local.useDefaultActionOnly)
     defaultText.value = value ?? ''

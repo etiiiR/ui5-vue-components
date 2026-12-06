@@ -190,17 +190,28 @@ export function createUi5ControlBase(api: ApiRecord, metadata: Ui5ManagedObjectM
   const properties = metadata.getAllProperties()
   const defaults = metadata.getPropertyDefaults() as Record<string, unknown>
   const propertyStore = shallowReactive<Record<string, unknown>>({})
-  const initialValue = (name: string) => {
-    const attrs = (instance?.attrs ?? {}) as Record<string, unknown>
-    const kebab = name.replace(/[A-Z]/g, match => `-${match.toLowerCase()}`)
-    return options.initialValues?.[name] ?? attrs[name] ?? attrs[kebab] ?? defaults[name] ?? null
+  let parentProps = instance?.vnode.props
+  const readPropertyInput = (name: string, values: typeof parentProps) => {
+    const kebab = name.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)
+    return options.initialValues?.[name] ?? values?.[name] ?? values?.[kebab] ?? defaults[name] ?? null
+  }
+  function syncPropertyInputs() {
+    const incoming = instance?.vnode.props
+    if (incoming === parentProps)
+      return
+    for (const name of Object.keys(propertyStore)) {
+      const next = readPropertyInput(name, incoming)
+      if (!Object.is(next, readPropertyInput(name, parentProps)))
+        propertyStore[name] = next
+    }
+    parentProps = incoming
   }
   for (const name of Object.keys(properties)) {
     const getter = `get${capitalize(name)}`
     const setter = `set${capitalize(name)}`
     if (typeof api[getter] === 'function')
       continue
-    propertyStore[name] = initialValue(name)
+    propertyStore[name] = readPropertyInput(name, parentProps)
     define(getter, () => propertyStore[name])
     define(setter, (value: unknown) => {
       const normalized = value ?? defaults[name] ?? null
@@ -551,6 +562,8 @@ export function createUi5ControlBase(api: ApiRecord, metadata: Ui5ManagedObjectM
     return types
   }
   const syncDomListeners = () => {
+    if (!boundTypes.size && !delegates.length && !browserEvents.length && textSelectionAllowed)
+      return
     const element = domRef()
     const target = element instanceof Element ? element : null
     if (boundRoot && boundRoot !== target) {
@@ -1016,7 +1029,10 @@ export function createUi5ControlBase(api: ApiRecord, metadata: Ui5ManagedObjectM
       syncDomListeners()
       callDelegates('onAfterRendering', { srcControl: api })
     }, instance)
-    onBeforeUpdate(() => callDelegates('onBeforeRendering', { srcControl: api }), instance)
+    onBeforeUpdate(() => {
+      syncPropertyInputs()
+      callDelegates('onBeforeRendering', { srcControl: api })
+    }, instance)
     onUpdated(() => {
       applyStyleClasses()
       syncDomListeners()

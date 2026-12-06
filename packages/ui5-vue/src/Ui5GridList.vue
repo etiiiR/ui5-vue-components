@@ -2,7 +2,7 @@
 import type { VNode } from 'vue'
 import type { Ui5GridListBorderReachedEvent, Ui5GridListItemLayoutData, Ui5GridListNavigationDirection, Ui5GridListProps } from './ui5GridList'
 import type { Ui5ListBasePublicApi } from './ui5ListBase'
-import { cloneVNode, computed, ref, useAttrs, useSlots } from 'vue'
+import { cloneVNode, computed, useSlots, useTemplateRef } from 'vue'
 import { ui5SlotChildren } from './internal/ui5SlotChildren'
 import { cssGridItemStyle, cssGridLayoutRendering } from './ui5CSSGrid'
 import { ui5GridNavigationMatrix, ui5GridNavigationTarget } from './ui5GridList'
@@ -34,15 +34,14 @@ const emit = defineEmits<{
   'update:selectedKeys': [keys: string[]]
   'update:selectedIds': [ids: string[]]
 }>()
-const attrs = useAttrs()
 const slots = useSlots()
-const list = ref<(InstanceType<typeof Ui5ListBase> & Ui5ListBasePublicApi) | null>(null)
+const list = useTemplateRef<InstanceType<typeof Ui5ListBase> & Ui5ListBasePublicApi>('list')
 const root = computed(() => list.value?.getDomRef() ?? null)
 const { gridWidth, parentWidth, windowWidth } = useUi5GridLayoutDelegate(root)
 
 const listBindings = computed(() => {
   const { customLayout: _layout, selectedIds: _ids, ...rest } = props
-  const bindings: Record<string, unknown> = { ...attrs, ...rest }
+  const bindings: Record<string, unknown> = rest
   for (const key of Object.keys(bindings)) {
     if (bindings[key] === undefined)
       delete bindings[key]
@@ -57,11 +56,10 @@ function isGroupHeader(node: VNode) {
   const name = typeof type === 'object' ? type.name ?? type.__name : undefined
   return Boolean(name && name.includes('GroupHeader'))
 }
-const children = computed(() => ui5SlotChildren(slots.default?.()))
-const grouped = computed(() => children.value.some(isGroupHeader))
+const children = () => ui5SlotChildren(slots.default?.())
 const layoutRendering = computed(() => props.customLayout ? cssGridLayoutRendering(props.customLayout, { gridWidth: gridWidth.value, parentWidth: parentWidth.value, windowWidth: windowWidth.value }) : null)
 /** GridListRenderer#renderGridAttributes. */
-const itemsContainerClass = computed(() => [...(layoutRendering.value?.classes ?? ['sapFGridListDefault']), ...(grouped.value ? ['sapFGridListGroup'] : [])])
+const itemsContainerClass = () => [...(layoutRendering.value?.classes ?? ['sapFGridListDefault']), ...(children().some(isGroupHeader) ? ['sapFGridListGroup'] : [])]
 const itemsContainerStyle = computed(() => layoutRendering.value?.style)
 
 /**
@@ -69,7 +67,7 @@ const itemsContainerStyle = computed(() => layoutRendering.value?.style)
  * the ListBase itemControls slot directly, so that ListBase registers, positions and selects them.
  */
 function itemNodes(): VNode[] {
-  return children.value.map((child) => {
+  return children().map((child) => {
     const childProps = child.props ?? {}
     const layoutData = (childProps.layoutData ?? childProps['layout-data']) as Ui5GridListItemLayoutData | undefined
     const itemClass = layoutRendering.value?.itemClass
@@ -152,7 +150,7 @@ defineExpose(new Proxy({} as Ui5ListBasePublicApi, {
 
 <template>
   <Ui5ListBase
-    ref="list" v-bind="listBindings" class="sapFGridList" :items-container-class="itemsContainerClass" :items-container-style="itemsContainerStyle" no-data-aria-role="listitem"
+    ref="list" v-bind="{ ...$attrs, ...listBindings }" class="sapFGridList" :items-container-class="itemsContainerClass()" :items-container-style="itemsContainerStyle" no-data-aria-role="listitem"
     @update:selected-keys="onSelectedKeys" @keydown.capture="onGridKeydown" @pointerdown.capture="onGridPointerDown"
   >
     <template v-if="$slots.default" #itemControls>

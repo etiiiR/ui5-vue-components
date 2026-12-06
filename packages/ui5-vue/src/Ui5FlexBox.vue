@@ -4,7 +4,8 @@ import type { PropType, VNodeChild } from 'vue'
 import type { Ui5FlexBoxItem, Ui5FlexBoxProperty, Ui5FlexBoxPublicApi, Ui5FlexBoxValidateFieldGroupEvent, Ui5FlexBoxValidateFieldGroupHandler } from './ui5FlexBox'
 import type { Ui5ManagedObjectMetadata } from './ui5InputBaseMetadata'
 import { useUi5ModelContext } from '@ui5-vue/core/ui5ModelContext'
-import { cloneVNode, computed, defineComponent, getCurrentInstance, h, isVNode, reactive, ref, watch } from 'vue'
+import { cloneVNode, computed, defineComponent, getCurrentInstance, h, isVNode, ref } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { createUi5ControlStyleClassApi } from './ui5ControlStyleClassApi'
 import { ui5FlexBoxMetadata } from './ui5FlexBoxMetadata'
@@ -66,7 +67,7 @@ export default defineComponent({
   setup(props, { attrs, slots, emit, expose }) {
     const instance = getCurrentInstance()
     const modelContext = useUi5ModelContext()
-    const values = reactive({ ...props })
+    const values = useUi5PropState(props)
     const controlId = computed(() => values.id || `ui5-flex-box-${instance?.uid ?? ''}`)
     const root = computed(() => values.visible === false ? null : (instance?.proxy?.$el as HTMLElement | undefined ?? null))
     const styleClasses = ref<string[]>([])
@@ -304,7 +305,6 @@ export default defineComponent({
         onFocusout,
       }, output)
     }
-    watch(() => ({ ...props }), value => Object.assign(values, value))
     api = {
       getId: () => controlId.value,
       getDomRef: () => root.value,

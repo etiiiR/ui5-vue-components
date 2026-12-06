@@ -2,7 +2,8 @@
 import type { Ui5ButtonEvent } from './ui5Button'
 import type { Ui5ManagedObjectMetadata } from './ui5InputBaseMetadata'
 import type { Ui5ListItemActionInfo, Ui5ListItemActionProperty, Ui5ListItemActionProps, Ui5ListItemActionPublicApi, Ui5ListItemActionType } from './ui5ListItemAction'
-import { computed, getCurrentInstance, reactive, useId, watch } from 'vue'
+import { computed, getCurrentInstance, useId } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import Ui5Button from './Ui5Button.vue'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { ui5ListItemActionMetadata } from './ui5ListItemActionMetadata'
@@ -25,8 +26,7 @@ const emit = defineEmits<{
 }>()
 
 const generatedId = useId()
-const values = reactive({ ...props })
-watch(() => ({ ...props }), next => Object.assign(values, next))
+const values = useUi5PropState(props)
 const id = computed(() => values.id || `ui5-list-item-action-${generatedId}`)
 const isEffective = computed(() => values.type !== 'Navigation')
 const locale = typeof navigator === 'undefined' ? 'en' : navigator.language

@@ -4,8 +4,9 @@ import type { Ui5CustomListItemActionNode, Ui5CustomListItemEvent, Ui5CustomList
 import type { Ui5ManagedObjectMetadata } from './ui5InputBaseMetadata'
 import type { Ui5ListItemBaseEventName, Ui5ListItemBaseProperty, Ui5ListItemBasePropertyApi } from './ui5ListItemBaseApi'
 import { useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
-import { computed, defineComponent, Fragment, getCurrentInstance, h, inject, reactive, ref, shallowRef, useId, useSlots, watch } from 'vue'
+import { computed, defineComponent, Fragment, getCurrentInstance, h, inject, ref, shallowRef, useId, useSlots } from 'vue'
 import Ui5ListItemSelectionControl from './internal/Ui5ListItemSelectionControl.vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { ui5CustomListItemMetadata } from './ui5CustomListItemMetadata'
 import { ui5ListBaseItemActionPressKey } from './ui5ListBaseActionContext'
@@ -47,11 +48,10 @@ const emit = defineEmits<{
 
 const generatedId = useId()
 const slots = useSlots()
-const values = reactive({ ...props })
+const values = useUi5PropState(props)
 const root = ref<HTMLElement | null>(null)
 const pressed = ref(false)
 const contentOverride = shallowRef<VNodeChild[] | null>(null)
-watch(() => ({ ...props }), next => Object.assign(values, next))
 const id = computed(() => values.id || `ui5-custom-list-item-${generatedId}`)
 const contentNodes = computed(() => contentOverride.value ?? [])
 let publicApi!: Ui5CustomListItemPublicApi

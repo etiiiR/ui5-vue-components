@@ -2,6 +2,7 @@
 import type { Ui5ManagedObjectMetadata } from './ui5InputBaseMetadata'
 import type { Ui5WheelSliderEvent, Ui5WheelSliderItem, Ui5WheelSliderProperty, Ui5WheelSliderProps, Ui5WheelSliderPublicApi, Ui5WheelSliderSelectionEvent } from './ui5WheelSlider'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRaw, useId, watch } from 'vue'
+import { applyUi5PropChanges } from './internal/useUi5PropState'
 import Ui5Button from './Ui5Button.vue'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { getUi5TimePickerMessage } from './ui5TimePickerMessages'
@@ -89,9 +90,9 @@ let typeBuffer = ''
 let typeBufferTimer: ReturnType<typeof setTimeout> | undefined
 let api!: Ui5WheelSliderPublicApi
 
-watch(() => ({ ...props }), (next) => {
+watch(() => ({ ...props }), (next, previous) => {
   const previousExpanded = values.isExpanded
-  Object.assign(values, next)
+  applyUi5PropChanges(next, previous, values)
   if (expanded.value !== null && previousExpanded !== values.isExpanded)
     dispatchExpandedEvent(values.isExpanded)
 })

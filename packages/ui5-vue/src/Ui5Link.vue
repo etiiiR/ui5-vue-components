@@ -3,7 +3,8 @@ import type { CSSProperties } from 'vue'
 import type { Ui5ElementTooltip } from './ui5ElementTooltip'
 import type { Ui5LinkAccessibilityInfo, Ui5LinkPressEvent, Ui5LinkProperty, Ui5LinkProps, Ui5LinkPublicApi } from './ui5Link'
 import { getUi5EmptyIndicatorText, useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
-import { computed, getCurrentInstance, reactive, ref, shallowRef, toRaw, useId, watch } from 'vue'
+import { computed, getCurrentInstance, ref, shallowRef, toRaw, useId, watch } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { getTooltipAsString, getTooltipText } from './ui5ElementTooltip'
 import { sapIconRegistry } from './ui5IconRegistry'
@@ -67,12 +68,9 @@ const localeLanguage = useUi5LocaleLanguage()
 const emptyIndicatorText = computed(() => getUi5EmptyIndicatorText(localeLanguage.value))
 const root = ref<HTMLAnchorElement | null>(null)
 const styleClasses = ref<string[]>([])
-const values = reactive({ ...props })
+const values = useUi5PropState(props)
 const tooltipValue = shallowRef<Ui5ElementTooltip>(toRawTooltip(props.tooltip ?? null))
-watch(() => ({ ...props }), (value) => {
-  Object.assign(values, value)
-  tooltipValue.value = toRawTooltip(value.tooltip ?? null)
-})
+watch(() => props.tooltip, value => tooltipValue.value = toRawTooltip(value ?? null))
 
 function toRawTooltip(value: Ui5ElementTooltip): Ui5ElementTooltip {
   return value && typeof value === 'object' ? toRaw(value) : value

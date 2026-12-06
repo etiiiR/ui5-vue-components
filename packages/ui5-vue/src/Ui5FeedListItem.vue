@@ -7,8 +7,9 @@ import type { Ui5ListItemBaseActionNode, Ui5ListItemBaseEventName, Ui5ListItemBa
 import type { Ui5MenuEvent, Ui5MenuPublicApi } from './ui5Menu'
 import type { Ui5MenuItemPublicApi, Ui5MenuItemSettings } from './ui5MenuItem'
 import { useUi5Messages } from '@ui5-vue/core/ui5Messages'
-import { cloneVNode, computed, getCurrentInstance, nextTick, reactive, ref, shallowReactive, shallowRef, useId, useSlots, watch } from 'vue'
+import { cloneVNode, computed, getCurrentInstance, nextTick, ref, shallowReactive, shallowRef, useId, useSlots } from 'vue'
 import Ui5ListItemSelectionControl from './internal/Ui5ListItemSelectionControl.vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import Ui5Avatar from './Ui5Avatar.vue'
 import Ui5Button from './Ui5Button.vue'
 import { withUi5ControlBase } from './ui5ControlBase'
@@ -99,8 +100,7 @@ const actionMenu = shallowRef<Ui5MenuPublicApi | null>(null)
 const actionApis = shallowReactive(new Map<number, Ui5FeedListItemActionPublicApi>())
 const expanded = ref(false)
 const pressed = ref(false)
-const values = reactive({ ...props })
-watch(() => ({ ...props }), next => Object.assign(values, next))
+const values = useUi5PropState(props)
 let api!: Ui5FeedListItemPublicApi
 let baseApi!: Ui5ListItemBasePropertyApi<Ui5FeedListItemPublicApi>
 const effectiveType = computed(() => values.type === 'Navigation' ? 'Active' : baseApi.getEffectiveType())

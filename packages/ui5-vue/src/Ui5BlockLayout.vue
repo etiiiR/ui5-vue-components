@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Ui5BlockBackgroundType, Ui5BlockLayoutProps, Ui5BlockLayoutPublicApi, Ui5BlockLayoutSize, Ui5BlockRowColorSet } from './ui5BlockLayout'
-import { cloneVNode, computed, getCurrentInstance, onBeforeUnmount, onMounted, provide, ref, useId, useSlots, watch } from 'vue'
+import { useResizeObserver } from '@vueuse/core'
+import { cloneVNode, computed, getCurrentInstance, onMounted, provide, ref, useId, useSlots, useTemplateRef, watch } from 'vue'
 import { ui5SlotChildren } from './internal/ui5SlotChildren'
 import { blockLayoutRowClasses, blockLayoutSize, ui5BlockLayoutKey } from './ui5BlockLayout'
 import { ui5BlockLayoutMetadata } from './ui5BlockLayoutMetadata'
@@ -16,7 +17,7 @@ const emit = defineEmits<{ 'update:background': [value: Ui5BlockBackgroundType],
 const slots = useSlots()
 const generatedId = useId()
 const controlId = computed(() => props.id || `ui5-block-layout-${generatedId}`)
-const root = ref<HTMLElement | null>(null)
+const root = useTemplateRef<HTMLElement>('root')
 const background = ref(props.background)
 const keepFontSize = ref(props.keepFontSize)
 watch(() => props.background, value => background.value = value)
@@ -28,15 +29,8 @@ function measure() {
   if (next)
     size.value = next
 }
-let observer: ResizeObserver | undefined
-onMounted(() => {
-  measure()
-  if (typeof ResizeObserver !== 'undefined' && root.value) {
-    observer = new ResizeObserver(measure)
-    observer.observe(root.value)
-  }
-})
-onBeforeUnmount(() => observer?.disconnect())
+onMounted(measure)
+useResizeObserver(root, measure)
 provide(ui5BlockLayoutKey, { background, size })
 
 function Rows() {

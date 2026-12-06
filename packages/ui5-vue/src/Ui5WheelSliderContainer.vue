@@ -3,7 +3,8 @@ import type { VNodeChild } from 'vue'
 import type { Ui5ManagedObjectMetadata } from './ui5InputBaseMetadata'
 import type { Ui5WheelSliderContainerProperty, Ui5WheelSliderContainerProps, Ui5WheelSliderContainerPublicApi } from './ui5WheelSliderContainer'
 import { useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
-import { computed, defineComponent, Fragment, getCurrentInstance, h, onBeforeUnmount, onMounted, reactive, ref, shallowRef, useId, useSlots, watch } from 'vue'
+import { computed, defineComponent, Fragment, getCurrentInstance, h, onBeforeUnmount, onMounted, ref, shallowRef, useId, useSlots } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { isUi5MobileDevice } from './ui5Device'
 import { getUi5TimePickerMessage } from './ui5TimePickerMessages'
@@ -28,7 +29,7 @@ const emit = defineEmits<{
 
 const generatedId = useId()
 const slots = useSlots()
-const values = reactive({ ...props })
+const values = useUi5PropState(props)
 const root = ref<HTMLDivElement | null>(null)
 const sliderOverride = shallowRef<VNodeChild[] | null>(null)
 const id = computed(() => values.id || `ui5-wheel-slider-container-${generatedId}`)
@@ -43,7 +44,6 @@ function getRenderedSliders() {
   const items = getSliders()
   return isRtl ? [...items].reverse() : items
 }
-watch(() => ({ ...props }), next => Object.assign(values, next))
 const VNodeRenderer = defineComponent({
   name: 'Ui5WheelSliderContainerVNodeRenderer',
   props: { node: { type: null, required: true } },

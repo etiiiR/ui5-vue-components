@@ -2,7 +2,8 @@
 import type { PropType, VNode } from 'vue'
 import type { Ui5ElementTooltip } from './ui5ElementTooltip'
 import type { Ui5ObjectAttributeAriaHasPopup, Ui5ObjectAttributePressEvent, Ui5ObjectAttributeProperty, Ui5ObjectAttributeProps, Ui5ObjectAttributePublicApi } from './ui5ObjectAttribute'
-import { Comment, computed, defineComponent, Fragment, getCurrentInstance, reactive, ref, shallowRef, toRaw, useId, useSlots, watch } from 'vue'
+import { Comment, computed, defineComponent, Fragment, getCurrentInstance, ref, shallowRef, toRaw, useId, useSlots, watch } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { getTooltipAsString, getTooltipText } from './ui5ElementTooltip'
 import { ui5ObjectAttributeMetadata } from './ui5ObjectAttributeMetadata'
@@ -33,7 +34,7 @@ const emit = defineEmits<{
 }>()
 
 const generatedId = useId()
-const values = reactive({ ...props })
+const values = useUi5PropState(props)
 const root = ref<HTMLElement | null>(null)
 const tooltipValue = shallowRef<Ui5ElementTooltip>(toRawTooltip(props.tooltip ?? null))
 const layoutDataValue = shallowRef<unknown>(toRaw(props.layoutData ?? null))
@@ -46,10 +47,7 @@ const Ui5VNodeRenderer = defineComponent({
   props: { vnode: { type: Object as PropType<VNode>, required: true } },
   setup: ({ vnode }) => () => vnode,
 })
-watch(() => ({ ...props }), (value) => {
-  Object.assign(values, value)
-  tooltipValue.value = toRawTooltip(value.tooltip ?? null)
-})
+watch(() => props.tooltip, value => tooltipValue.value = toRawTooltip(value ?? null))
 watch(() => props.layoutData, value => layoutDataValue.value = toRaw(value ?? null))
 function toRawTooltip(value: Ui5ElementTooltip): Ui5ElementTooltip {
   return value && typeof value === 'object' ? toRaw(value) : value

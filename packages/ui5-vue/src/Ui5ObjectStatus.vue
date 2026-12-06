@@ -2,7 +2,8 @@
 import type { Ui5ElementTooltip } from './ui5ElementTooltip'
 import type { Ui5ObjectStatusPressEvent, Ui5ObjectStatusPressHandler, Ui5ObjectStatusProps, Ui5ObjectStatusPublicApi, Ui5ObjectStatusState } from './ui5ObjectStatus'
 import { getUi5LabelColon, useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
-import { computed, getCurrentInstance, reactive, ref, shallowRef, toRaw, useId, watch } from 'vue'
+import { computed, getCurrentInstance, ref, shallowRef, toRaw, useId, watch } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { getTooltipAsString, getTooltipText } from './ui5ElementTooltip'
 import { sapIconRegistry } from './ui5IconRegistry'
@@ -62,16 +63,13 @@ const validStateValues = new Set([
 const generatedId = useId()
 const localeLanguage = useUi5LocaleLanguage()
 const labelColon = computed(() => getUi5LabelColon(localeLanguage.value))
-const values = reactive({ ...props })
+const values = useUi5PropState(props)
 const root = ref<HTMLElement | null>(null)
 const styleClasses = ref<string[]>([])
 const tooltipValue = shallowRef<Ui5ElementTooltip>(toRawTooltip(props.tooltip ?? null))
 const layoutDataValue = shallowRef<unknown>(toRaw(props.layoutData ?? null))
-watch(() => ({ ...props }), (value) => {
-  Object.assign(values, value)
-  tooltipValue.value = toRawTooltip(value.tooltip ?? null)
-  layoutDataValue.value = toRaw(value.layoutData ?? null)
-})
+watch(() => props.tooltip, value => tooltipValue.value = toRawTooltip(value ?? null))
+watch(() => props.layoutData, value => layoutDataValue.value = toRaw(value ?? null))
 function toRawTooltip(value: Ui5ElementTooltip): Ui5ElementTooltip {
   return value && typeof value === 'object' ? toRaw(value) : value
 }

@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
-import { defineComponent, h, inject, nextTick } from 'vue'
+import { defineComponent, h, inject, nextTick, ref } from 'vue'
 import Ui5Button from '../../packages/ui5-vue/src/Ui5Button.vue'
 import Ui5Text from '../../packages/ui5-vue/src/Ui5Text.vue'
 import Ui5ToolHeader from '../../packages/ui5-vue/src/Ui5ToolHeader.vue'
@@ -19,6 +19,25 @@ afterEach(() => {
 })
 
 describe('sap.tnt.ToolPage', () => {
+  it('renders a header slot added or removed by the parent', async () => {
+    const showHeader = ref(false)
+    const wrapper = mount(defineComponent({
+      setup: () => () => h(Ui5ToolPage, {}, showHeader.value ? { header: () => h('div', 'Header') } : {}),
+    }))
+    try {
+      expect(wrapper.find('.sapTntToolPageHeader').exists()).toBe(false)
+      showHeader.value = true
+      await nextTick()
+      expect(wrapper.get('.sapTntToolPageHeader').text()).toBe('Header')
+      showHeader.value = false
+      await nextTick()
+      expect(wrapper.find('.sapTntToolPageHeader').exists()).toBe(false)
+    }
+    finally {
+      wrapper.unmount()
+    }
+  })
+
   it('renders the SAPUI5 1.153 ToolPage DOM', () => {
     setWindowWidth(1024)
     const wrapper = mount(Ui5ToolPage, {

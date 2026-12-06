@@ -4,7 +4,8 @@ import type { Ui5GroupHeaderListItemProperty, Ui5GroupHeaderListItemProps, Ui5Gr
 import type { Ui5ManagedObjectMetadata } from './ui5InputBaseMetadata'
 import type { Ui5ListItemBaseActionNode, Ui5ListItemBaseEvent } from './ui5ListItemBaseApi'
 import { useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
-import { computed, getCurrentInstance, inject, onBeforeUnmount, onMounted, reactive, ref, shallowRef, toRaw, useId, useSlots, watch } from 'vue'
+import { computed, getCurrentInstance, inject, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, useId, useSlots, watch } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import Ui5Button from './Ui5Button.vue'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { createUi5ControlStyleClassApi } from './ui5ControlStyleClassApi'
@@ -47,7 +48,7 @@ const emit = defineEmits<{
 const desktopDevice = typeof navigator === 'undefined' || getUi5DeviceSystem(navigator.userAgent) === 'desktop'
 const generatedId = useId()
 const slots = useSlots()
-const values = reactive({ ...props })
+const values = useUi5PropState(props)
 const tooltipValue = shallowRef(props.tooltip ?? null)
 const root = ref<HTMLElement | null>(null)
 const styleClasses = ref<string[]>([])
@@ -56,7 +57,6 @@ const tableContext = inject(ui5ResponsiveTableGroupHeaderContextKey, null)
 const listContext = inject(ui5ListBaseListItemContextKey, null)
 const localeLanguage = useUi5LocaleLanguage()
 const tableGroupHeaderNavigationCellCount = computed(() => Math.max((tableContext?.getGroupHeaderColSpan() ?? 0) - 1, 0))
-watch(() => ({ ...props }), next => Object.assign(values, next))
 watch(() => props.tooltip, value => setTooltip(value ?? null))
 const id = computed(() => values.id || `ui5-group-header-list-item-${generatedId}`)
 const highlightClass = computed(() => values.highlight && values.highlight !== 'None' ? `sapMLIBHighlight${values.highlight}` : undefined)

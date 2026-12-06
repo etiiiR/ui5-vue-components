@@ -5,7 +5,8 @@ import type { Ui5SearchFieldProps, Ui5SearchFieldPublicApi, Ui5SearchFieldSearch
 import { getUi5SearchPlaceholderText, useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
 import { useUi5Messages } from '@ui5-vue/core/ui5Messages'
 import { useUi5ModelContext } from '@ui5-vue/core/ui5ModelContext'
-import { computed, getCurrentInstance, h, nextTick, onBeforeUnmount, reactive, ref, shallowRef, toRaw, useId, watch } from 'vue'
+import { computed, getCurrentInstance, h, nextTick, onBeforeUnmount, ref, shallowRef, toRaw, useId, watch } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { createUi5ControlStyleClassApi } from './ui5ControlStyleClassApi'
 import { Ui5CustomData } from './ui5CustomData'
@@ -64,8 +65,7 @@ const standaloneMessages = useUi5Messages(ui5StandaloneMessages)
 const componentType = getCurrentInstance()?.type
 const generatedId = useId()
 const localeLanguage = useUi5LocaleLanguage()
-const state = reactive({ ...props })
-watch(() => ({ ...props }), value => Object.assign(state, value))
+const state = useUi5PropState(props)
 const modelContext = useUi5ModelContext()
 const styleClasses = ref<string[]>([])
 const customDataItems = shallowRef<Ui5CustomData[]>([])

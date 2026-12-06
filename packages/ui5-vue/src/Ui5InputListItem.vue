@@ -5,8 +5,9 @@ import type { Ui5InputListItemContentSize, Ui5InputListItemProperty, Ui5InputLis
 import type { Ui5ListItemTextDirection } from './ui5ListItemBase'
 import type { Ui5ListItemBaseActionNode, Ui5ListItemBaseEvent, Ui5ListItemBaseProperty } from './ui5ListItemBaseApi'
 import { useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
-import { cloneVNode, getCurrentInstance, inject, isVNode, reactive, ref, shallowRef, useId, useSlots, watch } from 'vue'
+import { cloneVNode, getCurrentInstance, inject, isVNode, ref, shallowRef, useId, useSlots } from 'vue'
 import Ui5ListItemSelectionControl from './internal/Ui5ListItemSelectionControl.vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { ui5InputListItemMetadata } from './ui5InputListItemMetadata'
 import { ui5ListBaseItemActionPressKey } from './ui5ListBaseActionContext'
@@ -76,7 +77,7 @@ function removeAllContent() {
   return removed
 }
 const generatedId = useId()
-const values = reactive({ ...props })
+const values = useUi5PropState(props)
 const root = ref<HTMLElement | null>(null)
 function id() {
   return values.id || `ui5-input-list-item-${generatedId}`
@@ -101,8 +102,6 @@ function getContentNodes() {
     return cloneVNode(node, { ariaLabelledBy: ids }, true)
   })
 }
-
-watch(() => ({ ...props }), next => Object.assign(values, next))
 
 function getProperty(name: Ui5InputListItemProperty) {
   return (values[name] ?? (name === 'label' || name === 'tooltip' ? null : '')) as string | number | boolean | null

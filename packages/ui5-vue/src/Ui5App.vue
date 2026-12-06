@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Ui5AppEvent, Ui5AppOrientationChangeEvent, Ui5AppProps, Ui5AppPublicApi } from './ui5App'
 import type { Ui5NavContainerPublicApi } from './ui5NavContainer'
-import { computed, getCurrentInstance, onMounted, onUnmounted, reactive, ref, useId, watch } from 'vue'
+import { computed, getCurrentInstance, onMounted, onUnmounted, ref, useId, watch } from 'vue'
+import { useUi5PropState } from './internal/useUi5PropState'
 import { ui5AppMetadata } from './ui5AppMetadata'
 import { getUi5BackgroundColorStyles, getUi5BackgroundImageStyles } from './ui5BackgroundHelper'
 import { withUi5ControlBase } from './ui5ControlBase'
@@ -40,8 +41,7 @@ const emit = defineEmits<{
 }>()
 const id = props.id || `ui5-app-${useId()}`
 const nav = ref<Ui5NavContainerPublicApi | null>(null)
-const values = reactive({ ...props })
-watch(() => ({ ...props }), next => Object.assign(values, next))
+const values = useUi5PropState(props)
 // BackgroundHelper.addBackgroundColorStyles (AppRenderer#renderAttributes).
 const rootStyle = computed(() => getUi5BackgroundColorStyles(values.backgroundColor, values.backgroundImage))
 // BackgroundHelper.renderBackgroundImageTag (AppRenderer#renderBeforeContent).

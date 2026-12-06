@@ -12,48 +12,61 @@ import Ui5P13nQueryRow from './Ui5P13nQueryRow.vue'
  * Ui5P13nGroupPanel. The checkbox "show field as column" of the group rows, drag reordering and the sticky header are not rendered.
  */
 defineOptions({ inheritAttrs: false })
-const props = withDefaults(defineProps<{
+const { id, kind = 'sort', items = [], queryLimit = -1, placeholder } = defineProps<{
   id?: string
   kind?: 'sort' | 'group'
   items?: Ui5P13nPanelItem[]
   queryLimit?: number
   placeholder?: string
-}>(), { id: undefined, kind: 'sort', items: () => [], queryLimit: -1, placeholder: undefined })
+}>()
 const emit = defineEmits<{
   'change': [event: Ui5P13nChangeEvent]
   'update:items': [items: Ui5P13nPanelItem[]]
 }>()
 const generatedId = useId()
-const controlId = computed(() => props.id || `ui5-p13n-query-panel-${generatedId}`)
-const model = reactive(props.kind === 'sort' ? new Ui5P13nSortPanelModel() : new Ui5P13nGroupPanelModel())
-model.queryLimit = props.queryLimit
-model.setP13nData(props.items)
-model.attachChange((event) => {
-  emit('change', event)
-  emit('update:items', model.items.map(item => ({ ...item })))
-})
-watch(() => props.items, (items) => {
-  model.queryLimit = props.queryLimit
-  model.setP13nData(items)
+const controlId = computed(() => id || `ui5-p13n-query-panel-${generatedId}`)
+const sort = computed(() => kind === 'sort')
+const model = computed(() => reactive(sort.value ? new Ui5P13nSortPanelModel() : new Ui5P13nGroupPanelModel()))
+watch(model, (panel, _, onCleanup) => {
+  panel.queryLimit = queryLimit
+  panel.setP13nData(items)
+  onCleanup(panel.attachChange((event) => {
+    emit('change', event)
+    emit('update:items', panel.items.map(item => ({ ...item })))
+  }))
+}, { immediate: true })
+watch(() => items, (items) => {
+  model.value.queryLimit = queryLimit
+  model.value.setP13nData(items)
 }, { deep: true })
-const sort = computed(() => props.kind === 'sort')
+watch(() => queryLimit, (limit) => {
+  const panel = model.value
+  panel.queryLimit = limit
+  const hasAddRow = panel.rows.at(-1)?.key === ''
+  if (hasAddRow && limit >= 0 && panel.rows.length > limit)
+    panel.rows.pop()
+  else if (!hasAddRow)
+    panel.addQueryRow()
+})
 // SAP's p13n.SORT_PLACEHOLDER / p13n.GROUP_PLACEHOLDER texts.
 const messages = useUi5P13nMessages()
-const comboPlaceholder = computed(() => props.placeholder ?? (sort.value ? messages.value.sortBy : messages.value.groupBy))
+const comboPlaceholder = computed(() => placeholder ?? (sort.value ? messages.value.sortBy : messages.value.groupBy))
 function itemOf(key: string) {
-  return key ? model.getItemByKey(key) : undefined
+  return key ? model.value.getItemByKey(key) : undefined
 }
 function onKeyChange(index: number, key: string) {
   if (!key)
     return
-  if (model instanceof Ui5P13nSortPanelModel)
-    model.selectKey(index, key, false)
+  const panel = model.value
+  if (panel instanceof Ui5P13nSortPanelModel)
+    panel.selectKey(index, key, false)
   else
-    model.selectKey(index, key)
+    panel.selectKey(index, key)
 }
 function onOrderChange(key: string, order: string) {
-  if (model instanceof Ui5P13nSortPanelModel)
-    model.changeOrder(key, order === 'descending')
+  const panel = model.value
+  if (panel instanceof Ui5P13nSortPanelModel)
+    panel.changeOrder(key, order === 'descending')
 }
 /** QueryPanel drag reordering: a queried row (not the empty template row) is dropped on the row whose position it takes (`moveRow`). */
 let draggedIndex: number | null = null
@@ -64,7 +77,7 @@ function dragRowOf(event: DragEvent) {
 }
 function onDragStart(event: DragEvent) {
   const index = dragRowOf(event)
-  draggedIndex = index >= 0 && model.rows[index]?.key ? index : null
+  draggedIndex = index >= 0 && model.value.rows[index]?.key ? index : null
   if (draggedIndex !== null && event.dataTransfer) {
     event.dataTransfer.effectAllowed = 'move'
     event.dataTransfer.setData('text/plain', String(draggedIndex))
@@ -84,17 +97,17 @@ function onDrop(event: DragEvent) {
   event.preventDefault()
   const from = draggedIndex
   draggedIndex = null
-  model.moveRow(from, target)
+  model.value.moveRow(from, target)
 }
 function onOrderChangeAt(index: number, order: string) {
-  const key = model.rows[index]?.key
+  const key = model.value.rows[index]?.key
   if (key)
     onOrderChange(key, order)
 }
 function onRemove(index: number) {
-  model.removeRow(index)
+  model.value.removeRow(index)
 }
-defineExpose({ getP13nData: (onlyActive = false) => model.getP13nData(onlyActive), model })
+defineExpose({ getP13nData: (onlyActive = false) => model.value.getP13nData(onlyActive), model })
 </script>
 
 <template>

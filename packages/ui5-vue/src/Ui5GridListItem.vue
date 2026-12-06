@@ -5,8 +5,9 @@ import type { Ui5ManagedObjectMetadata } from './ui5InputBaseMetadata'
 import type { Ui5ListItemBaseProps } from './ui5ListItemBase'
 import type { Ui5ListItemBaseEventName, Ui5ListItemBaseProperty, Ui5ListItemBasePropertyApi } from './ui5ListItemBaseApi'
 import { useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
-import { computed, defineComponent, Fragment, getCurrentInstance, h, inject, reactive, ref, shallowRef, useId, useSlots, watch } from 'vue'
+import { computed, defineComponent, Fragment, getCurrentInstance, h, inject, reactive, ref, shallowRef, useId, useSlots } from 'vue'
 import Ui5ListItemSelectionControl from './internal/Ui5ListItemSelectionControl.vue'
+import { syncUi5PropChanges } from './internal/useUi5PropState'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { ui5GridListItemMetadata } from './ui5GridList'
 import { ui5ListBaseItemActionPressKey, ui5ListBaseListItemContextKey } from './ui5ListBaseActionContext'
@@ -57,7 +58,7 @@ const values = reactive<Ui5CustomListItemProps>({ ...props })
 const root = ref<HTMLElement | null>(null)
 const pressed = ref(false)
 const contentOverride = shallowRef<VNodeChild[] | null>(null)
-watch(() => ({ ...props }), next => Object.assign(values, next))
+syncUi5PropChanges(props, values)
 const id = computed(() => values.id || `ui5-grid-list-item-${generatedId}`)
 const contentNodes = computed(() => contentOverride.value ?? [])
 let publicApi!: Ui5CustomListItemPublicApi
