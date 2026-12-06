@@ -238,6 +238,7 @@ export interface Ui5InteractiveBarChartProps extends Ui5InteractiveMicroChartPro
 export interface Ui5InteractiveDonutChartProps extends Ui5InteractiveMicroChartProps {
   segments?: readonly Ui5InteractiveDonutChartSegment[]
   displayedSegments?: number
+  filled?: boolean
 }
 
 export interface Ui5InteractiveLineChartProps extends Ui5InteractiveMicroChartProps {

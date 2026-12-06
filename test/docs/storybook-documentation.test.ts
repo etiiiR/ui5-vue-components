@@ -59,7 +59,7 @@ describe('storybook component reference', () => {
     })
   })
 
-  it.each(['sap.m/Button', 'sap.m/Input', 'sap.m/Select', 'sap.ui.table/Table'])('provides a complete Vue example and API contract for %s', (title) => {
+  it.each(['sap.m/Button', 'sap.m/Input', 'sap.m/Select', 'sap.ui.table/Table', 'Extensions/RadialMenu'])('provides a complete Vue example and API contract for %s', (title) => {
     const guide = getComponentGuide(title)
     expect(guide.markdown).toContain('### Common API')
     expect(guide.example).toContain('<script setup lang="ts">')

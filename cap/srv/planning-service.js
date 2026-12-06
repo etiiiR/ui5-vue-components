@@ -1,4 +1,5 @@
 import cds from '@sap/cds'
+import { guardCategoryWrite } from './category-locks.js'
 
 /**
  * Business rules for the category planning demo:
@@ -9,6 +10,8 @@ export default class PlanningService extends cds.ApplicationService {
   init() {
     const { Kategorien, Aktionszeilen } = this.entities
 
+    this.before(['UPDATE', 'DELETE'], Kategorien, guardCategoryWrite)
+    this.before(['CREATE', 'UPDATE', 'DELETE'], Aktionszeilen, guardCategoryWrite)
     this.before(['CREATE', 'UPDATE'], Kategorien, req => validateCategory(req))
 
     this.before('DELETE', Kategorien, async (req) => {

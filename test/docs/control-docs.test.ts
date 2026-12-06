@@ -123,7 +123,8 @@ function renderDoc({ file, metadataFile, component, metadata, source, missingMet
   const lines: string[] = []
 
   lines.push(`# ${code(sapName)} → ${code(vueName)}`, '')
-  lines.push(`Generated from the pinned SAPUI5 1.153 metadata (${code(`packages/ui5-vue/src/${metadataFile}`)}) and the compiled Vue component (${code(`packages/ui5-vue/src/${file}`)}). Regenerate with ${code('pnpm docs:controls')}.`, '')
+  const version = ['Ui5NumericInput.vue', 'Ui5ObjectNumber.vue'].includes(file) ? '1.154' : '1.153'
+  lines.push(`Generated from the pinned SAPUI5 ${version} metadata (${code(`packages/ui5-vue/src/${metadataFile}`)}) and the compiled Vue component (${code(`packages/ui5-vue/src/${file}`)}). Regenerate with ${code('pnpm docs:controls')}.`, '')
   const parent = metadata.getParent()
   if (parent)
     lines.push(`Inherits from ${code(parent.getName())}. Rendering is native Vue; no SAPUI5 runtime is required.`, '')

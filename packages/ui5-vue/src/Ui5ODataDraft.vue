@@ -15,7 +15,8 @@ const props = withDefaults(defineProps<{ editor: ODataDraftEditor, showActions?:
 const emit = defineEmits<{ discarded: [], activated: [context: ODataContext], error: [error: unknown] }>()
 const messages = useUi5ODataDraftMessages()
 const state = computed(() => props.editor.session.state.value)
-const queued = computed(() => props.editor.batch.state.value.queued)
+const local = computed(() => props.editor.session.mode === 'local')
+const queued = computed(() => local.value ? 0 : props.editor.batch.state.value.queued)
 const canSave = computed(() => !props.editor.busy.value && !props.editor.session.saveError.value)
 const lockText = computed(() => formatUi5Message(messages.value.draftLockedBy, props.editor.session.lockedBy.value ?? messages.value.anotherUser))
 
@@ -41,12 +42,12 @@ async function run(action: () => Promise<unknown>) {
   </slot>
   <slot v-if="showActions" name="actions" :editor="editor" :state="state" :run="run">
     <Ui5OverflowToolbar>
-      <Ui5ObjectStatus v-if="state === 'editing'" :text="messages.draft" state="Information" />
-      <Ui5ObjectStatus v-if="queued" :text="messages.changesPending" state="Information" />
-      <Ui5DraftIndicator v-if="state === 'editing'" :state="editor.indicator.value" />
+      <Ui5ObjectStatus v-if="state === 'editing' && !local" :text="messages.draft" state="Information" />
+      <Ui5ObjectStatus v-if="queued || (local && editor.session.pending.value)" :text="messages.changesPending" state="Information" />
+      <Ui5DraftIndicator v-if="state === 'editing' && !local" :state="editor.indicator.value" />
       <Ui5ToolbarSpacer />
       <Ui5Button
-        v-if="state === 'idle' || state === 'active' || state === 'locked'"
+        v-if="state === 'idle' || state === 'active' || state === 'locked' || (local && state === 'discarded')"
         :text="state === 'locked' ? messages.retryEdit : messages.edit"
         type="Transparent"
         :enabled="!editor.busy.value"
@@ -55,7 +56,7 @@ async function run(action: () => Promise<unknown>) {
       <template v-if="state === 'editing'">
         <Ui5Button v-if="queued" :text="messages.resetChanges" type="Transparent" :enabled="!editor.busy.value" @press="run(editor.batch.reset)" />
         <Ui5Button v-if="queued" :text="messages.saveDraft" type="Transparent" :enabled="canSave" @press="run(editor.submitDraftChanges)" />
-        <Ui5Button :text="messages.discardDraft" type="Transparent" :enabled="!editor.busy.value" @press="run(() => editor.discard())" />
+        <Ui5Button :text="local ? messages.cancel : messages.discardDraft" type="Transparent" :enabled="!editor.busy.value" @press="run(() => editor.discard())" />
         <Ui5Button :text="messages.save" type="Emphasized" :enabled="canSave" @press="run(() => editor.activate())" />
       </template>
     </Ui5OverflowToolbar>

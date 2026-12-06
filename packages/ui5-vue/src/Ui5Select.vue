@@ -7,6 +7,8 @@ import type { Ui5SelectAssociationValue, Ui5SelectBindingInfo, Ui5SelectBindingI
 import { JsonModel } from '@ui5-vue/core/models/jsonModel'
 import { useUi5ModelContext } from '@ui5-vue/core/ui5ModelContext'
 import { computed, getCurrentInstance, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, reactive, ref, shallowReactive, shallowRef, toRaw, useId, watch } from 'vue'
+import { hasLocalUi5CompactDensity } from './internal/ui5OverlayDensity'
+import Ui5OverlayTeleport from './internal/Ui5OverlayTeleport.vue'
 import { sapIconRegistry } from './ui5IconRegistry'
 import Ui5LocalBusyIndicator from './Ui5LocalBusyIndicator.vue'
 import { withUi5ManagedObjectFallbacks } from './ui5ManagedObjectFallbacks'
@@ -3158,7 +3160,7 @@ onUpdated(() => {
     <Ui5LocalBusyIndicator v-if="busyIndicatorVisible" :size="controlProps.busyIndicatorSize" />
   </div>
 
-  <Teleport to="body">
+  <Ui5OverlayTeleport :compact="hasLocalUi5CompactDensity(rootRef)">
     <div
       v-if="valueStateMessageOpen && valueStatePopupText"
       :id="`${controlId}-message`"
@@ -3229,7 +3231,7 @@ onUpdated(() => {
         </div>
       </div>
     </div>
-  </Teleport>
+  </Ui5OverlayTeleport>
 </template>
 
 <style scoped>

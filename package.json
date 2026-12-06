@@ -1,7 +1,7 @@
 {
   "name": "@ui5-vue/components",
   "type": "module",
-  "version": "0.1.1",
+  "version": "0.1.3",
   "packageManager": "pnpm@10.30.2",
   "description": "Vue 3 components that follow the UI5 control API and use the OpenUI5 Horizon theme.",
   "author": "Etienne Roulet",
@@ -160,6 +160,8 @@
     "test:popover-package": "pnpm build:components && node scripts/smoke-popover-consumer.mjs",
     "test:popover-types": "vue-tsc --project test/tsconfig.popover.json",
     "test:calendar-pixels": "node scripts/test-calendar-pixels.mjs",
+    "test:sapui5-154-pixels": "node scripts/test-sapui5-154-pixels.mjs",
+    "test:sapui5-154-behavior": "node scripts/test-sapui5-154-pixels.mjs --behavior",
     "test:responsive-table-pixels": "node scripts/test-responsive-table-generic-pixels.mjs",
     "test:timepicker-pixels": "node scripts/test-timepicker-pixels.mjs",
     "test:time-picker-sliders-pixels": "node scripts/test-time-picker-sliders-pixels.mjs",
@@ -263,12 +265,19 @@
   },
   "peerDependencies": {
     "@ui5-vue/core": "^0.1.0",
-    "@ui5-vue/odata": "^0.1.0",
+    "@ui5-vue/odata": "^0.1.1",
     "vue": "^3.5.0",
     "vue-router": "^5.3.1"
   },
   "dependencies": {
+    "@tiptap/core": "catalog:",
+    "@tiptap/extension-image": "catalog:",
+    "@tiptap/extension-text-align": "catalog:",
+    "@tiptap/extension-text-style": "catalog:",
+    "@tiptap/pm": "catalog:",
+    "@tiptap/starter-kit": "catalog:",
     "@vueuse/core": "catalog:frontend",
+    "ace-builds": "catalog:",
     "dompurify": "catalog:frontend",
     "hyphenopoly": "catalog:frontend"
   },

@@ -1,7 +1,7 @@
 describe('sap.m.Dialog drag and resize', () => {
   it('matches the SAP 1 rem keyboard step and supports pointer move and resize', () => {
     const storybookUrl = String(Cypress.expose('storybookUrl') || 'http://localhost:6006')
-    cy.visit(`${storybookUrl}/iframe.html?id=sap-m-dialog--standard&viewMode=story&args=draggable:true;resizable:true`)
+    cy.visit(`${storybookUrl}/iframe.html?id=sap-m-dialog--drag-and-resize&viewMode=story`)
 
     const dialog = '#dialog-demo'
     cy.get(dialog).should('have.class', 'sapMDialogDraggable').and('have.class', 'sapMDialogResizable')
@@ -46,7 +46,7 @@ describe('sap.m.Dialog drag and resize', () => {
 
   it('resizes from the RTL inline-end edge while keeping the opposite edge fixed', () => {
     const storybookUrl = String(Cypress.expose('storybookUrl') || 'http://localhost:6006')
-    cy.visit(`${storybookUrl}/iframe.html?id=sap-m-dialog--standard&viewMode=story&args=draggable:true;resizable:true`)
+    cy.visit(`${storybookUrl}/iframe.html?id=sap-m-dialog--drag-and-resize&viewMode=story`)
 
     const dialog = '#dialog-demo'
     cy.document().then((document) => {

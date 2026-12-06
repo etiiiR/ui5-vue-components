@@ -152,7 +152,11 @@ pnpm build && pnpm check:package
 
 Run `pnpm test:native-odata-browser` after `pnpm build` to check native OData V2 and V4 list and grid bindings in Chrome. The test downloads pinned OpenUI5 releases from npm, serves local OData fixtures, and checks when the legacy adapter is requested. It runs in CI. Set `UI5_BROWSER_PATH` to use a custom Chrome or Chromium executable.
 
+Run `pnpm test:sapui5-154-pixels` to compare Horizon screenshots with SAPUI5 1.154.0 at zero pixel tolerance. Run `pnpm test:sapui5-154-behavior` to compare selected public values and events for the SAPUI5-only controls. Both commands use local Chromium and the SAPUI5 CDN. Set `UI5_BROWSER_PATH` if Chromium is installed at a custom path.
+
 Storybook starts the CAP demo service on port 4004, or on the next free port if another process uses it. The CAP demo depends on `@sap/cds`, which SAP distributes under the SAP Developer License. It is a development tool and is not part of the published package.
+
+In a CAP-backed V4 metadata story, choose **Local changes** to edit in browser storage and lock the active object only on Save. To try sharing, choose **Collaborative draft**, select **Edit**, and use **Invite Bob** (or **Invite Alice**). In a second tab, select the invited user and **Collaborative draft**, then choose **Refresh shared draft** to load the latest changes. The demo grants access only after an explicit invite and keeps invitations in the running CAP process.
 
 ## License
 

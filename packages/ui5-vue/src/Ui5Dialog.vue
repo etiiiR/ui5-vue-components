@@ -7,6 +7,8 @@ import type { Ui5BindingHandle, Ui5BindingInput } from './ui5InputBase'
 import { useUi5Messages } from '@ui5-vue/core/ui5Messages'
 import { useUi5ModelContext } from '@ui5-vue/core/ui5ModelContext'
 import { cloneVNode, computed, getCurrentInstance, isVNode, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, toRaw, useId, useSlots, watch } from 'vue'
+import { hasLocalUi5CompactDensity } from './internal/ui5OverlayDensity'
+import Ui5OverlayTeleport from './internal/Ui5OverlayTeleport.vue'
 import Ui5Button from './Ui5Button.vue'
 import { withUi5ControlBase } from './ui5ControlBase'
 import DialogButtonNode from './ui5DialogButtonNode'
@@ -168,11 +170,14 @@ const isPhone = ref(false)
 const isRtl = computed(() => typeof document !== 'undefined' && getComputedStyle(document.documentElement).direction === 'rtl')
 const viewportWidth = ref(typeof window === 'undefined' ? 0 : window.innerWidth)
 const viewportHeight = ref(typeof window === 'undefined' ? 0 : window.innerHeight)
+const dialogTitleHeight = ref(0)
 const dialogHeaderSpace = ref(0)
 const dialogFooterHeight = ref(0)
 const hasVerticalScrollbar = ref(false)
 const isStretched = computed(() => stretchState.value || (effectiveProps.value.stretchOnPhone && isPhone.value))
 const dialog = ref<HTMLElement | null>(null)
+const placeholder = ref<HTMLElement | null>(null)
+const compactOverlay = ref(false)
 const dialogEventHandlers = new Map<Ui5DialogLifecycleEventName, Array<{ handler: Ui5DialogEventHandler, data: unknown, listener: unknown }>>()
 const validateFieldGroupHandlers: Array<{ handler: Ui5DialogValidateFieldGroupEventHandler, data: unknown, listener: unknown }> = []
 const busyIndicatorVisible = ref(false)
@@ -316,6 +321,10 @@ watch(() => props.initialFocus, value => initialFocusState.value = value)
 watch(() => props.title, value => titleState.value = value)
 watch(() => props.stretch, value => stretchState.value = value)
 watch(isStretched, () => nextTick(syncHeaderPadding), { flush: 'post' })
+watch([hasHeader, hasSubHeader, hasFooter], () => {
+  if (openState.value)
+    observeHeaderSize()
+}, { flush: 'post' })
 watch(() => props.ariaLabelledBy, value => ariaLabelledByState.value = [...value])
 watch(() => props.ariaDescribedBy, value => ariaDescribedByState.value = [...value])
 watch([() => effectiveProps.value.busy, () => effectiveProps.value.busyIndicatorDelay, openState], scheduleBusyIndicator, { immediate: true })
@@ -481,6 +490,7 @@ function show() {
   }
   closeTrigger.value = null
   opener.value = dialog.value?.ownerDocument.activeElement instanceof HTMLElement ? dialog.value.ownerDocument.activeElement as HTMLElement : document.activeElement instanceof HTMLElement ? document.activeElement : null
+  compactOverlay.value = hasLocalUi5CompactDensity(placeholder.value) || hasLocalUi5CompactDensity(opener.value)
   openState.value = true
   nextTick(() => {
     observeHeaderSize()
@@ -499,27 +509,34 @@ function show() {
   emit('update:open', true)
   return publicApi
 }
-function syncHeaderPadding() {
+async function syncHeaderPadding() {
   viewportWidth.value = window.innerWidth
   viewportHeight.value = window.innerHeight
-  if (!dialog.value)
+  const element = dialog.value
+  if (!element)
     return
-  const titleGroup = dialog.value.querySelector<HTMLElement>('.sapMDialogTitleGroup')
-  const header = dialog.value.querySelector<HTMLElement>('.sapMDialogTitleGroup .sapMIBar')
-  const subHeader = dialog.value.querySelector<HTMLElement>('.sapMDialogSubHeader')
-  const footer = dialog.value.querySelector<HTMLElement>('.sapMDialogFooter')
-  const section = dialog.value.querySelector<HTMLElement>('.sapMDialogSection')
+  const titleGroup = element.querySelector<HTMLElement>('.sapMDialogTitleGroup')
+  const header = titleGroup?.querySelector<HTMLElement>('.sapMIBar')
+  const subHeader = element.querySelector<HTMLElement>('.sapMDialogSubHeader')
+  const footer = element.querySelector<HTMLElement>('.sapMDialogFooter')
+  const section = element.querySelector<HTMLElement>('.sapMDialogSection')
   const headerHeight = header?.getBoundingClientRect().height ?? titleGroup?.getBoundingClientRect().height ?? 0
   const subHeaderHeight = subHeader?.getBoundingClientRect().height ?? 0
+  dialogTitleHeight.value = headerHeight
   dialogFooterHeight.value = footer?.getBoundingClientRect().height ?? 0
-  hasVerticalScrollbar.value = Boolean(section && section.scrollHeight > section.clientHeight)
   dialogHeaderSpace.value = headerHeight + subHeaderHeight
-  dialog.value.style.paddingTop = `${dialogHeaderSpace.value}px`
+  element.style.paddingTop = `${dialogHeaderSpace.value}px`
+  // A fixed content height includes the measured chrome. Center the resulting size after Vue applies it.
+  if (contentSizedHeight.value)
+    await nextTick()
+  if (dialog.value !== element)
+    return
+  hasVerticalScrollbar.value = Boolean(section && section.scrollHeight > section.clientHeight)
   if (manualGeometry.value || isStretched.value) {
     centeredPosition.value = null
   }
   else {
-    const dialogRect = dialog.value.getBoundingClientRect()
+    const dialogRect = element.getBoundingClientRect()
     const outerWidth = Math.round(dialogRect.width)
     const outerHeight = Math.round(dialogRect.height)
     centeredPosition.value = {
@@ -540,6 +557,7 @@ function observeHeaderSize() {
   }
   const titleGroup = dialog.value?.querySelector<HTMLElement>('.sapMDialogTitleGroup')
   const subHeader = dialog.value?.querySelector<HTMLElement>('.sapMDialogSubHeader')
+  const footer = dialog.value?.querySelector<HTMLElement>('.sapMDialogFooter')
   const content = dialog.value?.querySelector<HTMLElement>('.sapMDialogScrollCont')
   resizeObserver = new ResizeObserver(syncHeaderPadding)
   resizeObserver.observe(dialogElement)
@@ -547,6 +565,8 @@ function observeHeaderSize() {
     resizeObserver.observe(titleGroup)
   if (subHeader)
     resizeObserver.observe(subHeader)
+  if (footer)
+    resizeObserver.observe(footer)
   if (content)
     resizeObserver.observe(content)
 }
@@ -1418,7 +1438,7 @@ defineExpose(withUi5ControlBase(publicApi, ui5DialogMetadata, { instance: getCur
 </script>
 
 <template>
-  <Teleport to="body">
+  <Ui5OverlayTeleport :compact="compactOverlay">
     <template v-if="openState && effectiveProps.visible">
       <div class="sapMDialogBlockLayer sapUiBLy" aria-hidden="true" />
       <div
@@ -1479,7 +1499,7 @@ defineExpose(withUi5ControlBase(publicApi, ui5DialogMetadata, { instance: getCur
               </div>
             </div>
           </div>
-          <div v-if="hasSubHeader" class="sapMDialogSubHeader">
+          <div v-if="hasSubHeader" class="sapMDialogSubHeader" :style="{ top: `${dialogTitleHeight}px` }">
             <DialogContentNode v-if="subHeaderState" :node="subHeaderState" :model-context="modelContext" />
             <DialogContentNode v-else :node="slots.subHeader?.() ?? []" :model-context="modelContext" />
           </div>
@@ -1530,11 +1550,33 @@ defineExpose(withUi5ControlBase(publicApi, ui5DialogMetadata, { instance: getCur
         <div v-else-if="effectiveProps.blocked" :id="`${controlId}-blockedLayer`" class="sapUiBlockLayer sapUiBlockLayerOnly" tabindex="0" />
       </div>
     </template>
-  </Teleport>
-  <span :id="`${controlId}-placeholder`" class="sapUiHiddenPlaceholder" aria-hidden="true" />
+  </Ui5OverlayTeleport>
+  <span :id="`${controlId}-placeholder`" ref="placeholder" class="sapUiHiddenPlaceholder" aria-hidden="true" />
 </template>
 
 <style>
+.sapMDialog.sapMDialogWithSubHeader > .sapMDialogHeader > .sapMDialogSubHeader {
+  height: auto;
+}
+
+.sapMDialog > .sapMDialogHeader:not(:has(> .sapMDialogTitleGroup)) > .sapMDialogSubHeader {
+  border-radius: var(--sapElement_BorderCornerRadius) var(--sapElement_BorderCornerRadius) 0 0;
+  overflow: clip;
+}
+
+.sapMDialog > .sapMDialogHeader > .sapMDialogSubHeader > .sapMIBar {
+  height: var(--ui5-dialog-subheader-bar-height, 3rem);
+}
+
+.sapUiSizeCompact .sapMDialog > .sapMDialogHeader > .sapMDialogSubHeader > .sapMIBar,
+.sapMDialog.sapUiSizeCompact > .sapMDialogHeader > .sapMDialogSubHeader > .sapMIBar {
+  height: var(--ui5-dialog-subheader-bar-height, 2.25rem);
+}
+
+.sapMDialog.sapMDialogSubHeaderInfoBar {
+  --ui5-dialog-subheader-bar-height: 2rem;
+}
+
 .sapMDialogSection {
   scrollbar-color: var(--sapScrollBar_FaceColor) var(--sapScrollBar_TrackColor);
 }

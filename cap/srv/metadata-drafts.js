@@ -1,10 +1,18 @@
 import cds from '@sap/cds'
+import { acquireCategoryLock, guardCategoryWrite, releaseCategoryLock } from './category-locks.js'
 import { refreshHierarchy, validateActionLine, validateCategory } from './planning-service.js'
+import { registerSharedCategoryDrafts } from './shared-category-drafts.js'
 
 export default class MetadataDraftService extends cds.ApplicationService {
   init() {
     const { Kategorien, Aktionszeilen } = this.entities
 
+    this.on('AcquireEditLock', Kategorien, acquireCategoryLock)
+    this.on('ReleaseEditLock', Kategorien, releaseCategoryLock)
+    this.before(['EDIT', 'UPDATE', 'DELETE'], Kategorien, guardCategoryWrite)
+    this.before(['CREATE', 'UPDATE', 'DELETE'], Aktionszeilen, guardCategoryWrite)
+
+    this.before('UPDATE', Aktionszeilen, req => validateActionLine(req))
     this.before('PATCH', Kategorien.drafts, req => validateCategory(req, error => req.reject(error)))
     this.before('PATCH', Aktionszeilen.drafts, req => validateActionLine(req, error => req.reject(error)))
     this.before(['CREATE', 'UPDATE'], Kategorien, req => validateCategory(req))
@@ -21,6 +29,8 @@ export default class MetadataDraftService extends cds.ApplicationService {
       }
     })
 
-    return super.init()
+    super.init()
+    registerSharedCategoryDrafts(this, Kategorien)
+    return this
   }
 }

@@ -98,6 +98,10 @@ const props = withDefaults(defineProps<{
   rowHeight?: number | null
   columnHeaderHeight?: number | null
   columnHeaderVisible?: boolean
+  /** Keep a Select All row when the data column headers are hidden. */
+  selectionHeaderOnly?: boolean
+  /** Disable the Select All control while the binding's final row count is unknown. */
+  selectAllRequiresFinalCount?: boolean
   visibleRowCount?: number
   firstVisibleRow?: number
   /**
@@ -105,6 +109,8 @@ const props = withDefaults(defineProps<{
    * owner moves `firstVisibleRow` page by page, as Ui5DataTable's paginator does. Default `Scroll` (sap.ui.table).
    */
   rowNavigation?: 'Scroll' | 'Page'
+  /** Share the horizontal scroll position with another grid. */
+  horizontalScrollOffset?: number
   /** @internal Reuse overlapping fetch windows when DataTable scrolls its server binding. */
   serverScrollChunkSize?: number
   selectionMode?: Ui5TableSelectionMode | 'Multi'
@@ -287,6 +293,7 @@ const emit = defineEmits<{
   'columnFreeze': [event: { column: Ui5TableColumnDefinition, defaultPrevented: boolean, preventDefault: () => void }]
   'customFilter': [event: { column: Ui5TableColumnDefinition, value?: string | null }]
   'firstVisibleRowChanged': [event: { firstVisibleRow: number }]
+  'update:horizontalScrollOffset': [offset: number]
   'busyStateChanged': [event: { busy: boolean }]
   'paste': [event: Ui5TablePasteEvent]
   'pasteText': [text: string]
@@ -1432,6 +1439,7 @@ const rowModePlaceholderHeight = computed(() => rowModeHidesEmptyRows.value
 const firstVisibleRow = ref(Math.max(0, localProps.firstVisibleRow))
 let firstVisibleRowChangeWasScroll = false
 const verticalScrollbar = ref<HTMLElement | null>(null)
+const horizontalScrollArea = ref<HTMLElement | null>(null)
 const horizontalScrollbarHeight = ref(0)
 const horizontalContentOverflow = ref(false)
 const scrollHandleVisible = ref(false)
@@ -1440,6 +1448,18 @@ const touchScrollActive = ref(false)
 let scrollHandleHideTimeout: ReturnType<typeof setTimeout> | undefined
 let touchScrollEndTimeout: ReturnType<typeof setTimeout> | undefined
 let scrollHandleDragCleanup: (() => void) | undefined
+
+watch([horizontalScrollArea, () => props.horizontalScrollOffset], ([area, offset]) => {
+  if (area && offset !== undefined && area.scrollLeft !== offset)
+    area.scrollLeft = offset
+}, { flush: 'post' })
+
+function onHorizontalScroll() {
+  closeCellFilterMenu()
+  const offset = horizontalScrollArea.value?.scrollLeft
+  if (props.horizontalScrollOffset !== undefined && offset !== undefined && offset !== props.horizontalScrollOffset)
+    emit('update:horizontalScrollOffset', offset)
+}
 const displayRows = computed<DisplayRow[]>(() => {
   let entries = items.value.map((row, sourceIndex) => ({ row, sourceIndex }))
   if (!externalBindingOwnsRows.value && !treeRowState.value) {
@@ -1619,7 +1639,7 @@ const ariaRowCount = computed(() => {
   const contentRowCount = noDataVisible
     ? 0
     : Math.max(dataRowCount, standardizedRowCounts.value.count)
-  return headerRowCount.value + extraHeaderRowCount.value + contentRowCount
+  return accessibleHeaderRowCount.value + contentRowCount
 })
 const visibleRows = computed<DisplayRow[]>(() => {
   const sourceRows = displayRows.value
@@ -1723,6 +1743,11 @@ const showHeaderSelector = computed(() => {
   const configured = plugin.showHeaderSelector
   return typeof configured === 'boolean' ? configured : configured?.value ?? true
 })
+const headerlessSelection = computed(() => props.selectionHeaderOnly && !localProps.columnHeaderVisible)
+const showSelectionHeaderOnly = computed(() => headerlessSelection.value && rowHeaderVisible.value && selectionMode.value === 'MultiToggle' && showHeaderSelector.value)
+const accessibleHeaderRowCount = computed(() => headerRowCount.value + extraHeaderRowCount.value + Number(showSelectionHeaderOnly.value))
+const selectionHeaderDisabled = computed(() => (showSelectionHeaderOnly.value || props.selectAllRequiresFinalCount)
+  && (selectionDataCount.value === 0 || bindingValue.value?.isLengthFinal?.() === false))
 const selectorWidth = computed(() => {
   if (!rowHeaderVisible.value)
     return 0
@@ -1837,6 +1862,8 @@ const rootClasses = computed(() => [
   groupMode.value && 'sapUiTableGroupMode',
   `sapUiTableSelMode${selectionMode.value}`,
   'sapUiTableCHdr',
+  headerlessSelection.value && 'ui5-grid-table-headerless-selection',
+  showSelectionHeaderOnly.value && 'ui5-grid-table-selection-header-only',
   implicitDensity.value && 'ui5-grid-table-implicit-density',
   showNoDataMessage.value && 'sapUiTableEmpty',
   rowModeValue.value && 'ui5-grid-table-explicit-row-mode',
@@ -1866,7 +1893,7 @@ const effectiveHeaderRowHeight = computed(() => localProps.columnHeaderHeight &&
   : effectiveRowHeight.value)
 const effectiveHeaderAreaHeight = computed(() => {
   if (!localProps.columnHeaderVisible)
-    return 0
+    return showSelectionHeaderOnly.value ? effectiveRowHeight.value : 0
   const minimumHeight = effectiveHeaderRowHeight.value * (headerRowCount.value + extraHeaderRowCount.value) + 1
   if (localProps.columnHeaderHeight && localProps.columnHeaderHeight > 0)
     return minimumHeight
@@ -1900,7 +1927,7 @@ const rootStyle = computed(() => ({
   '--ui5-vue-table-header-area-height': `${effectiveHeaderAreaHeight.value}px`,
   '--ui5-vue-table-header-content-height': `${localProps.columnHeaderVisible
     ? (localProps.columnHeaderHeight ? 0 : measuredHeaderAreaHeight.value) || effectiveHeaderAreaHeight.value - 1
-    : 0}px`,
+    : effectiveHeaderAreaHeight.value}px`,
   '--ui5-vue-table-header-row-count': Math.max(headerRowCount.value, 1),
   '--ui5-vue-table-fixed-top-height': `${standardizedRowCounts.value.fixedTop * effectiveRowHeight.value}px`,
   '--ui5-vue-table-fixed-bottom-height': `${standardizedRowCounts.value.fixedBottom * effectiveRowHeight.value}px`,
@@ -2415,6 +2442,8 @@ function tableItemKey(kind: 'header' | 'row' | 'selectAll', rowIndex = 0, column
 }
 // Resolved once per change instead of once per header cell and row on every render.
 const initialTableItemKey = computed(() => {
+  if (showSelectionHeaderOnly.value && !selectionHeaderDisabled.value)
+    return tableItemKey('selectAll')
   const initialHeader = headerRows.value[0]?.cells[0]
   if (initialHeader)
     return tableItemKey('header', 0, initialHeader.columnIndex)
@@ -9261,7 +9290,7 @@ defineExpose<Ui5GridTablePublicApi>(api)
         <div v-if="rowHeaderVisible" class="ui5-grid-table-row-header sapUiTableRowHdrScr">
           <div :id="selectionMode === 'None' ? `${tableDomId}-rowselecthdr` : undefined" class="ui5-grid-table-row-header-cell sapUiTableRowSelectionHeaderCell sapUiTableHeaderSelector sapUiTableCell sapUiTableHeaderCell" role="columnheader" aria-colindex="1" :aria-label="selectionMode === 'None' ? gridTableMessages.TBL_ROW_SELECTION_COLUMN_LABEL : gridTableMessages.TBL_TABLE_SELECTION_COLUMNHEADER" tabindex="-1">
             <button
-              v-if="selectionMode === 'MultiToggle' && showHeaderSelector"
+              v-if="selectionMode === 'MultiToggle' && showHeaderSelector && (!headerlessSelection || showSelectionHeaderOnly)"
               class="ui5-grid-table-select-all sapUiTableCheckBox"
               :class="{ sapUiTableCheckBoxSelected: allRowsSelected }"
               type="button"
@@ -9269,7 +9298,8 @@ defineExpose<Ui5GridTablePublicApi>(api)
               :tabindex="tableItemTabIndex(tableItemKey('selectAll'))"
               :aria-label="allRowsSelected ? gridTableMessages.TBL_DESELECT_ALL : gridTableMessages.TBL_SELECT_ALL"
               :aria-checked="allRowsSelected"
-              aria-disabled="false"
+              :disabled="selectionHeaderDisabled"
+              :aria-disabled="selectionHeaderDisabled"
               @click="toggleAllRows"
             />
           </div>
@@ -9282,7 +9312,7 @@ defineExpose<Ui5GridTablePublicApi>(api)
             :class="[rowPositionClasses(entry), { sapUiTableGroupHeaderRow: entry.groupHeader, sapUiTableSummaryRow: entry.summary, sapUiTableRowSel: selectedIndexSet.has(entry.index), sapUiTableRowSelectable: selectionMode !== 'None' && !entry.empty && !entry.groupHeader && !entry.summary, sapUiTableRowHidden: entry.empty }]"
             :role="entry.empty ? 'presentation' : 'row'"
             :aria-hidden="entry.empty ? 'true' : undefined"
-            :aria-rowindex="entry.empty ? undefined : entry.index + headerRowCount + extraHeaderRowCount + 1"
+            :aria-rowindex="entry.empty ? undefined : entry.index + accessibleHeaderRowCount + 1"
             :aria-level="entry.rowLevel"
             :aria-selected="entry.empty || entry.groupHeader || entry.summary ? undefined : selectedIndexSet.has(entry.index)"
           >
@@ -9332,7 +9362,10 @@ defineExpose<Ui5GridTablePublicApi>(api)
             </div>
           </div>
         </div>
-        <div class="ui5-grid-table-scroll sapUiTableHSb" data-sap-ui-table-acc-covered="overlay" :aria-hidden="showOverlayValue ? 'true' : undefined" tabindex="-1" @wheel="onGridWheel" @scroll="closeCellFilterMenu()">
+        <div ref="horizontalScrollArea" class="ui5-grid-table-scroll sapUiTableHSb" data-sap-ui-table-acc-covered="overlay" :aria-hidden="showOverlayValue ? 'true' : undefined" tabindex="-1" @wheel="onGridWheel" @scroll="onHorizontalScroll">
+          <div v-if="showSelectionHeaderOnly" class="ui5-grid-table-selection-header-label" aria-hidden="true">
+            {{ gridTableMessages.TBL_SELECT_ALL }}
+          </div>
           <div class="ui5-grid-table-layout">
             <table class="sapUiTableCtrl" role="presentation" :style="tableMinWidthStyle">
               <colgroup>
@@ -9472,7 +9505,7 @@ defineExpose<Ui5GridTablePublicApi>(api)
                   }, rowSettingsClass(entry)]"
                   :role="entry.empty ? 'presentation' : 'row'"
                   :aria-hidden="entry.empty ? 'true' : undefined"
-                  :aria-rowindex="entry.empty ? undefined : entry.index + headerRowCount + extraHeaderRowCount + 1"
+                  :aria-rowindex="entry.empty ? undefined : entry.index + accessibleHeaderRowCount + 1"
                   :aria-level="entry.rowLevel"
                   :aria-expanded="entry.tree?.expanded"
                   :aria-selected="entry.empty || entry.groupHeader || entry.summary ? undefined : selectedIndexSet.has(entry.index)"
@@ -11180,6 +11213,36 @@ defineExpose<Ui5GridTablePublicApi>(api)
   border: 0;
   background: transparent;
   cursor: pointer;
+}
+
+.sapUiTableCHdr.ui5-grid-table-headerless-selection .ui5-grid-table-row-header > .ui5-grid-table-row-header-cell {
+  height: var(--ui5-vue-table-header-area-height);
+  min-height: var(--ui5-vue-table-header-area-height);
+  margin-block-end: 0;
+  border: 0;
+  background: var(--sapList_Background);
+}
+
+.sapUiTableCHdr.ui5-grid-table-headerless-selection .ui5-grid-table-row-header > .ui5-grid-table-row-header-cell::after,
+.sapUiTableCHdr.ui5-grid-table-headerless-selection .sapUiTableCnt::after {
+  content: none;
+}
+
+.ui5-grid-table-selection-header-label {
+  position: sticky;
+  inset-inline-start: 0;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: calc(var(--ui5-vue-table-header-area-height) - 1px);
+  padding-inline: 0.5rem;
+  color: var(--sapList_TextColor);
+  background: var(--sapList_Background);
+}
+
+.ui5-grid-table-selection-header-only .sapUiTableHeaderSelector > .ui5-grid-table-select-all.sapUiTableCheckBox::after {
+  top: 0;
+  bottom: 0;
 }
 
 :global(

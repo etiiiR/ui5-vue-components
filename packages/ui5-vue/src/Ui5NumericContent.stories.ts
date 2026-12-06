@@ -1,3 +1,4 @@
+// @unocss-include
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import type { Ui5NumericContentPublicApi } from './ui5NumericContent'
 import { defineComponent, h, onBeforeUnmount, onMounted, shallowRef } from 'vue'

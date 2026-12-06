@@ -1421,8 +1421,7 @@ function bindAggregation(aggregationName: string, bindingInfo: Ui5BindingInput, 
         binding.attachChange?.(active.onChange)
         if (!legacy && !listModel.version && getNativeUi5ODataVersion(listModel) === 2) {
           active.stopNativeV2Refresh = initializeNativeUi5V2ListBinding(binding, () =>
-            growing.value ? visibleCount.value : (listModel.getSizeLimit?.() ?? 100),
-          )
+            growing.value ? visibleCount.value : (listModel.getSizeLimit?.() ?? 100))
         }
         active.onChange()
       }

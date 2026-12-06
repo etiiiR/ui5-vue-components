@@ -12,7 +12,7 @@ interface ChartProperty {
   unitPath?: string
 }
 
-export type Ui5MdcChartVisualization = 'Bar' | 'Column' | 'Line' | 'Donut'
+export type Ui5MdcChartVisualization = 'Bar' | 'Column' | 'Line' | 'Donut' | 'Pie'
 
 export type Ui5MdcChartProperty = (ChartProperty & { kind: 'dimension' }) | (ChartProperty & { kind: 'measure', method?: ODataAnalyticalAggregationMethod })
 export type Ui5MdcChartValue = string | number | boolean | null

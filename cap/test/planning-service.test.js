@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { Buffer } from 'node:buffer'
 import { spawn } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import net from 'node:net'
 import path from 'node:path'
 import { after, before, describe, it } from 'node:test'
@@ -283,6 +284,120 @@ describe('PlanningService (RAP stand-in)', () => {
       assert.equal(saved.json.Bezeichnung, 'Draft creation test')
       const removed = await request('DELETE', active, { headers: { ...alice, 'If-Match': saved.json['@odata.etag'] } })
       assert.equal(removed.status, 204, removed.text)
+    })
+
+    it('locks an active category and saves directly without creating a draft', async (t) => {
+      const original = await request('GET', root, { headers: alice })
+      const lock = `${root}/MetadataDraftService.AcquireEditLock`
+      const unlock = `${root}/MetadataDraftService.ReleaseEditLock`
+      const aliceEdit = { ...alice, 'If-Match': original.json['@odata.etag'], 'X-Edit-Lock': randomUUID() }
+      const bobEdit = { ...bob, 'If-Match': original.json['@odata.etag'], 'X-Edit-Lock': randomUUID() }
+      const acquired = await request('POST', lock, { headers: aliceEdit, body: {} })
+      assert.equal(acquired.status, 204, acquired.text)
+      const release = () => request('POST', unlock, { headers: { ...alice, 'If-Match': '*', 'X-Edit-Lock': aliceEdit['X-Edit-Lock'] }, body: {} })
+      t.after(release)
+      assert.equal((await request('POST', lock, { headers: bobEdit, body: {} })).status, 423)
+      assert.equal((await request('POST', unlock, { headers: bobEdit, body: {} })).status, 204)
+      const blockedEdit = await request('POST', edit, { headers: bobEdit, body: { PreserveChanges: true } })
+      assert.equal(blockedEdit.status, 423, blockedEdit.text)
+
+      const competing = await request('PATCH', `${V4}/Kategorien(${PRINT})`, {
+        headers: { ...bob, 'If-Match': original.json['@odata.etag'] },
+        body: { Bezeichnung: 'Competing write' },
+      })
+      assert.equal(competing.status, 423, competing.text)
+      const changed = await request('PATCH', root, { headers: aliceEdit, body: { Bezeichnung: 'Direct Save Test' } })
+      assert.ok([200, 204].includes(changed.status), changed.text)
+      const current = await request('GET', root, { headers: alice })
+      const activeChild = root + child.replace('=false)', '=true)')
+      const line = await request('GET', activeChild, { headers: alice })
+      assert.equal(line.status, 200, line.text)
+      const patch = (id, url, etag, description) => ({
+        id,
+        atomicityGroup: 'save',
+        method: 'PATCH',
+        url: url.replace('/metadata-drafts/', ''),
+        headers: { 'content-type': 'application/json', 'if-match': etag, 'x-edit-lock': aliceEdit['X-Edit-Lock'] },
+        body: { Bezeichnung: description },
+      })
+      const batch = childDescription => request('POST', '/metadata-drafts/$batch', {
+        headers: alice,
+        body: {
+          requests: [
+            patch('1', root, current.json['@odata.etag'], 'Direct Batch Save'),
+            patch('2', activeChild, line.json['@odata.etag'], childDescription),
+          ],
+        },
+      })
+      const failedBatch = await batch(' ')
+      assert.equal(failedBatch.status, 200, failedBatch.text)
+      assert.ok(failedBatch.json.responses.some(response => response.status === 400), failedBatch.text)
+      assert.equal((await request('GET', root, { headers: alice })).json.Bezeichnung, 'Direct Save Test')
+
+      const savedBatch = await batch('Direct Child Save')
+      assert.equal(savedBatch.status, 200, savedBatch.text)
+      assert.ok(savedBatch.json.responses.every(response => [200, 204].includes(response.status)), savedBatch.text)
+      assert.equal((await request('GET', activeChild, { headers: alice })).json.Bezeichnung, 'Direct Child Save')
+      const active = await request('GET', root, { headers: alice })
+      assert.equal(active.json.Bezeichnung, 'Direct Batch Save')
+      assert.equal(active.json.HasDraftEntity, false)
+      assert.equal((await request('GET', draft, { headers: alice })).status, 404)
+      const released = await release()
+      assert.equal(released.status, 204, released.text)
+
+      const restored = await request('PATCH', root, {
+        headers: { ...bob, 'If-Match': active.json['@odata.etag'] },
+        body: { Bezeichnung: original.json.Bezeichnung },
+      })
+      assert.ok([200, 204].includes(restored.status), restored.text)
+    })
+
+    it('shares a draft only after an explicit invitation and lets both users edit it', async () => {
+      const collabAlice = { ...alice, 'X-Demo-Collaboration': 'true', 'If-Match': '*' }
+      const collabBob = { ...bob, 'X-Demo-Collaboration': 'true', 'If-Match': '*' }
+      const outsider = { 'Authorization': auth('charlie'), 'X-Demo-Collaboration': 'true', 'If-Match': '*' }
+      const share = `${draft}/MetadataDraftService.ShareDraft`
+      const access = `${root}/MetadataDraftService.SharedDraftAccess()`
+      const payload = { Users: [{ UserID: 'bob', UserAccessRole: 'O' }], ShareAll: false, IsDeltaUpdate: true }
+      const editing = await request('POST', edit, { headers: collabAlice, body: { PreserveChanges: true } })
+      assert.equal(editing.status, 201, editing.text)
+      assert.equal((await request('GET', access, { headers: collabBob })).json.value, '')
+      assert.equal((await request('GET', draft, { headers: collabBob })).status, 404)
+      assert.equal((await request('POST', share, { headers: collabBob, body: payload })).status, 403)
+
+      const noOptIn = await request('POST', share, { headers: { ...alice, 'If-Match': '*' }, body: payload })
+      assert.equal(noOptIn.status, 403, noOptIn.text)
+      const invited = await request('POST', share, { headers: collabAlice, body: payload })
+      assert.equal(invited.status, 204, invited.text)
+      assert.equal((await request('GET', access, { headers: collabBob })).json.value, 'guest')
+      assert.equal((await request('GET', access, { headers: collabAlice })).json.value, 'owner')
+      assert.equal((await request('GET', draft, { headers: bob })).status, 404)
+      assert.equal((await request('GET', draft, { headers: outsider })).status, 404)
+      const batchedRead = await request('POST', '/metadata-drafts/$batch', {
+        headers: collabBob,
+        body: { requests: [{ id: '1', method: 'GET', url: draft.replace('/metadata-drafts/', ''), headers: { 'x-demo-collaboration': 'true' } }] },
+      })
+      assert.equal(batchedRead.json.responses[0].status, 404)
+
+      const guestRoot = await request('GET', draft, { headers: collabBob })
+      assert.equal(guestRoot.status, 200, guestRoot.text)
+      const guestRows = await request('GET', `${draft}/_Aktionszeilen`, { headers: collabBob })
+      assert.equal(guestRows.status, 200, guestRows.text)
+      assert.ok(guestRows.json.value.length > 0)
+      const guestEdit = await request('PATCH', draft + child, { headers: collabBob, body: { Bezeichnung: 'Edited by Bob' } })
+      assert.ok([200, 204].includes(guestEdit.status), guestEdit.text)
+      const seenByAlice = await request('GET', draft + child, { headers: collabAlice })
+      assert.equal(seenByAlice.json.Bezeichnung, 'Edited by Bob')
+      const ownerEdit = await request('PATCH', draft + child, { headers: collabAlice, body: { Bezeichnung: 'Edited by Alice' } })
+      assert.ok([200, 204].includes(ownerEdit.status), ownerEdit.text)
+      assert.equal((await request('GET', draft + child, { headers: collabBob })).json.Bezeichnung, 'Edited by Alice')
+      assert.equal((await request('DELETE', draft, { headers: collabBob })).status, 403)
+
+      const saved = await request('POST', activate, { headers: collabBob, body: {} })
+      assert.equal(saved.status, 200, saved.text)
+      assert.equal((await request('GET', access, { headers: collabBob })).json.value, '')
+      const activeRow = await request('GET', root + child.replace('=false)', '=true)'), { headers: alice })
+      assert.equal(activeRow.json.Bezeichnung, 'Edited by Alice')
     })
 
     it('locks a category for its draft owner, activates a child edit and releases a discarded lock', async () => {

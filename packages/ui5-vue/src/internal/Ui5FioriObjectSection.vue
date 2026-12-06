@@ -17,7 +17,7 @@ const props = withDefaults(defineProps<{
   showTitle?: boolean
   variantManagement?: boolean
 }>(), { showTitle: true, variantManagement: true })
-const emit = defineEmits<{ error: [error: unknown], tableActionExecuted: [action: ODataObjectPageAction, context: ODataContext, result: unknown] }>()
+const emit = defineEmits<{ error: [error: unknown], open: [context: ODataContext], tableActionExecuted: [action: ODataObjectPageAction, context: ODataContext, result: unknown] }>()
 const variants = defineModel<ODataTableVariantCollection>('variants')
 const variantKey = defineModel<string>('variantKey')
 const showVariants = computed(() => props.section.table?.variantManagement ?? props.variantManagement)
@@ -39,6 +39,7 @@ const metadata = computed(() => {
     :variants="showVariants ? variants : undefined"
     @update:variants="variants = $event"
     @action-executed="(action, context, result) => emit('tableActionExecuted', action, context, result)"
+    @open="emit('open', $event)"
     @error="emit('error', $event)"
   />
   <Ui5MetadataForm

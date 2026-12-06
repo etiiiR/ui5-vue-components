@@ -668,7 +668,9 @@ describe('sap.m.Dialog', () => {
 
     const root = document.querySelector<HTMLElement>('#subheader-only-dialog')!
     expect(root.classList.contains('sapMDialogWithSubHeader')).toBe(true)
-    expect(root.querySelector('.sapMDialogHeader .sapMDialogSubHeader')?.textContent).toBe('Subheader content')
+    const subHeader = root.querySelector<HTMLElement>('.sapMDialogHeader .sapMDialogSubHeader')
+    expect(subHeader?.textContent).toBe('Subheader content')
+    expect(subHeader?.style.top).toBe('0px')
     expect(root.querySelector('#subheader-only-dialog-title')).toBeNull()
     wrapper.unmount()
   })

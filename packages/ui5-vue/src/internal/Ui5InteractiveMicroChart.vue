@@ -20,6 +20,7 @@ const props = defineProps<{
   max?: number
   precedingPoint?: number
   succeedingPoint?: number
+  filled?: boolean
 }>()
 const emit = defineEmits<{ change: [selection: Ui5MicroChartSelection<Item>] }>()
 const locale = useUi5LocaleLanguage()

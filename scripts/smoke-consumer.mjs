@@ -2212,7 +2212,11 @@ window.__ui5ConsumerApiContract = {
   })
   assert.ok(hasFontFace('SAP-icons', 'SAP-icons.woff2'), 'core icon font ships beside the package CSS')
   assert.ok(hasFontFace('SAP-icons-TNT', 'SAP-icons-TNT.woff2'), 'TNT icon font ships beside the package CSS')
-  assert.doesNotMatch(packageCss, /(?:72[-\w]*|BusinessSuiteInAppSymbols)\.(?:woff2?|ttf)\b/)
+  const { sha256: reviewedFonts } = JSON.parse(await readFile(path.join(packageRoot, 'licenses/SAP-THEMING-FONT-SOURCES.json'), 'utf8'))
+  const horizonFontUrls = new Set(packageFontUrls.filter(url => /^\.\/fonts\/72[-\w]*\.(?:woff2?|ttf|otf)$/i.test(url)))
+  const reviewedFontUrls = new Set(Object.keys(reviewedFonts).map(filename => `./fonts/${filename}`))
+  assert.deepEqual(horizonFontUrls, reviewedFontUrls, 'package CSS references the reviewed Horizon 72 and 72Mono font files')
+  assert.doesNotMatch(packageCss, /\bBusinessSuiteInAppSymbols\.(?:woff2?|ttf|otf)\b/i, 'package CSS excludes the unverified Business Suite font')
 
   const outputDirectory = path.join(consumerRoot, 'dist')
   await writeFile(path.join(consumerRoot, 'src/list-types.ts'), `

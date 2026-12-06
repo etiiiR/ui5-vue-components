@@ -8,6 +8,7 @@ import { ui5DateFormatLocaleData } from '@ui5-vue/core/ui5DateFormatLocaleData'
 import { useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
 import { useUi5ModelContext } from '@ui5-vue/core/ui5ModelContext'
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, toRaw, useAttrs, useId, watch } from 'vue'
+import { useLocalizedInteger } from './internal/useLocalizedInteger'
 import { isUi5MobileDevice, isUi5PhoneDevice } from './ui5Device'
 import { getUi5FlexibleDayPeriodName } from './ui5FlexibleDayPeriod'
 import { sapIconRegistry } from './ui5IconRegistry'
@@ -114,6 +115,7 @@ if (props.initialFocusedDateValue && !isDateObject(props.initialFocusedDateValue
 const initialFocusedDateValueProperty = ref(props.initialFocusedDateValue ?? null)
 const localeIdProperty = ref(props.localeId ?? undefined)
 const intlLocaleId = computed(() => localeIdProperty.value?.replaceAll('_', '-') || undefined)
+const { formatInteger, localizedDigitsToAscii } = useLocalizedInteger(intlLocaleId)
 const titleProperty = ref(props.title ?? null)
 const displayFormatWasSet = ref(props.displayFormat !== undefined)
 const pendingValue = ref(initialValue)
@@ -1313,13 +1315,6 @@ function escapeDateFormatLiteral(value: string) {
       ? '[-~\\u2010\\u2011\\u2012\\u2013\\u2014\\ufe58\\ufe63\\uff0d\\uff5e]'
       : escapeRegExp(character)).join('')
 }
-function getLocalizedDigitMap(locale?: string) {
-  return new Map(Array.from({ length: 10 }, (_, digit) => [new Intl.NumberFormat(locale, { useGrouping: false }).format(digit), String(digit)]))
-}
-function normalizeLocalizedDigits(value: string, locale?: string) {
-  const digitMap = getLocalizedDigitMap(locale)
-  return Array.from(value, digit => digitMap.get(digit) ?? digit).join('')
-}
 interface ParsedTime { hour: number, minute: number, second: number, endOfDay?: boolean }
 function parseTime(value: string, pattern = displayFormat.value): ParsedTime | undefined {
   const parsed = parseTimeExact(value, pattern)
@@ -1359,9 +1354,8 @@ function parseTimeExact(value: string, pattern: string, strictWidths = false): P
     const match = new RegExp(`${expression}\\s*$`, 'iu').exec(normalizeDateFormatInput(value).trim())
     if (!match)
       return undefined
-    const localDigits = getLocalizedDigitMap(locale)
     const parsed = new Map(fields.map((field, index) => [field, match[index + 1] ?? '']))
-    const number = (field: 'hour' | 'minute' | 'second') => Number(Array.from(parsed.get(field) ?? '').map(char => localDigits.get(char) ?? char).join(''))
+    const number = (field: 'hour' | 'minute' | 'second') => Number(localizedDigitsToAscii(parsed.get(field) ?? ''))
     let hour = number('hour')
     const minute = parsed.has('minute') ? number('minute') : 0
     const second = parsed.has('second') ? number('second') : 0
@@ -1405,7 +1399,7 @@ function parseTimeExact(value: string, pattern: string, strictWidths = false): P
   const hourToken = fields.find(token => /^[HK]+$/i.test(token))
   const flexiblePeriodToken = fields.find(token => token.startsWith('B'))
   const locale = intlLocaleId.value
-  const numberForToken = (token: string | undefined) => Number(normalizeLocalizedDigits(token ? parsed[token] ?? '' : '', locale))
+  const numberForToken = (token: string | undefined) => Number(localizedDigitsToAscii(token ? parsed[token] ?? '' : ''))
   const hour = numberForToken(hourToken)
   const minuteToken = fields.find(token => token.startsWith('m'))
   const secondToken = fields.find(token => token.startsWith('s'))
@@ -1480,16 +1474,21 @@ function formatTime(parts: ParsedTime, pattern: string) {
     }).format(date)
   }
   const tokens = /'(?:''|[^'])*'|H{1,2}|k{1,2}|K{1,2}|h{1,2}|m{1,2}|s{1,2}|B{1,5}|a|./g
+  const numbers: Partial<Record<string, number>> = {
+    H: parts.endOfDay ? 24 : parts.hour,
+    k: parts.hour || 24,
+    K: parts.hour % 12,
+    h: parts.hour % 12 || 12,
+    m: parts.minute,
+    s: parts.second,
+  }
   return Array.from(pattern.matchAll(tokens), (match) => {
     const token = match[0]
     if (token.startsWith('\''))
       return token.slice(1, -1).replace(/''/g, '\'')
-    const hour12 = (parts.hour % 12) || 12
-    const number = token === 'HH' ? (parts.endOfDay ? 24 : parts.hour) : token === 'H' ? (parts.endOfDay ? 24 : parts.hour) : token === 'kk' ? (parts.hour || 24) : token === 'k' ? (parts.hour || 24) : token === 'KK' ? parts.hour % 12 : token === 'K' ? parts.hour % 12 : token === 'hh' ? hour12 : token === 'h' ? hour12 : token === 'mm' ? parts.minute : token === 'm' ? parts.minute : token === 'ss' ? parts.second : token === 's' ? parts.second : undefined
-    if (number !== undefined) {
-      const formatted = new Intl.NumberFormat(intlLocaleId.value, { useGrouping: false, minimumIntegerDigits: token.length === 2 ? 2 : 1 }).format(number)
-      return formatted
-    }
+    const number = numbers[token[0]!]
+    if (number !== undefined)
+      return formatInteger(number, token.length)
     if (token === 'a') {
       return getUi5TimePickerDayPeriod(intlLocaleId.value, parts.hour < 12 ? 'am' : 'pm')
         ?? new Intl.DateTimeFormat(intlLocaleId.value, { hour: 'numeric', hour12: true }).formatToParts(date).find(part => part.type === 'dayPeriod')?.value

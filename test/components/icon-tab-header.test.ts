@@ -1,5 +1,5 @@
 import type { Ui5IconTabHeaderPublicApi, Ui5IconTabItem } from '../../packages/ui5-vue/src/ui5IconTabHeader'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import Ui5IconTabBar from '../../packages/ui5-vue/src/Ui5IconTabBar.vue'
@@ -9,6 +9,30 @@ import Ui5IconTabHeader from '../../packages/ui5-vue/src/Ui5IconTabHeader.vue'
 const items: Ui5IconTabItem[] = [{ key: 'all', text: 'All', count: '24' }, { key: 'open', text: 'Open', count: '12' }, { key: 'closed', text: 'Closed', count: '12' }]
 
 describe('sap.m.IconTabHeader', () => {
+  it('applies explicit tab density and tracks inherited density changes', async () => {
+    const container = document.createElement('div')
+    document.body.append(container)
+    const wrapper = mount(Ui5IconTabBar, { attachTo: container, props: { items, tabDensityMode: 'Compact' } })
+    const header = wrapper.get('.sapMITH')
+
+    try {
+      expect(header.classes()).toContain('sapUiSizeCompact')
+      await wrapper.setProps({ tabDensityMode: 'Inherit' })
+      expect(header.classes()).not.toContain('sapUiSizeCompact')
+
+      container.classList.add('sapUiSizeCompact')
+      await flushPromises()
+      expect(header.classes()).toContain('sapUiSizeCompact')
+
+      await wrapper.setProps({ tabDensityMode: 'Cozy' })
+      expect(header.classes()).not.toContain('sapUiSizeCompact')
+    }
+    finally {
+      wrapper.unmount()
+      container.remove()
+    }
+  })
+
   it('renders the SAPUI5 1.153 IconTabHeaderRenderer and IconTabFilter markup', () => {
     const wrapper = mount(Ui5IconTabHeader, { props: { id: 'ith', items, selectedKey: 'all' } })
     expect(wrapper.classes()).toEqual(['sapMITH', 'sapContrastPlus', 'sapMITHBackgroundDesignSolid', 'sapMITBTextOnly'])

@@ -7,6 +7,8 @@ import type { Ui5IBarParentContext } from './ui5IBarContext'
 import type { Ui5PopoverAggregationName, Ui5PopoverAssociationTarget, Ui5PopoverContent, Ui5PopoverEventDelegate, Ui5PopoverGenericHandler, Ui5PopoverLifecycleEvent, Ui5PopoverLifecycleEventName, Ui5PopoverLifecycleHandler, Ui5PopoverPlacement, Ui5PopoverProps, Ui5PopoverPublicApi, Ui5PopoverTitleAlignment, Ui5PopoverValidateFieldGroupEvent, Ui5PopoverValidateFieldGroupHandler } from './ui5Popover'
 import { useUi5ModelContext } from '@ui5-vue/core/ui5ModelContext'
 import { cloneVNode, computed, defineComponent, getCurrentInstance, h, isVNode, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, reactive, ref, shallowReactive, shallowRef, toRaw, useId, useSlots, watch } from 'vue'
+import { hasLocalUi5CompactDensity } from './internal/ui5OverlayDensity'
+import Ui5OverlayTeleport from './internal/Ui5OverlayTeleport.vue'
 import Ui5Bar from './Ui5Bar.vue'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { createUi5ControlStyleClassApi } from './ui5ControlStyleClassApi'
@@ -955,6 +957,7 @@ function open(target?: string | HTMLElement) {
   emit('beforeOpen', { openBy: openByElement, preventDefault: () => prevented = true })
   if (prevented || destroyed.value)
     return api
+  opener.value = openByElement
   openState.value = true
   emit('update:open', true)
   nextTick(() => {
@@ -1971,7 +1974,7 @@ defineExpose(withUi5ControlBase(api, ui5PopoverMetadata, { instance: getCurrentI
 </script>
 
 <template>
-  <Teleport to="body">
+  <Ui5OverlayTeleport :compact="hasLocalUi5CompactDensity(opener)">
     <div v-if="openState && controlVisible && propertyState.modal" class="sapMPopoverBlockLayer sapUiBLy" :class="blockLayerClasses" :style="{ zIndex: zIndex ? zIndex - 2 : undefined }" aria-hidden="true" />
     <div v-if="openState && controlVisible" v-bind="{ ...$attrs, ...customDataAttrs, 'aria-busy': busyVisible || undefined }" :id="popoverId" ref="popover" class="sapUI5Scope sapMPopover sapMPopup-CTX" :class="popoverClasses" :style="popoverStyle" :title="getTooltipAsString(tooltipValue) || undefined" role="dialog" :aria-modal="props._ariaModal ? 'true' : undefined" :aria-labelledby="labelledBy" :aria-describedby="describedBy" :data-ui5-field-group-ids="fieldGroupIdsState.length ? fieldGroupIdsState.join(',') : undefined" :data-sap-ui-integration-popup-content="isNestedPopup ? '' : undefined" tabindex="-1" @keydown="onKeydown" @focusout="onFieldGroupFocusout" @selectstart="onSelectStart">
       <Ui5LocalBusyIndicator v-if="busyVisible" :id="`${popoverId}-busyIndicator`" class="sapUiBlockLayer" :size="inheritedState.busyIndicatorSize" />
@@ -2027,7 +2030,7 @@ defineExpose(withUi5ControlBase(api, ui5PopoverMetadata, { instance: getCurrentI
         </slot>
       </div>
     </div>
-  </Teleport>
+  </Ui5OverlayTeleport>
 </template>
 
 <style>

@@ -9,6 +9,8 @@ import { JsonModel } from '@ui5-vue/core/models/jsonModel'
 import { useUi5Messages } from '@ui5-vue/core/ui5Messages'
 import { useUi5ModelContext } from '@ui5-vue/core/ui5ModelContext'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, useAttrs, watch } from 'vue'
+import { hasLocalUi5CompactDensity } from './internal/ui5OverlayDensity'
+import Ui5OverlayTeleport from './internal/Ui5OverlayTeleport.vue'
 import Ui5Button from './Ui5Button.vue'
 import { ui5ComboBoxMetadata } from './ui5ComboBox'
 import { createUi5ComboBoxBaseController } from './ui5ComboBoxBase'
@@ -1465,6 +1467,7 @@ const effectiveAriaLabel = computed(() => props.ariaLabel || attrs['aria-label']
     v-if="phonePicker"
     :id="popupId"
     class="sapMSuggestionsPopover sapMComboBoxBasePicker"
+    :class="{ sapUiSizeCompact: hasLocalUi5CompactDensity(fieldRef?.getDomRef()) }"
     :open="open"
     :title="phoneDialogTitle"
     :stretch="true"
@@ -1536,7 +1539,7 @@ const effectiveAriaLabel = computed(() => props.ariaLabel || attrs['aria-label']
       <Ui5Button :text="phoneDialogConfirmText" @press="confirmDialogInput" />
     </template>
   </Ui5Dialog>
-  <Teleport to="body">
+  <Ui5OverlayTeleport :compact="hasLocalUi5CompactDensity(fieldRef?.getDomRef())">
     <div
       v-if="open && !phonePicker && visibleItems.length"
       :id="popupId"
@@ -1588,7 +1591,7 @@ const effectiveAriaLabel = computed(() => props.ariaLabel || attrs['aria-label']
         </ul>
       </div>
     </div>
-  </Teleport>
+  </Ui5OverlayTeleport>
 </template>
 
 <style>

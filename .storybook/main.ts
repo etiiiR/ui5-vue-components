@@ -6,6 +6,7 @@ import process from 'node:process'
 import Unocss from 'unocss/vite'
 import { loadEnv } from 'vite'
 import { resolveCapPort, sapCapServer } from './sapCapServer.ts'
+import { vueStoryExamples } from './vueStoryExamples.ts'
 
 /**
  * The live SAP service stories talk to the SAP CAP planning service in cap/ by
@@ -112,7 +113,7 @@ const config: StorybookConfig = {
         return plugin.every(item => !String((item as { name?: string } | null)?.name ?? '').includes('pwa'))
       return !String((plugin as { name?: string } | null)?.name ?? '').includes('pwa')
     })
-    viteConfig.plugins.push(Unocss({ inspector: false }))
+    viteConfig.plugins.push(vueStoryExamples(), Unocss({ inspector: false }))
     viteConfig.resolve ??= {}
     const currentAliases = viteConfig.resolve.alias
     const aliasEntries = Array.isArray(currentAliases)

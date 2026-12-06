@@ -14,7 +14,26 @@ import Ui5TableColumn from '@ui5-vue/components/Ui5TableColumn.vue'
 import { computed, h, reactive, ref } from 'vue'
 import productRows from '~/data/products.json'
 
-type Product = (typeof productRows)[number] & {
+interface Product {
+  ProductId: string
+  Category: string
+  MainCategory: string
+  TaxTarifCode: string
+  SupplierName: string
+  WeightMeasure: number
+  WeightUnit: string
+  Description: string
+  Name: string
+  ProductPicUrl: string
+  Status: string
+  Quantity: number
+  UoM: string
+  CurrencyCode: string
+  Price: number
+  Width: number
+  Depth: number
+  Height: number
+  DimUnit: string
   DeliveryDate: number
   DeliveryDateStr: string
   Heavy: boolean

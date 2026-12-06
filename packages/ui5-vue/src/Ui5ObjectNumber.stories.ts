@@ -22,6 +22,9 @@ export const Active: Story = { args: { active: true } }
 export const RightToLeft: Story = { args: { textDirection: 'RTL' } }
 export const UnitFallback: Story = { args: { number: '42', numberUnit: 'items', unit: null } }
 export const EmptyIndicator: Story = { args: { number: null, unit: null, emptyIndicatorMode: 'On' } }
+export const Currency: Story = { args: { number: '1234.567', unit: 'EUR', displayMode: 'Currency' } }
+export const CurrencyCode: Story = { args: { number: '1234.567', unit: 'JPY', displayMode: 'Currency', maxPrecision: 3, useSymbol: false } }
+export const Unit: Story = { args: { number: '1234.567', unit: 'kg', displayMode: 'Unit', maxPrecision: 1 } }
 export const InteractionProbe: Story = {
   render: () => ({
     components: { Ui5ObjectNumber },

@@ -4,6 +4,8 @@ import CapMetadataControlsSample from '../../../src/samples/CapMetadataControlsS
 import draftControlsSource from '../../../src/samples/CapMetadataControlsSample.vue?raw'
 import FioriDraftCreationSample from '../../../src/samples/FioriDraftCreationSample.vue'
 import draftCreationSource from '../../../src/samples/FioriDraftCreationSample.vue?raw'
+import FioriODataV2Sample from '../../../src/samples/FioriODataV2Sample.vue'
+import v2FloorplanSource from '../../../src/samples/FioriODataV2Sample.vue?raw'
 import FioriPlanningSample from '../../../src/samples/FioriPlanningSample.vue'
 import planningSource from '../../../src/samples/FioriPlanningSample.vue?raw'
 import FioriRequiredFiltersSample from '../../../src/samples/FioriRequiredFiltersSample.vue'
@@ -56,6 +58,16 @@ export const DefaultFilters: Story = {
 export const AnalyticalListPage = floorplanStory('analytical')
 export const Worklist = floorplanStory('worklist')
 export const OverviewPage = floorplanStory('overview')
+
+export const ODataV2ListReportAndObjectPage: Story = {
+  render: () => h(FioriODataV2Sample),
+  parameters: { sapBackend: false, docs: { source: storySource(v2FloorplanSource) } },
+}
+
+export const ODataV2AnalyticalListPage: Story = {
+  render: () => h(FioriODataV2Sample, { analytical: true }),
+  parameters: { sapBackend: false, docs: { source: storySource(v2FloorplanSource.replace('defineProps<{ analytical?: boolean }>()', 'const analytical = true')) } },
+}
 
 export const SavedViews: Story = {
   render: () => h(FioriSavedViewsSample),

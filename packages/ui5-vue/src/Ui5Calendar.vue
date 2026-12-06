@@ -7,6 +7,7 @@ import type { Ui5CustomData, Ui5CustomDataSettings } from './ui5CustomData'
 import type { Ui5BindingHandle, Ui5BindingInfo, Ui5BindingInput, Ui5EventDelegate, Ui5FieldGroupControlHandle } from './ui5InputBase'
 import { useUi5ModelContext } from '@ui5-vue/core/ui5ModelContext'
 import { computed, getCurrentInstance, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, ref, shallowRef, toRaw, useAttrs, useId, watch } from 'vue'
+import { calendarPartOptions, calendarWeekdayLabels, createCalendarFormatter, intlCalendarNames, monthKey, readCalendarParts } from './internal/ui5CalendarFormat'
 import Ui5Button from './Ui5Button.vue'
 import { getUi5LocaleWeekInfo } from './ui5Calendar'
 import { getUi5CalendarAccessibilityMessage } from './ui5CalendarAccessibilityMessages'
@@ -280,6 +281,7 @@ const styleClassApi = createUi5ControlStyleClassApi(
   () => api,
 )
 const locale = computed(() => props.locale || (typeof navigator === 'undefined' ? 'en-US' : navigator.language) || 'en-US')
+const formatForLocale = computed(() => createCalendarFormatter(locale.value))
 const widthStyle = computed<CSSProperties>(() => width.value ? { width: width.value } : {})
 const labelledBy = computed(() => ariaLabelledBy.value.filter(Boolean).join(' ') || undefined)
 const tooltipTitle = computed(() => getTooltipText(tooltip.value) ?? undefined)
@@ -429,13 +431,6 @@ watch(busyIndicatorVisible, async (shown) => {
     restoreBusyFocus = false
   }
 })
-const intlCalendarNames: Record<Ui5CalendarType, string> = {
-  Gregorian: 'gregory',
-  Islamic: 'islamic',
-  Japanese: 'japanese',
-  Persian: 'persian',
-  Buddhist: 'buddhist',
-}
 const primaryCalendarName = computed(() => primaryCalendarType.value
   ? intlCalendarNames[primaryCalendarType.value]
   : new Intl.DateTimeFormat(locale.value).resolvedOptions().calendar)
@@ -687,7 +682,7 @@ function setSpecialDateItems(ranges: Ui5CalendarDateTypeRange[]) {
   }
   specialDateCustomDataRevision.value++
 }
-function explicitSpecialDatePopup(date: Date) {
+function specialDateTypesForDay(date: Date) {
   let firstType: Ui5CalendarDateTypeRange | undefined
   let firstNonWorking: Ui5CalendarDateTypeRange | undefined
   const selectedTypes: Ui5CalendarDateTypeRange[] = []
@@ -695,18 +690,17 @@ function explicitSpecialDatePopup(date: Date) {
     if (!dateInRange(date, range))
       continue
     if (range.type === 'NonWorking' && !firstNonWorking) {
-      firstNonWorking ??= range
+      firstNonWorking = range
       selectedTypes.push(range)
     }
     else if (range.type !== 'NonWorking' && !firstType) {
-      firstType ??= range
+      firstType = range
       selectedTypes.push(range)
     }
     if (firstType && firstNonWorking)
       break
   }
-  const firstExplicit = selectedTypes.find(range => specialDateExplicitPopupValues.get(range as object) === true)
-  return firstExplicit?.ariaHasPopup
+  return selectedTypes
 }
 function cloneRange<T extends Ui5CalendarDateRange>(range: T): T {
   const clone = { ...range, startDate: new Date(range.startDate), endDate: range.endDate ? new Date(range.endDate) : null }
@@ -727,24 +721,18 @@ currentMonth.value = startOfCalendarMonth(boundedInitialDate)
 focusedDate.value = new Date(boundedInitialDate)
 pickerAnchorDate.value = new Date(boundedInitialDate)
 pickerBaseYear.value = boundedInitialDate.getFullYear()
-function dateFormatter(options: Intl.DateTimeFormatOptions = {}, calendarType = primaryCalendarType.value) {
-  return new Intl.DateTimeFormat(locale.value, {
-    ...options,
-    ...(calendarType ? { calendar: intlCalendarNames[calendarType] } : {}),
-  })
+function dateFormatter(options: Intl.DateTimeFormatOptions, calendarType = primaryCalendarType.value) {
+  return formatForLocale.value(options, calendarType ? intlCalendarNames[calendarType] : undefined)
 }
 function calendarParts(date: Date, calendarType = primaryCalendarType.value) {
-  const parts = dateFormatter({ day: 'numeric', month: 'numeric', year: 'numeric', era: 'short' }, calendarType).formatToParts(date)
-  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find(part => part.type === type)?.value ?? ''
-  return { day: get('day'), month: get('month'), year: get('year'), era: get('era') }
+  return readCalendarParts(date, dateFormatter(calendarPartOptions, calendarType))
 }
 function calendarMonthIndex(date: Date, calendarType = primaryCalendarType.value) {
   const parts = dateFormatter({ month: 'numeric', numberingSystem: 'latn' }, calendarType).formatToParts(date)
   return Number(parts.find(part => part.type === 'month')?.value ?? '1') - 1
 }
 function calendarMonthKey(date: Date, calendarType = primaryCalendarType.value) {
-  const parts = calendarParts(date, calendarType)
-  return `${parts.era}:${parts.year}:${parts.month}`
+  return monthKey(calendarParts(date, calendarType))
 }
 function calendarYearKey(date: Date, calendarType = primaryCalendarType.value) {
   const parts = calendarParts(date, calendarType)
@@ -1190,15 +1178,7 @@ function dayAriaDescribedBy(day: { rangeStart: boolean, rangeEnd: boolean }) {
   return ids.length ? ids.join(' ') : undefined
 }
 
-const weekdayLabels = computed(() => Array.from({ length: 7 }, (_, index) => {
-  const date = localCalendarDate(2023, 0, 1 + (weekStart.value + index) % 7)
-  return new Intl.DateTimeFormat(locale.value, { weekday: 'short' }).format(date)
-}))
-// MonthRenderer#renderDayNames: the invisible text holds the wide stand-alone day name (aWeekDaysWide).
-const weekdayWideLabels = computed(() => Array.from({ length: 7 }, (_, index) => {
-  const date = localCalendarDate(2023, 0, 1 + (weekStart.value + index) % 7)
-  return new Intl.DateTimeFormat(locale.value, { weekday: 'long' }).format(date)
-}))
+const weekdayLabels = computed(() => calendarWeekdayLabels(locale.value, weekStart.value))
 const visibleMonths = computed(() => Array.from({ length: visibleMonthCount.value }, (_, index) => {
   const monthDate = addCalendarMonths(currentMonth.value, index)
   const offset = (monthDate.getDay() - weekStart.value + 7) % 7
@@ -1211,25 +1191,16 @@ const visibleMonths = computed(() => Array.from({ length: visibleMonthCount.valu
       ? { startDate: drag.anchor < drag.extent ? drag.anchor : drag.extent, endDate: drag.anchor > drag.extent ? drag.anchor : drag.extent }
       : { startDate: drag.anchor, endDate: null }
     : null
+  const selectedRanges = dragRange ? [dragRange] : selectedDates.value
+  const displayedMonth = calendarMonthKey(monthDate)
   const days = Array.from({ length: dayCount }, (_unused, dayIndex) => {
     const date = localCalendarDate(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + dayIndex)
-    const range = (dragRange ? [dragRange] : selectedDates.value).find(item => dateInRange(date, item))
-    const matchingSpecialDates = specialDates.value.filter(item => dateInRange(date, item))
-    let firstSpecialDateType: Ui5CalendarDateTypeRange | undefined
-    let firstNonWorkingSpecialDateType: Ui5CalendarDateTypeRange | undefined
-    for (const item of matchingSpecialDates) {
-      if (item.type === 'NonWorking')
-        firstNonWorkingSpecialDateType ??= item
-      else
-        firstSpecialDateType ??= item
-      if (firstSpecialDateType && firstNonWorkingSpecialDateType)
-        break
-    }
-    const specialDateTypes = matchingSpecialDates.filter(item => item === firstSpecialDateType || item === firstNonWorkingSpecialDateType)
+    const range = selectedRanges.find(item => dateInRange(date, item))
+    const specialDateTypes = specialDateTypesForDay(date)
     const special = specialDateTypes[0]
     const specialType = special?.type ?? 'None'
     const secondarySpecialType = special?.secondaryType ?? 'None'
-    const specialDatePopup = explicitSpecialDatePopup(date)
+    const specialDatePopup = specialDateTypes.find(range => specialDateExplicitPopupValues.get(range))?.ariaHasPopup
     const activeLegendFilter = legendFilter.value
     const specialDateTypeFilter = activeLegendFilter?.type ?? ''
     const specialDateColorFilter = activeLegendFilter?.color?.toLowerCase() ?? ''
@@ -1243,7 +1214,9 @@ const visibleMonths = computed(() => Array.from({ length: visibleMonthCount.valu
         ? specialDateColorFilter === color && specialDateTypeFilter === item.type
         : !specialDateTypeFilter || specialDateTypeFilter === 'None' || specialDateTypeFilter === item.type
     }
-    const specialDateMarkerEnabled = Boolean(special && calendarMonthKey(date) === calendarMonthKey(monthDate))
+    const parts = calendarParts(date)
+    const otherMonth = monthKey(parts) !== displayedMonth
+    const specialDateMarkerEnabled = Boolean(special && !otherMonth)
     const specialTypeClass = specialDateMarkerEnabled && special && isSpecialDateTypeRequired(special) ? special.type : undefined
     const ariaSpecialType = specialDateMarkerEnabled
       ? [...specialDateTypes].reverse().find(isSpecialDateTypeRequired)?.type
@@ -1260,9 +1233,9 @@ const visibleMonths = computed(() => Array.from({ length: visibleMonthCount.valu
     return {
       date,
       key: dateKey(date),
-      day: calendarParts(date).day,
+      day: parts.day,
       secondaryDay: effectiveSecondaryCalendarType.value ? calendarParts(date, effectiveSecondaryCalendarType.value).day : null,
-      otherMonth: calendarMonthKey(date) !== calendarMonthKey(monthDate),
+      otherMonth,
       selected: Boolean(range),
       rangeStart: Boolean(range?.endDate && sameDate(range.startDate, date)),
       rangeEnd: Boolean(range?.endDate && sameDate(range.endDate, date)),
@@ -1289,7 +1262,7 @@ const visibleMonths = computed(() => Array.from({ length: visibleMonthCount.valu
     const startDate = days[index * 7]!.date
     return { number: weekNumber(startDate), startDate, endDate: days[index * 7 + 6]!.date }
   })
-  return { date: monthDate, key: calendarMonthKey(monthDate), label: monthLabel(monthDate), days, weeks }
+  return { date: monthDate, key: displayedMonth, label: monthLabel(monthDate), days, weeks }
 }))
 const monthHeaderText = computed(() => {
   const firstMonth = visibleMonths.value[0]
@@ -4470,9 +4443,9 @@ onMounted(() => {
                 <span v-if="showWeekNumbersHeader" aria-hidden="true">{{ weekHeaderLabel() }}</span>
                 <span v-else class="sapUiPseudoInvisibleText">{{ weekHeaderAccessibleLabel() }}</span>
               </div>
-              <div v-for="(weekday, index) in weekdayLabels" :id="`${controlId}--Month${monthIndex}-WH${(weekStart + index) % 7}`" :key="`${weekday}-${index}`" class="sapUiCalWH" :class="{ sapUiCalFirstWDay: index === 0 }" role="columnheader">
-                <span aria-hidden="true">{{ weekday }}</span>
-                <span class="sapUiPseudoInvisibleText">{{ weekdayWideLabels[index] }}</span>
+              <div v-for="(weekday, index) in weekdayLabels" :id="`${controlId}--Month${monthIndex}-WH${(weekStart + index) % 7}`" :key="`${weekday.short}-${index}`" class="sapUiCalWH" :class="{ sapUiCalFirstWDay: index === 0 }" role="columnheader">
+                <span aria-hidden="true">{{ weekday.short }}</span>
+                <span class="sapUiPseudoInvisibleText">{{ weekday.long }}</span>
               </div>
             </div>
             <div v-for="(week, weekIndex) in month.weeks" :key="weekIndex" role="row">

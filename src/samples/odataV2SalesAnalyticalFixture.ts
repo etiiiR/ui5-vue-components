@@ -41,15 +41,28 @@ const metadata = `<?xml version="1.0" encoding="utf-8"?>
             <PropertyValue Property="Measures"><Collection><PropertyPath>Units</PropertyPath></Collection></PropertyValue>
           </Record>
         </Annotation>
+        <Annotation Term="com.sap.vocabularies.UI.v1.PresentationVariant" Qualifier="Channel">
+          <Record><PropertyValue Property="Visualizations"><Collection>
+            <AnnotationPath>@com.sap.vocabularies.UI.v1.Chart#ByChannel</AnnotationPath>
+            <AnnotationPath>@com.sap.vocabularies.UI.v1.LineItem</AnnotationPath>
+          </Collection></PropertyValue></Record>
+        </Annotation>
+        <Annotation Term="com.sap.vocabularies.UI.v1.LineItem"><Collection>
+          <Record><PropertyValue Property="Value" Path="Region"/></Record>
+          <Record><PropertyValue Property="Value" Path="Channel"/></Record>
+          <Record><PropertyValue Property="Value" Path="Revenue"/></Record>
+          <Record><PropertyValue Property="Value" Path="Units"/></Record>
+        </Collection></Annotation>
         <Annotation Term="com.sap.vocabularies.UI.v1.SelectionFields"><Collection><PropertyPath>Region</PropertyPath></Collection></Annotation>
       </Annotations>
     </Schema>
   </edmx:DataServices>
 </edmx:Edmx>`
 
-export function createODataV2SalesAnalyticalFixture(onRead?: (url: URL) => void) {
+export function createODataV2SalesAnalyticalFixture(onRead?: (url: URL) => void, maxPageSize?: number) {
   return createODataV2Model({
     serviceUrl: 'https://storybook.example.test/analytics/',
+    defaultCountMode: 'Inline',
     useBatch: false,
     tokenHandling: false,
     async fetch(input) {
@@ -88,7 +101,8 @@ export function createODataV2SalesAnalyticalFixture(onRead?: (url: URL) => void)
         }
       })
       const offset = Number(query.get('$skiptoken') ?? query.get('$skip') ?? 0)
-      const size = Number(query.get('$top') ?? 100)
+      const requestedSize = Number(query.get('$top') ?? 100)
+      const size = Math.min(requestedSize, maxPageSize ?? requestedSize)
       const results = rows.slice(offset, offset + size)
       const next = new URL(url)
       next.searchParams.delete('$skip')

@@ -25,6 +25,10 @@ type Story = StoryObj<typeof meta>
 
 export const Standard: Story = {}
 
+export const DragAndResize: Story = {
+  args: { draggable: true, resizable: true },
+}
+
 export const Fullscreen: Story = {
   render: () => ({
     components: { Ui5Dialog, Ui5Button, Ui5Text },

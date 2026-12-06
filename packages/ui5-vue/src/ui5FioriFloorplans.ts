@@ -39,6 +39,15 @@ export interface Ui5FioriListReportProps {
 
 export type Ui5FioriAnalyticalViewMode = 'hybrid' | 'chart' | 'table'
 
+export interface Ui5FioriV2AnalyticalChartConfig {
+  path: string
+  dimension: string
+  /** The service aggregates this measure using its declared aggregation rule. */
+  measure: { path: string }
+  title: string
+  chartType?: string
+}
+
 export function resolveAnalyticalViewMode(value: unknown, fallback: Ui5FioriAnalyticalViewMode): Ui5FioriAnalyticalViewMode {
   return value === 'hybrid' || value === 'chart' || value === 'table' ? value : fallback
 }

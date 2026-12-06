@@ -16,7 +16,7 @@ function change(event: Ui5MicroChartSelection<Ui5InteractiveDonutChartSegment>) 
 
 <template>
   <Ui5InteractiveMicroChart
-    :config="props" :items="props.segments" kind="donut" :limit="props.displayedSegments ?? 3"
+    :config="props" :items="props.segments" kind="donut" :limit="props.displayedSegments ?? 3" :filled="props.filled"
     @change="change"
   />
 </template>

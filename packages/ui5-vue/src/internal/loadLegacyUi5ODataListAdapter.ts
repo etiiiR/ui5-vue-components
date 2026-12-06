@@ -1,7 +1,8 @@
+import type { createLegacyUi5ODataListAdapter } from './legacyUi5ODataListAdapter'
 import type { NativeUi5ODataModel } from './nativeUi5ODataBinding'
 import { getNativeUi5ODataVersion } from './nativeUi5ODataBinding'
 
-export function loadLegacyUi5ODataListAdapter(model: NativeUi5ODataModel) {
+export function loadLegacyUi5ODataListAdapter(model: NativeUi5ODataModel): Promise<ReturnType<typeof createLegacyUi5ODataListAdapter>> | undefined {
   const version = (globalThis as { sap?: { ui?: { version?: string } } }).sap?.ui?.version
   const match = /^1\.(\d+)(?:\.\d+)?(?:[-+][\w.-]+)?$/.exec(version ?? '')
   if (!match || Number(match[1]) >= 53)

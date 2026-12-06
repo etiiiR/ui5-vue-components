@@ -1,7 +1,10 @@
+import { useODataDraftEditor } from '@ui5-vue/odata/draftEditor'
+import { createODataV4Model } from '@ui5-vue/odata/v4'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
-import { computed, ref, shallowRef } from 'vue'
+import { computed, nextTick, ref, shallowRef } from 'vue'
 import Ui5ODataBatchGroup from '../../packages/ui5-vue/src/Ui5ODataBatchGroup.vue'
+import Ui5ODataDraft from '../../packages/ui5-vue/src/Ui5ODataDraft.vue'
 import { ui5ODataDraftMessages } from '../../packages/ui5-vue/src/ui5ODataDraftMessages'
 
 function placeholders(text: string) {
@@ -55,4 +58,20 @@ describe('ui5ODataBatchGroup language', () => {
     expect(text).toContain(pending)
     expect(text).toContain(submit)
   })
+})
+
+it('offers Save and Cancel for local edits without server draft actions', async () => {
+  const model = createODataV4Model({ serviceUrl: '/local-status/', groupId: '$direct', fetch: async () => new Response(null, { status: 404 }) })
+  const context = model.createContext('/Products(ID=7,IsActiveEntity=true)', { Name: 'Original', IsActiveEntity: true })
+  const editor = useODataDraftEditor(model, context, 'Products', { mode: 'local' })
+  await editor.edit()
+  const wrapper = mount(Ui5ODataDraft, { props: { editor } })
+  await editor.session.bindProperty<string>('Name').setValue('Local')
+  await nextTick()
+  expect(wrapper.text()).toContain('Changes pending')
+  expect(wrapper.findAll('button').map(button => button.text()).filter(Boolean)).toEqual(['Cancel', 'Save'])
+  await editor.discard()
+  await nextTick()
+  expect(wrapper.findAll('button').map(button => button.text()).filter(Boolean)).toEqual(['Edit'])
+  wrapper.unmount()
 })

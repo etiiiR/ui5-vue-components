@@ -353,16 +353,18 @@ const exposedApi = withUi5ControlBase(api, ui5PlanningCalendarMetadata, { instan
 defineExpose(exposedApi)
 
 /**
- * PlanningCalendar#_addDragDropInfo / _createResizeConfig / _createAppointmentsCreateConfig: one drag session across the
- * rows. Moving shows every row's overlay and may drop on another row only when appointmentDragEnter accepts it;
- * resizing and creating stay in their own row.
+ * One drag session across all rows. Moving between enabled rows requires an appointmentDragEnter listener.
+ * Resizing and creating stay in their own row.
  */
 type PlanningCalendarDragSession
-  = { kind: 'move' | 'resize', row: Ui5PlanningCalendarRow, appointment: Ui5PlanningCalendarAppointment }
+  = { kind: 'move' | 'resize', row: Ui5PlanningCalendarRow, appointment: Ui5PlanningCalendarAppointment, width: number }
     | { kind: 'create', row: Ui5PlanningCalendarRow, startIndex: number | null }
 const dragSession = shallowRef<PlanningCalendarDragSession | null>(null)
-const dropAllowed = new Map<string, boolean>()
+const dropTarget = shallowRef<{ row: Ui5PlanningCalendarRow, index: number, allowed: boolean } | null>(null)
 const instance = getCurrentInstance()
+function hasAppointmentDragEnterListener() {
+  return Boolean(instance?.vnode.props?.onAppointmentDragEnter)
+}
 function dndScale() {
   return planningCalendarDndScale(calendarRowIntervalType.value)
 }
@@ -371,57 +373,61 @@ function rowStartDate() {
 }
 function overlayDragging(row: Ui5PlanningCalendarRow) {
   const session = dragSession.value
-  return Boolean(session && (session.kind === 'move' || session.row === row))
+  if (!session)
+    return false
+  if (session.kind === 'move')
+    return Boolean(row.enableAppointmentsDragAndDrop && (session.row === row || hasAppointmentDragEnterListener()))
+  return session.row === row
 }
 function beginDrag(event: DragEvent, session: PlanningCalendarDragSession) {
-  try {
-    event.dataTransfer?.setData('text/plain', '')
+  if (event.dataTransfer) {
+    event.dataTransfer.setData('text/plain', '')
+    event.dataTransfer.effectAllowed = session.kind === 'move' ? 'copyMove' : 'move'
   }
-  catch {}
-  dropAllowed.clear()
+  dropTarget.value = null
   dragSession.value = session
 }
 function endDrag() {
   dragSession.value = null
-  dropAllowed.clear()
+  dropTarget.value = null
 }
 function placeholderDragEnter(row: Ui5PlanningCalendarRow, index: number) {
   const session = dragSession.value
   if (!session)
     return
-  const key = `${rows.value.indexOf(row)}:${index}`
-  if (session.kind === 'create') {
-    if (session.row === row && session.startIndex === null)
-      session.startIndex = index
-    dropAllowed.set(key, session.row === row)
-    return
-  }
-  if (session.kind === 'resize') {
-    dropAllowed.set(key, session.row === row)
-    return
-  }
-  if (instance?.vnode.props?.onAppointmentDragEnter) {
+  let allowed = overlayDragging(row)
+  if (allowed && session.kind === 'create')
+    session.startIndex ??= index
+  if (allowed && session.kind === 'move' && hasAppointmentDragEnterListener()) {
     const position = planningCalendarDropPosition(dndScale(), rowStartDate(), toPlanningCalendarDate(session.appointment.startDate), toPlanningCalendarDate(session.appointment.endDate), index)
     let prevented = false
     const event = { ...makeEvent('appointmentDragEnter', { appointment: session.appointment, startDate: position.startDate, endDate: position.endDate, calendarRow: row }), preventDefault: () => prevented = true }
     emit('appointmentDragEnter', event)
-    dropAllowed.set(key, !prevented)
+    allowed = !prevented
   }
-  else {
-    dropAllowed.set(key, session.row === row)
-  }
+  dropTarget.value = { row, index, allowed }
+}
+function isCurrentDropTarget(row: Ui5PlanningCalendarRow, index: number) {
+  return dropTarget.value?.row === row && dropTarget.value.index === index
+}
+function placeholderDragLeave(row: Ui5PlanningCalendarRow, index: number) {
+  if (isCurrentDropTarget(row, index))
+    dropTarget.value = null
 }
 function placeholderDragOver(row: Ui5PlanningCalendarRow, index: number, event: DragEvent) {
-  const key = `${rows.value.indexOf(row)}:${index}`
-  if (!dropAllowed.has(key))
+  if (!dragSession.value)
+    return
+  if (!isCurrentDropTarget(row, index))
     placeholderDragEnter(row, index)
-  if (dropAllowed.get(key))
+  const allowed = dropTarget.value?.allowed
+  if (allowed)
     event.preventDefault()
+  if (event.dataTransfer)
+    event.dataTransfer.dropEffect = allowed ? (dragSession.value?.kind === 'move' && (event.metaKey || event.ctrlKey) ? 'copy' : 'move') : 'none'
 }
 function placeholderDrop(row: Ui5PlanningCalendarRow, index: number, event: DragEvent) {
   const session = dragSession.value
-  const key = `${rows.value.indexOf(row)}:${index}`
-  const allowed = dropAllowed.get(key) ?? false
+  const allowed = isCurrentDropTarget(row, index) && dropTarget.value?.allowed
   endDrag()
   if (!session || !allowed)
     return
@@ -481,13 +487,19 @@ const CalendarRowFor = defineComponent({
         enableResize: Boolean(row.enableAppointmentsResize),
         enableCreate: Boolean(row.enableAppointmentsCreate),
         overlayDragging: overlayDragging(row),
+        moveIndicator: dragSession.value?.kind === 'move' && dropTarget.value?.row === row && dropTarget.value.allowed
+          ? { index: dropTarget.value.index, width: dragSession.value.width }
+          : undefined,
         onAppointmentDragStart: (info: { id: string }, kind: 'move' | 'resize', event: DragEvent) => {
           const appointment = appointments.find(item => appointmentId(row, item) === info.id)
-          if (appointment)
-            beginDrag(event, { kind, row, appointment })
+          if (appointment) {
+            const width = (event.currentTarget as HTMLElement).getBoundingClientRect().width
+            beginDrag(event, { kind, row, appointment, width })
+          }
         },
         onCreateDragStart: (event: DragEvent) => beginDrag(event, { kind: 'create', row, startIndex: null }),
         onPlaceholderDragEnter: (index: number) => placeholderDragEnter(row, index),
+        onPlaceholderDragLeave: (index: number) => placeholderDragLeave(row, index),
         onPlaceholderDragOver: (index: number, event: DragEvent) => placeholderDragOver(row, index, event),
         onPlaceholderDrop: (index: number, event: DragEvent) => placeholderDrop(row, index, event),
         onDragEnd: endDrag,

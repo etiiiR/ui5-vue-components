@@ -1,6 +1,6 @@
 # `sap.m.ObjectNumber` → `Ui5ObjectNumber`
 
-Generated from the pinned SAPUI5 1.153 metadata (`packages/ui5-vue/src/ui5ObjectNumberMetadata.ts`) and the compiled Vue component (`packages/ui5-vue/src/Ui5ObjectNumber.vue`). Regenerate with `pnpm docs:controls`.
+Generated from the pinned SAPUI5 1.154 metadata (`packages/ui5-vue/src/ui5ObjectNumberMetadata.ts`) and the compiled Vue component (`packages/ui5-vue/src/Ui5ObjectNumber.vue`). Regenerate with `pnpm docs:controls`.
 
 Inherits from `sap.ui.core.Control`. Rendering is native Vue; no SAPUI5 runtime is required.
 
@@ -13,6 +13,9 @@ Inherits from `sap.ui.core.Control`. Rendering is native Vue; no SAPUI5 runtime 
 | `emphasized` | `boolean` | `true` | prop `emphasized`, `v-model:emphasized` |
 | `state` | `sap.ui.core.ValueState` | `'None'` | prop `state`, `v-model:state` |
 | `unit` | `string` | `''` | prop `unit`, `v-model:unit` |
+| `displayMode` | `sap.m.ObjectNumberDisplayMode` | `'Default'` | prop `displayMode`, `v-model:displayMode` |
+| `maxPrecision` | `int` | `0` | prop `maxPrecision`, `v-model:maxPrecision` |
+| `useSymbol` | `boolean` | `true` | prop `useSymbol`, `v-model:useSymbol` |
 | `textDirection` | `sap.ui.core.TextDirection` | `'Inherit'` | prop `textDirection`, `v-model:textDirection` |
 | `textAlign` | `sap.ui.core.TextAlign` | `'Begin'` | prop `textAlign`, `v-model:textAlign` |
 | `active` | `boolean` | `false` | prop `active`, `v-model:active` |
@@ -65,7 +68,7 @@ Inherits from `sap.ui.core.Control`. Rendering is native Vue; no SAPUI5 runtime 
 
 ## Methods
 
-All 177 public and inherited SAPUI5 methods are callable on the component's template ref.
+All 183 public and inherited SAPUI5 methods are callable on the component's template ref.
 
 Setters return the ref for chaining and emit the matching `update:*` event; the ref's TypeScript type is `Ui5ObjectNumberPublicApi` where exported.
 

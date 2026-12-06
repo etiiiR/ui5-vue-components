@@ -4,6 +4,8 @@ import type { Ui5DatePickerLiveChangeEvent, Ui5DatePickerNavigateEvent } from '.
 import type { Ui5DateRangeSelectionProps, Ui5DateRangeSelectionPublicApi } from './ui5DateRangeSelection'
 import type { Ui5InputBasePublicApi } from './ui5InputBase'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, shallowReactive, useId, watch } from 'vue'
+import { intlCalendarNames } from './internal/ui5CalendarFormat'
+import { useLocalizedInteger } from './internal/useLocalizedInteger'
 import Ui5Button from './Ui5Button.vue'
 import { getUi5LocaleWeekInfo } from './ui5Calendar'
 import Ui5Calendar from './Ui5Calendar.vue'
@@ -171,7 +173,7 @@ const resolvedLocale = computed(() => props.locale || (typeof navigator === 'und
 const phoneMode = computed(() => typeof navigator !== 'undefined' && isUi5PhoneDevice(navigator.userAgent, navigator.platform, navigator.maxTouchPoints > 0))
 const localeDateRangeDelimiterCache = new Map<string, string>()
 const japaneseCalendarYearCache = new Map<string, number>()
-const localizedDigitMapCache = new Map<string, Map<string, string>>()
+const { formatInteger, localizedDigitsToAscii } = useLocalizedInteger(resolvedLocale)
 
 function getLocaleDateRangeDelimiter(locale: string) {
   const cached = localeDateRangeDelimiterCache.get(locale)
@@ -364,7 +366,7 @@ function formatDisplayDateField(date: Date, token: string, calendar: string | un
     if (length === 2)
       return year
     const numericYear = Number(localizedDigitsToAscii(year))
-    return Number.isFinite(numericYear) ? new Intl.NumberFormat(locale, { minimumIntegerDigits: Math.min(length, 21), useGrouping: false }).format(numericYear) : year
+    return Number.isFinite(numericYear) ? formatPatternNumber(numericYear, length) : year
   }
   if (character === 'd') {
     const day: Intl.DateTimeFormatOptions['day'] = length === 2 ? '2-digit' : 'numeric'
@@ -390,10 +392,7 @@ function formatDisplayDateField(date: Date, token: string, calendar: string | un
 }
 
 function formatPatternNumber(value: number, minimumDigits: number) {
-  return new Intl.NumberFormat(resolvedLocale.value, {
-    minimumIntegerDigits: Math.min(minimumDigits, 21),
-    useGrouping: false,
-  }).format(value)
+  return formatInteger(value, Math.min(minimumDigits, 21))
 }
 
 function createUtcDate(year: number, month: number, day: number) {
@@ -403,21 +402,8 @@ function createUtcDate(year: number, month: number, day: number) {
   return date
 }
 
-function localizedDigitsToAscii(value: string) {
-  const locale = resolvedLocale.value
-  let digits = localizedDigitMapCache.get(locale)
-  if (!digits) {
-    digits = new Map(Array.from({ length: 10 }, (_, digit) => [
-      new Intl.NumberFormat(locale, { useGrouping: false }).format(digit),
-      String(digit),
-    ]))
-    localizedDigitMapCache.set(locale, digits)
-  }
-  return Array.from(value).map(character => digits.get(character) ?? character).join('')
-}
-
 function getIntlCalendar(value: Ui5DateRangeSelectionProps['displayFormatType']) {
-  return value ? ({ Gregorian: 'gregory', Islamic: 'islamic', Japanese: 'japanese', Persian: 'persian', Buddhist: 'buddhist' } as const)[value] : undefined
+  return value ? intlCalendarNames[value] : undefined
 }
 
 function toGregorianYear(year: number, calendar: string | undefined) {

@@ -7,12 +7,16 @@ export type Ui5ObjectNumberTextDirection = 'Inherit' | 'LTR' | 'RTL'
 export type Ui5ObjectNumberTextAlign = 'Begin' | 'Center' | 'End' | 'Left' | 'Right'
 export type Ui5ObjectNumberEmptyIndicatorMode = 'Off' | 'On' | 'Auto'
 export type Ui5ObjectNumberReactiveAreaMode = 'Inline' | 'Overlay'
+export type Ui5ObjectNumberDisplayMode = 'Default' | 'Currency' | 'Unit'
 
 export interface Ui5ObjectNumberProps {
   id?: string
   number?: string | null
   numberUnit?: string | null
   unit?: string | null
+  displayMode?: Ui5ObjectNumberDisplayMode
+  maxPrecision?: number | null
+  useSymbol?: boolean
   emphasized?: boolean
   state?: Ui5ObjectNumberState
   textDirection?: Ui5ObjectNumberTextDirection
@@ -59,6 +63,12 @@ export interface Ui5ObjectNumberPublicApi extends Ui5ControlStyleClassApi<Ui5Obj
   setNumber: (value: string | null) => Ui5ObjectNumberPublicApi
   getUnit: () => string | null
   setUnit: (value: string | null) => Ui5ObjectNumberPublicApi
+  getDisplayMode: () => Ui5ObjectNumberDisplayMode
+  setDisplayMode: (value: Ui5ObjectNumberDisplayMode) => Ui5ObjectNumberPublicApi
+  getMaxPrecision: () => number | null
+  setMaxPrecision: (value: number | null) => Ui5ObjectNumberPublicApi
+  getUseSymbol: () => boolean
+  setUseSymbol: (value: boolean) => Ui5ObjectNumberPublicApi
   getNumberUnit: () => string | null
   setNumberUnit: (value: string | null) => Ui5ObjectNumberPublicApi
   getEmphasized: () => boolean

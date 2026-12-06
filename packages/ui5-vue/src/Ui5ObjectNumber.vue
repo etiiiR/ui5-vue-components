@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Ui5ElementTooltip } from './ui5ElementTooltip'
-import type { Ui5ObjectNumberEvent, Ui5ObjectNumberPressEvent, Ui5ObjectNumberProps, Ui5ObjectNumberPublicApi } from './ui5ObjectNumber'
+import type { Ui5ObjectNumberDisplayMode, Ui5ObjectNumberEvent, Ui5ObjectNumberPressEvent, Ui5ObjectNumberProps, Ui5ObjectNumberPublicApi } from './ui5ObjectNumber'
 import { getUi5EmptyIndicatorText, useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
 import { computed, getCurrentInstance, ref, shallowRef, toRaw, useId, watch } from 'vue'
 import { withUi5ControlBase } from './ui5ControlBase'
@@ -15,6 +15,9 @@ const props = withDefaults(defineProps<Ui5ObjectNumberProps>(), {
   number: null,
   numberUnit: null,
   unit: null,
+  displayMode: 'Default',
+  maxPrecision: null,
+  useSymbol: true,
   emphasized: true,
   state: 'None',
   textDirection: 'Inherit',
@@ -33,6 +36,9 @@ const emit = defineEmits<{
   'update:number': [value: string | null]
   'update:numberUnit': [value: string | null]
   'update:unit': [value: string | null]
+  'update:displayMode': [value: Ui5ObjectNumberDisplayMode]
+  'update:maxPrecision': [value: number | null]
+  'update:useSymbol': [value: boolean]
   'update:emphasized': [value: boolean]
   'update:state': [value: Ui5ObjectNumberProps['state']]
   'update:active': [value: boolean]
@@ -55,6 +61,9 @@ const root = ref<HTMLElement | null>(null)
 const currentNumber = ref(props.number)
 const currentNumberUnit = ref(props.numberUnit)
 const currentUnit = ref(props.unit)
+const currentDisplayMode = ref(props.displayMode)
+const currentMaxPrecision = ref(props.maxPrecision)
+const currentUseSymbol = ref(props.useSymbol)
 const currentEmphasized = ref(props.emphasized)
 const currentState = ref<NonNullable<Ui5ObjectNumberProps['state']>>(props.state ?? 'None')
 const currentActive = ref(props.active)
@@ -91,6 +100,9 @@ watch(() => props.unit, (value) => {
   if (oldValue !== value)
     fireObjectNumberPropertyChange('unit', oldValue, value)
 })
+watch(() => props.displayMode, value => currentDisplayMode.value = value)
+watch(() => props.maxPrecision, value => currentMaxPrecision.value = value)
+watch(() => props.useSymbol, value => currentUseSymbol.value = value)
 watch(() => props.emphasized, value => currentEmphasized.value = value)
 watch(() => props.state, value => currentState.value = value ?? 'None')
 watch(() => props.active, value => currentActive.value = value)
@@ -107,11 +119,46 @@ watch(() => props.visible, value => currentVisible.value = value ?? true)
 
 const controlId = computed(() => props.id || `ui5-object-number-${generatedId}`)
 const sourceNumber = computed(() => currentNumber.value ?? '')
-const numberText = computed(() => sourceNumber.value)
-const unitText = computed(() => {
-  return currentUnit.value || currentNumberUnit.value || ''
+const sourceUnit = computed(() => currentUnit.value || currentNumberUnit.value || '')
+const figureSpace = '\u2007'
+const isCurrency = computed(() => currentDisplayMode.value === 'Currency')
+const isFormatted = computed(() => currentDisplayMode.value !== 'Default')
+const currencyCode = computed(() => /^[a-z]{3}$/i.test(sourceUnit.value) ? sourceUnit.value.toUpperCase() : undefined)
+const currencyFormat = computed(() => {
+  if (!currencyCode.value)
+    return null
+  return new Intl.NumberFormat(localeLanguage.value, { style: 'currency', currency: currencyCode.value })
 })
-const numberSeparator = computed(() => unitText.value ? ' ' : '')
+const numberText = computed(() => {
+  if (!isFormatted.value)
+    return sourceNumber.value
+  if (!sourceNumber.value.trim() || (isCurrency.value && sourceUnit.value === '*'))
+    return ''
+
+  const precision = currentMaxPrecision.value
+  const currencyDigits = currencyFormat.value?.resolvedOptions().maximumFractionDigits ?? 2
+  const digits = isCurrency.value ? currencyDigits : Math.min(100, Math.max(0, precision ?? 0))
+  const formatter = new Intl.NumberFormat(localeLanguage.value, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+  // Intl accepts decimal strings directly, avoiding a lossy conversion for long numbers.
+  const formatted = formatter.format(sourceNumber.value as unknown as number)
+  if (!isCurrency.value || precision == null)
+    return formatted
+
+  const adjustedPrecision = precision <= 0 && currencyDigits > 0 ? precision - 1 : precision
+  const padding = adjustedPrecision - currencyDigits
+  if (padding < 0)
+    return formatted.slice(0, Math.max(0, formatted.length + padding))
+  const decimalSpace = currencyDigits === 0 && padding > 0 ? '\u2008' : ''
+  return formatted + decimalSpace + figureSpace.repeat(Math.min(padding, 100))
+})
+const unitText = computed(() => isCurrency.value && currentUseSymbol.value
+  ? currencyFormat.value?.formatToParts(0).find(part => part.type === 'currency')?.value ?? sourceUnit.value
+  : sourceUnit.value)
+const numberSeparator = computed(() => {
+  if (isCurrency.value || !sourceUnit.value)
+    return ''
+  return isFormatted.value ? figureSpace : ' '
+})
 const stateClass = computed(() => `sapMObjectNumberStatus${currentState.value}`)
 const isClickable = computed(() => currentActive.value && Boolean(numberText.value.trim() || unitText.value.trim()))
 const ariaLabelledBy = computed(() => [...new Set(currentAriaLabelledBy.value.map(associationId).filter(Boolean))].join(' ') || undefined)
@@ -416,6 +463,24 @@ publicApi = {
   setNumber: value => setValue('number', value),
   getUnit: () => currentUnit.value,
   setUnit: value => setValue('unit', value),
+  getDisplayMode: () => currentDisplayMode.value,
+  setDisplayMode: (value) => {
+    currentDisplayMode.value = value
+    emit('update:displayMode', value)
+    return publicApi
+  },
+  getMaxPrecision: () => currentMaxPrecision.value,
+  setMaxPrecision: (value) => {
+    currentMaxPrecision.value = value
+    emit('update:maxPrecision', value)
+    return publicApi
+  },
+  getUseSymbol: () => currentUseSymbol.value,
+  setUseSymbol: (value) => {
+    currentUseSymbol.value = value
+    emit('update:useSymbol', value)
+    return publicApi
+  },
   getNumberUnit: () => currentNumberUnit.value,
   setNumberUnit: value => setValue('numberUnit', value),
   getEmphasized: () => currentEmphasized.value,
@@ -518,10 +583,10 @@ defineExpose(withUi5ControlBase(publicApi, ui5ObjectNumberMetadata, { instance: 
     ref="root"
     v-bind="$attrs"
     class="sapMObjectNumber"
-    :class="[styleClasses, stateClass, { sapMObjectNumberEmph: currentEmphasized, sapMObjectNumberInverted: currentInverted, sapMObjectNumberActive: isClickable, sapMLnkLargeReactiveArea: isClickable && currentReactiveAreaMode === 'Overlay' }]"
+    :class="[styleClasses, stateClass, { sapMObjectNumberEmph: currentEmphasized, sapMObjectNumberInverted: currentInverted, sapMObjectNumberActive: isClickable, sapMLnkLargeReactiveArea: isClickable && currentReactiveAreaMode === 'Overlay', sapMObjectNumberCurrency: isCurrency, sapMObjectNumberUnitMode: currentDisplayMode === 'Unit' }]"
     :title="tooltipText || undefined"
     :dir="currentTextDirection === 'Inherit' ? undefined : currentTextDirection.toLowerCase()"
-    :style="{ textAlign: textAlignStyle }"
+    :style="{ textAlign: isFormatted ? undefined : textAlignStyle }"
     :tabindex="isClickable ? 0 : undefined"
     :role="isClickable ? 'button' : undefined"
     :aria-labelledby="ariaLabelledBy ? `${ariaLabelledBy} ${selfLabelIds}`.trim() : undefined"
@@ -532,15 +597,55 @@ defineExpose(withUi5ControlBase(publicApi, ui5ObjectNumberMetadata, { instance: 
     @blur="root?.classList.remove('sapMObjectNumberPressed')"
   >
     <span :id="`${controlId}-inner`" class="sapMObjectNumberInner">
-      <template v-if="currentEmptyIndicatorMode !== 'Off' && !numberText">
+      <template v-if="currentEmptyIndicatorMode !== 'Off' && !sourceNumber">
         <span class="sapMEmptyIndicator" :class="{ sapMEmptyIndicatorAuto: currentEmptyIndicatorMode === 'Auto' }"><span aria-hidden="true">–</span><span class="sapUiPseudoInvisibleText">{{ getUi5EmptyIndicatorText(localeLanguage) }}</span></span>
       </template>
       <template v-else>
-        <span :id="`${controlId}-number`" class="sapMObjectNumberText">{{ numberText }}{{ numberSeparator }}</span>
-        <span v-if="unitText" :id="`${controlId}-unit`" class="sapMObjectNumberUnit">{{ unitText }}</span>
+        <span :id="`${controlId}-number`" class="sapMObjectNumberText" :dir="isFormatted ? 'ltr' : undefined">{{ numberText }}{{ numberSeparator }}</span>
+        <span v-if="unitText || isCurrency" :id="`${controlId}-unit`" class="sapMObjectNumberUnit">{{ unitText }}</span>
       </template>
     </span>
     <span v-if="numberText && currentEmphasized" :id="`${controlId}-emphasized`" class="sapUiPseudoInvisibleText">{{ emphasizedText }}</span>
     <span v-if="numberText && currentState !== 'None'" :id="`${controlId}-state`" class="sapUiPseudoInvisibleText">{{ stateText }}</span>
   </div>
 </template>
+
+<style>
+/* Based on OpenUI5 ObjectNumber.less, Copyright 2026 SAP SE or an SAP affiliate company, Apache-2.0. */
+:is(.sapMObjectNumberCurrency, .sapMObjectNumberUnitMode).sapMObjectNumber {
+  display: inline-block;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  line-height: normal;
+}
+
+:is(.sapMObjectNumberCurrency, .sapMObjectNumberUnitMode) .sapMObjectNumberInner {
+  display: block;
+  line-height: normal;
+  min-height: 0;
+  text-align: right;
+}
+
+:is(.sapMObjectNumberCurrency, .sapMObjectNumberUnitMode) .sapMObjectNumberText {
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSize);
+  line-height: normal;
+  min-height: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.sapMObjectNumberCurrency, .sapMObjectNumberUnitMode) .sapMObjectNumberUnit {
+  font-family: var(--sapContent_MonospaceFontFamily);
+  font-size: var(--sapFontSize);
+  display: inline-block;
+  text-align: end;
+  line-height: normal;
+  height: auto;
+  min-height: 0;
+}
+
+.sapMObjectNumberCurrency .sapMObjectNumberUnit {
+  min-width: 3rem;
+}
+</style>

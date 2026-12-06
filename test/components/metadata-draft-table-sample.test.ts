@@ -1,8 +1,10 @@
 import { createODataV4Model, useODataDraftSession } from '@ui5-vue/odata'
 import { flushPromises, mount } from '@vue/test-utils'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import Ui5GridTable from '../../packages/ui5-vue/src/Ui5GridTable.vue'
 import Ui5MacroTable from '../../packages/ui5-vue/src/Ui5MacroTable.vue'
+import Ui5Select from '../../packages/ui5-vue/src/Ui5Select.vue'
+import CapMetadataControlsSample from '../../src/samples/CapMetadataControlsSample.vue'
 import metadataXml from '../fixtures/cap-planning-v4.metadata.xml?raw'
 
 const rows = Array.from({ length: 23 }, (_, index) => ({
@@ -174,5 +176,82 @@ it('keeps a pending draft edit and save error when its grid cell is recycled', a
   }
   finally {
     wrapper.unmount()
+  }
+})
+
+it('offers local editing and explicitly invites another user only in collaborative mode', async () => {
+  const shareMetadata = `<edmx:Edmx xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx"><edmx:DataServices>
+    <Schema xmlns="http://docs.oasis-open.org/odata/ns/edm" Namespace="MetadataDraftService">
+      <EntityType Name="Kategorien"><Key><PropertyRef Name="KategorieId"/></Key><Property Name="KategorieId" Type="Edm.Guid"/></EntityType>
+      <EntityContainer Name="Container"><EntitySet Name="Kategorien" EntityType="MetadataDraftService.Kategorien"><Annotation Term="Common.DraftRoot"><Record>
+        <PropertyValue Property="EditAction" String="MetadataDraftService.draftEdit"/>
+        <PropertyValue Property="ShareAction" String="MetadataDraftService.ShareDraft"/>
+      </Record></Annotation></EntitySet></EntityContainer>
+      <Action Name="draftEdit" IsBound="true"><Parameter Name="binding" Type="MetadataDraftService.Kategorien"/></Action>
+      <Action Name="ShareDraft" IsBound="true"><Parameter Name="binding" Type="MetadataDraftService.Kategorien"/></Action>
+    </Schema></edmx:DataServices></edmx:Edmx>`
+  let hasDraft = false
+  let invited = false
+  const requests: { path: string, method?: string }[] = []
+  const invitations: unknown[] = []
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    const { pathname: path } = new URL(String(input))
+    const headers = new Headers(init?.headers)
+    const bob = headers.get('Authorization') === `Basic ${btoa('bob:')}`
+    requests.push({ path, method: init?.method })
+    if (path.endsWith('/$metadata'))
+      return new Response(shareMetadata, { headers: { 'X-CSRF-Token': 'test-token' } })
+    if (headers.get('X-CSRF-Token') === 'Fetch')
+      return new Response(null, { headers: { 'X-CSRF-Token': 'test-token' } })
+    if (path.endsWith('/_Aktionszeilen'))
+      return Response.json({ '@odata.count': 0, 'value': [] })
+    if (path.endsWith('.SharedDraftAccess()'))
+      return Response.json({ value: invited ? (bob ? 'guest' : 'owner') : '' })
+    if (path.endsWith('.draftEdit')) {
+      hasDraft = true
+      return Response.json({ IsActiveEntity: false })
+    }
+    if (path.endsWith('.ShareDraft')) {
+      invitations.push(JSON.parse(String(init?.body)))
+      invited = true
+      return new Response(null, { status: 204 })
+    }
+    if (path.endsWith('IsActiveEntity=false)'))
+      return Response.json({ IsActiveEntity: false })
+    return Response.json({ IsActiveEntity: true, HasDraftEntity: hasDraft, DraftAdministrativeData: { DraftIsProcessedByMe: hasDraft && !bob } })
+  })
+  const wrapper = mount(CapMetadataControlsSample, { props: { renderer: 'form' } })
+  const button = (label: string) => wrapper.findAll('button').find(button => button.text() === label)
+  const selects = () => wrapper.findAllComponents(Ui5Select)
+
+  try {
+    await flushPromises()
+    expect(selects()[1]?.props('modelValue')).toBe('draft')
+    expect(selects()[1]?.props('items')?.map(item => typeof item === 'string' ? item : item.text)).toEqual(['Server draft', 'Local changes', 'Collaborative draft'])
+    expect(button('Invite Bob')).toBeUndefined()
+
+    selects()[1]?.vm.$emit('update:modelValue', 'collaborative')
+    await flushPromises()
+    expect(button('Invite Bob')).toBeUndefined()
+    await button('Edit')?.trigger('click')
+    await flushPromises()
+    expect(button('Invite Bob')).toBeDefined()
+    expect(invitations).toEqual([])
+
+    await button('Invite Bob')?.trigger('click')
+    await flushPromises()
+    expect(invitations).toMatchObject([{ Users: [{ UserID: 'bob', UserAccessRole: 'O' }] }])
+    expect(wrapper.text()).toContain('Shared with Bob.')
+
+    selects()[0]?.vm.$emit('update:modelValue', 'bob')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Alice invited you to edit this draft.')
+    expect(button('Invite Alice')).toBeUndefined()
+    expect(button('Close shared draft')).toBeDefined()
+    expect(requests.filter(({ path, method }) => path.endsWith('.draftEdit') && method === 'POST')).toHaveLength(1)
+  }
+  finally {
+    wrapper.unmount()
+    vi.unstubAllGlobals()
   }
 })

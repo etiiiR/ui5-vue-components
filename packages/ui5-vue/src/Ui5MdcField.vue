@@ -53,6 +53,7 @@ const hidden = computed(() => props.field.hidden || fieldControl.value === 0
   || (props.field.hiddenPath && context.value?.getProperty(props.field.hiddenPath) === true))
 const readonly = computed(() => props.display || props.readonly || props.field.readonly || fieldControl.value === 1
   || (props.draft && props.draft.state.value !== 'editing')
+  || (props.draft?.mode === 'local' && props.draft.loading.value)
   || (!props.draft && context.value?.getModel()?.version === '4.0' && context.value.getProperty('IsActiveEntity') === true))
 const required = computed(() => props.field.required || fieldControl.value === 7)
 const binding = shallowRef<ODataPropertyBinding>()

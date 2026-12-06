@@ -32,7 +32,7 @@ import Ui5ToolbarSpacer from './Ui5ToolbarSpacer.vue'
 import { useFioriEntityActions } from './useFioriEntityActions'
 
 const props = withDefaults(defineProps<Ui5FioriObjectPageProps>(), { variantManagement: true, refreshAfterAction: true })
-const emit = defineEmits<{ discarded: [], activated: [context: ODataContext], actionExecuted: [action: ODataObjectPageAction, context: ODataContext, result: unknown], tableActionExecuted: [action: ODataObjectPageAction, context: ODataContext, result: unknown], error: [error: unknown] }>()
+const emit = defineEmits<{ discarded: [], activated: [context: ODataContext], actionExecuted: [action: ODataObjectPageAction, context: ODataContext, result: unknown], tableActionExecuted: [action: ODataObjectPageAction, context: ODataContext, result: unknown], tableOpen: [context: ODataContext, section: Ui5FioriObjectSection, subSection?: Ui5FioriObjectSubSection], error: [error: unknown] }>()
 defineSlots<Partial<Record<'default' | 'title' | 'actions' | 'annotationActions' | 'determiningActions' | 'breadcrumbs' | 'header' | 'headerContent' | 'beforeSections' | 'sections' | 'afterSections' | 'footer', (scope: Ui5FioriObjectPageSlotContext) => unknown>>
 & Partial<Record<'draftEdit' | 'draftActions' | 'draftMessage' | 'draftIndicator', (scope: Ui5FioriObjectPageSlotContext & { draft: Ui5FioriObjectDraftScope }) => unknown>> & {
   draftStatus?: (scope: Ui5FioriObjectPageSlotContext & { status?: ODataDraftRowStatus }) => unknown
@@ -65,9 +65,10 @@ function setVariantKey(key: string, value: string | undefined) {
 }
 const entity = computed(() => props.editor?.session.context.value ?? props.context ?? props.metadata?.context)
 const model = computed(() => props.model ?? entity.value?.getModel())
+const local = computed(() => props.editor?.session.mode === 'local')
 const editing = computed(() => props.editor?.session.state.value === 'editing')
 const rowDraftStatus = computed<ODataDraftRowStatus | undefined>(() => {
-  if (editing.value)
+  if (editing.value && !local.value)
     return { kind: 'draft' }
   if (props.editor?.session.state.value === 'locked')
     return { kind: 'locked', owner: props.editor.session.lockedBy.value }
@@ -228,6 +229,7 @@ function sectionBinding(section: Ui5FioriObjectSection, subSection?: Ui5FioriObj
     'onUpdate:variants': (value: ODataTableVariantCollection | undefined) => setTableVariants(key, value),
     'onUpdate:variantKey': (value: string | undefined) => setVariantKey(key, value),
     'onTableActionExecuted': (action: ODataObjectPageAction, context: ODataContext, result: unknown) => emit('tableActionExecuted', action, context, result),
+    'onOpen': (context: ODataContext) => emit('tableOpen', context, section, subSection),
     'onError': (error: unknown) => emit('error', error),
   }
 }
@@ -240,14 +242,14 @@ const draft = computed<Ui5FioriObjectDraftScope | undefined>(() => {
   return {
     state,
     busy: editor.busy.value,
-    queued: editor.batch.state.value.queued,
+    queued: local.value ? 0 : editor.batch.state.value.queued,
     indicator: editor.indicator.value,
     lockedBy: editor.session.lockedBy.value,
     error: editor.error.value,
     labels: {
       edit: state === 'locked' ? text.retryEdit : text.edit,
       activate: text.save,
-      discard: text.discardDraft,
+      discard: local.value ? text.cancel : text.discardDraft,
       submit: text.saveDraft,
       reset: text.resetChanges,
     },
@@ -262,12 +264,12 @@ function canRunDraftAction(editor: ODataDraftEditor, action: Ui5FioriObjectDraft
     return false
   const state = editor.session.state.value
   if (action === 'edit')
-    return state !== 'editing' && state !== 'discarded'
+    return state !== 'editing' && (local.value || state !== 'discarded')
   if (state !== 'editing')
     return false
   if (action === 'activate')
     return !editor.session.saveError.value
-  return action === 'discard' || editor.batch.state.value.queued > 0
+  return action === 'discard' || (!local.value && editor.batch.state.value.queued > 0)
 }
 
 async function runDraftAction(editor: ODataDraftEditor, action: Ui5FioriObjectDraftAction) {
@@ -326,7 +328,7 @@ async function runDraftAction(editor: ODataDraftEditor, action: Ui5FioriObjectDr
             </template>
             <template v-if="editor || titleActions.length || $slots.actions || $slots.annotationActions" #actions>
               <slot name="actions" v-bind="scope">
-                <slot v-if="draft && !editing && draft.state !== 'discarded'" name="draftEdit" v-bind="scope" :draft="draft">
+                <slot v-if="draft && !editing && (local || draft.state !== 'discarded')" name="draftEdit" v-bind="scope" :draft="draft">
                   <Ui5Button :text="draft.labels.edit" type="Emphasized" :enabled="draft.canRun('edit')" @press="draft.run('edit')" />
                 </slot>
                 <slot name="annotationActions" v-bind="scope" :actions="titleActions">
@@ -441,7 +443,7 @@ async function runDraftAction(editor: ODataDraftEditor, action: Ui5FioriObjectDr
       <template v-if="$slots.footer || editor || footerActions.length || $slots.determiningActions" #footer>
         <slot name="footer" v-bind="scope">
           <Ui5OverflowToolbar>
-            <slot v-if="draft && editing" name="draftIndicator" v-bind="scope" :draft="draft">
+            <slot v-if="draft && editing && !local" name="draftIndicator" v-bind="scope" :draft="draft">
               <Ui5DraftIndicator :state="draft.indicator" />
             </slot>
             <Ui5ToolbarSpacer />

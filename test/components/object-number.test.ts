@@ -79,9 +79,11 @@ describe('sap.m.ObjectNumber', () => {
     expect(api.getMetadata().getEvents().press).toMatchObject({ type: 'sap.ui.base.Event' })
     expect(Object.keys(api.getMetadata().getProperties()).sort()).toEqual([
       'active',
+      'displayMode',
       'emphasized',
       'emptyIndicatorMode',
       'inverted',
+      'maxPrecision',
       'number',
       'numberUnit',
       'reactiveAreaMode',
@@ -89,10 +91,32 @@ describe('sap.m.ObjectNumber', () => {
       'textAlign',
       'textDirection',
       'unit',
+      'useSymbol',
     ])
-    expect(api).not.toHaveProperty('getDisplayMode')
-    expect(api).not.toHaveProperty('getMaxPrecision')
-    expect(api).not.toHaveProperty('getUseSymbol')
+    expect(api.getDisplayMode()).toBe('Default')
+    expect(api.getMaxPrecision()).toBe(0)
+    expect(api.getUseSymbol()).toBe(true)
+  })
+
+  it('formats object numbers in the 1.154 display modes', async () => {
+    const wrapper = mount(Ui5ObjectNumber, {
+      props: { number: '1234.567', unit: 'EUR', displayMode: 'Currency', maxPrecision: 3, useSymbol: false },
+    })
+    const api = wrapper.vm
+    const number = () => wrapper.get('.sapMObjectNumberText').element.textContent
+    expect(number()).toBe('1,234.57\u2007')
+    expect(wrapper.get('.sapMObjectNumberUnit').text()).toBe('EUR')
+    api.setUseSymbol(true)
+    await api.$nextTick()
+    expect(wrapper.get('.sapMObjectNumberUnit').text()).toBe('€')
+
+    await wrapper.setProps({ unit: 'kg' })
+    api.setDisplayMode('Unit').setMaxPrecision(1)
+    await api.$nextTick()
+    expect(number()).toBe('1,234.6\u2007')
+    expect(wrapper.get('.sapMObjectNumberText').attributes('dir')).toBe('ltr')
+    expect(wrapper.get('.sapMObjectNumberUnit').text()).toBe('kg')
+    expect(wrapper.emitted('update:displayMode')).toEqual([['Unit']])
   })
 
   it('renders state, inverted and text direction classes and associations', () => {

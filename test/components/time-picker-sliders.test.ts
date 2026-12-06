@@ -70,6 +70,24 @@ describe('sap.m.TimePickerSliders', () => {
     wrapper.unmount()
   })
 
+  it('uses the new numbering system when the locale changes on a mounted control', async () => {
+    const wrapper = mount(Ui5TimePickerSliders, {
+      props: { value: '١٣:٣٠', valueFormat: 'HH:mm', displayFormat: 'HH:mm', localeId: 'ar_EG' },
+    })
+    const api = wrapper.vm as unknown as Ui5TimePickerSlidersPublicApi
+    expect(api.getTimeValues().getHours()).toBe(13)
+
+    api.setLocaleId('fa_IR')
+    api.setValue('۰۷:۰۵')
+    expect(api.getTimeValues().getHours()).toBe(7)
+    expect(api.getTimeValues().getMinutes()).toBe(5)
+    await wrapper.get('.sapMTPColumn').trigger('focusin')
+    await wrapper.get('.sapMTPColumn').trigger('keydown', { key: 'ArrowDown' })
+    await wrapper.get('.sapMTPColumn').trigger('focusout')
+    expect(api.getValue()).toBe('۰۸:۰۵')
+    wrapper.unmount()
+  })
+
   it('handles one-based 24-hour and zero-based 12-hour DateFormat tokens', async () => {
     const oneBased = mount(Ui5TimePickerSliders, {
       props: { value: '24:15', valueFormat: 'k:mm', displayFormat: 'k:mm' },

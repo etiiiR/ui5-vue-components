@@ -58,6 +58,7 @@ html[data-sap-ui-theme^='sap_modern_horizon'] {
   --sapContent_Shadow3: var(--ui5mh-ring), var(--ui5mh-shadow-lg);
   /* buttons */
   --sapButton_BorderCornerRadius: var(--ui5mh-radius);
+  --sapButton_Emphasized_Active_TextColor: var(--sapButton_Emphasized_TextColor);
   /* input fields */
   --sapField_BorderCornerRadius: var(--ui5mh-radius);
   --sapField_BackgroundStyle: none;
@@ -195,7 +196,7 @@ html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapMPopover, .sapMDialog) :is
   box-shadow: none;
 }
 
-html[data-sap-ui-theme^='sap_modern_horizon'] .sapUiTable {
+html[data-sap-ui-theme^='sap_modern_horizon'] :is(.sapUiTable, .ui5-data-table-section-layout) {
   background: var(--ui5mh-glass);
   background-image: var(--ui5mh-glass-sheen);
   -webkit-backdrop-filter: var(--ui5mh-blur);
@@ -205,6 +206,24 @@ html[data-sap-ui-theme^='sap_modern_horizon'] .sapUiTable {
   box-shadow: var(--ui5mh-shadow-sm), var(--ui5mh-ring), var(--ui5mh-highlight);
   /* clip, not hidden: hidden makes the box a scroll container and position: sticky inside it stops working */
   overflow: clip;
+}
+
+/* The shared header, disclosures and child grids form one surface. */
+html[data-sap-ui-theme^='sap_modern_horizon'] .ui5-data-table-section-layout {
+  --sapList_TextColor: var(--sapTextColor);
+  --sapList_HeaderBorderColor: var(--ui5mh-hairline);
+  --sapList_TableGroupHeaderBackground: var(--ui5mh-glass);
+  --sapList_TableGroupHeaderBorderColor: var(--ui5mh-hairline);
+}
+
+html[data-sap-ui-theme^='sap_modern_horizon']
+  .ui5-data-table-section-layout
+  :is(.ui5-data-table, .ui5-data-table-section-grid) {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 /* plain `outline` focus rings follow the radius of their element, so the elements that SAP leaves square get one */

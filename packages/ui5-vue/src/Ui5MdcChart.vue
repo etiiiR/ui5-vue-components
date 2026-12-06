@@ -75,6 +75,7 @@ const dimensions = computed(() => selectProperties(dimensionProperties.value, pr
 const measures = computed(() => selectProperties(measureProperties.value, props.measureKeys))
 const fields = computed(() => [...dimensions.value, ...measures.value])
 const pending = computed(() => metadataPending.value || dataPending.value)
+const isCircular = computed(() => props.visualization === 'Donut' || props.visualization === 'Pie')
 const error = computed(() => metadataError.value ?? dataError.value)
 
 watch(() => [props.delegate, dimensions.value, measures.value, props.filters, props.searchText, reload.value] as const, async ([delegate, dimensions, measures, filters, searchText], _, cleanup) => {
@@ -178,53 +179,55 @@ defineExpose({
       {{ noDataText ?? messages.noData }}
     </p>
     <template v-else-if="rows.length">
-      <div v-if="visualization === 'Donut'" class="mdc-chart__donuts">
-        <Ui5InteractiveDonutChart
-          v-for="measure in measures" :key="measure.key" :aria-label="measure.label" :segments="donutSegments(measure)"
-          :displayed-segments="rows.length" :selected-keys="selection" @selection-changed="selectKey($event.key)"
+      <slot name="plot" :rows="rows" :measures="measures" :dimensions="dimensions" :selection="selection" :select="select" :key-for="keyFor" :category-for="categoryFor">
+        <div v-if="isCircular" class="mdc-chart__donuts">
+          <Ui5InteractiveDonutChart
+            v-for="measure in measures" :key="measure.key" :aria-label="measure.label" :segments="donutSegments(measure)"
+            :displayed-segments="rows.length" :selected-keys="selection" :filled="visualization === 'Pie'" @selection-changed="selectKey($event.key)"
+          />
+        </div>
+        <Ui5LineMicroChart
+          v-if="visualization === 'Line'" :aria-label="header" :lines="lineSeries"
+          :left-bottom-label="rows[0] && categoryFor(rows[0])" :right-bottom-label="rows.at(-1) && categoryFor(rows.at(-1)!)"
+          :show-threshold-line="false" is-responsive
         />
-      </div>
-      <Ui5LineMicroChart
-        v-if="visualization === 'Line'" :aria-label="header" :lines="lineSeries"
-        :left-bottom-label="rows[0] && categoryFor(rows[0])" :right-bottom-label="rows.at(-1) && categoryFor(rows.at(-1)!)"
-        :show-threshold-line="false" is-responsive
-      />
-      <ul v-if="visualization !== 'Donut'" class="mdc-chart__groups" :class="{ 'mdc-chart__groups--column': visualization === 'Column', 'mdc-chart__groups--line': visualization === 'Line' }">
-        <li v-for="row in rows" :key="keyFor(row)" class="mdc-chart__group">
-          <button type="button" class="mdc-chart__label" :aria-pressed="selection.includes(keyFor(row))" @click="select(row)">
-            {{ categoryFor(row) }}
-          </button>
-          <div v-if="visualization !== 'Line'" class="mdc-chart__measures" aria-hidden="true">
-            <div v-for="(measure, index) in measures" :key="measure.key" class="mdc-chart__measure">
-              <span>{{ measure.label }}</span>
-              <span class="mdc-chart__track">
-                <span class="mdc-chart__bar" :style="barStyle(row, measure.key, index)" />
-              </span>
-              <span>{{ measureText(row, measure) }}</span>
+        <ul v-if="!isCircular" class="mdc-chart__groups" :class="{ 'mdc-chart__groups--column': visualization === 'Column', 'mdc-chart__groups--line': visualization === 'Line' }">
+          <li v-for="row in rows" :key="keyFor(row)" class="mdc-chart__group">
+            <button type="button" class="mdc-chart__label" :aria-pressed="selection.includes(keyFor(row))" @click="select(row)">
+              {{ categoryFor(row) }}
+            </button>
+            <div v-if="visualization !== 'Line'" class="mdc-chart__measures" aria-hidden="true">
+              <div v-for="(measure, index) in measures" :key="measure.key" class="mdc-chart__measure">
+                <span>{{ measure.label }}</span>
+                <span class="mdc-chart__track">
+                  <span class="mdc-chart__bar" :style="barStyle(row, measure.key, index)" />
+                </span>
+                <span>{{ measureText(row, measure) }}</span>
+              </div>
             </div>
-          </div>
-        </li>
-      </ul>
-      <details>
-        <summary>Chart data</summary>
-        <table class="mdc-chart__data">
-          <caption>{{ header }}</caption>
-          <thead>
-            <tr>
-              <th v-for="field in fields" :key="field.key" scope="col">
-                {{ field.label }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in rows" :key="keyFor(row)">
-              <td v-for="field in fields" :key="field.key">
-                {{ measureText(row, field) }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </details>
+          </li>
+        </ul>
+        <details>
+          <summary>Chart data</summary>
+          <table class="mdc-chart__data">
+            <caption>{{ header }}</caption>
+            <thead>
+              <tr>
+                <th v-for="field in fields" :key="field.key" scope="col">
+                  {{ field.label }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in rows" :key="keyFor(row)">
+                <td v-for="field in fields" :key="field.key">
+                  {{ measureText(row, field) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
+      </slot>
     </template>
   </section>
 </template>

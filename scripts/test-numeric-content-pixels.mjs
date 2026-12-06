@@ -147,8 +147,6 @@ try {
         process.stdout.write(`SAPUI5 1.153 public method parity passed: ${sapPublicMethods.length} methods\n`)
         apiInventoryAudited = true
       }
-      if (state.name === 'tailwind-overrides')
-        await evaluate(client, `(() => {const style=document.createElement('style');style.textContent=${JSON.stringify(utilityCss)};document.head.append(style)})()`)
       await evaluate(client, `(() => {document.documentElement.classList.toggle('sapUiHiddenBusyIndicatorAnimation',Boolean(${JSON.stringify(state.settings.busy)}));const active=${JSON.stringify(density === 'compact' ? 'sapUiSizeCompact' : 'sapUiSizeCozy')};for(const size of ['sapUiSizeCozy','sapUiSizeCompact','sapUiSizeCondensed']){document.documentElement.classList.toggle(size,size===active);document.body.classList.toggle(size,size===active)}})()`)
       if (state.focused)
         await evaluate(client, 'document.querySelector(".sapMNC").focus()')
@@ -161,7 +159,7 @@ try {
         await waitFor(() => evaluate(client, `document.querySelector('.sapMNCIconImage')?.style.display==='none'`), 'Vue NumericContent icon overflow handling')
       }
       if (state.name === 'tailwind-overrides')
-        await waitFor(() => evaluate(client, `getComputedStyle(document.querySelector('.sapMNC')).opacity==='0.5'`), 'Tailwind opacity utility')
+        await waitFor(() => evaluate(client, `getComputedStyle(document.querySelector('.sapMNC')).opacity==='0.5'`), 'Storybook UnoCSS opacity utility')
       const actual = await capture(client)
       const sameBounds = reference.png.width === actual.png.width && reference.png.height === actual.png.height
       const diff = sameBounds ? new PNG({ width: reference.png.width, height: reference.png.height }) : undefined

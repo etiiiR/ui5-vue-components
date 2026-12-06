@@ -54,7 +54,7 @@ export default defineConfig({
     rollupOptions: {
       // @ui5-vue/core and @ui5-vue/odata are dependencies of the package, not bundled copies: the application and
       // the components share one language state, one model registry and one OData model.
-      external: [/^vue(?:-router)?$/, /^@ui5-vue\/(?:core|odata)(?:\/|$)/],
+      external: [/^vue(?:-router)?$/, /^@ui5-vue\/(?:core|odata)(?:\/|$)/, /^ace-builds(?:\/[^?]+)?$/, /^@tiptap\//],
       output: {
         globals: { vue: 'Vue' },
         comments: { legal: true },

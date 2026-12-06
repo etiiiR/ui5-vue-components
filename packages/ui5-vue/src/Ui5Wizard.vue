@@ -283,7 +283,9 @@ defineExpose(withUi5ControlBase(api, ui5WizardMetadata, { instance: getCurrentIn
           @update:subsequent-steps="value => updateStepAssociation(step.id, 'subsequentSteps', value)"
           @complete="nextStep"
         >
-          <component :is="node" v-for="(node, nodeIndex) in step.content || []" :key="node.key ?? nodeIndex" />
+          <slot name="stepContent" :step="step" :index="index" :active="index === currentIndex">
+            <component :is="node" v-for="(node, nodeIndex) in step.content || []" :key="node.key ?? nodeIndex" />
+          </slot>
         </Ui5WizardStep>
       </template>
     </section>

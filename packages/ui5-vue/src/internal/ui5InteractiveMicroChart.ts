@@ -37,6 +37,7 @@ export function interactiveMicroChartMarks(entries: readonly InteractiveMicroCha
   max?: number
   precedingPoint?: number
   succeedingPoint?: number
+  filled?: boolean
 }): InteractiveMarks {
   const colors = Object.fromEntries(entries.map(({ key, item }, index) => [key, microChartColor(item.color, index)]))
   const groups: Record<string, MicroChartMark[]> = Object.create(null)
@@ -55,16 +56,18 @@ export function interactiveMicroChartMarks(entries: readonly InteractiveMicroCha
   }
 
   if (kind === 'donut') {
+    const radius = options.filled ? 38.5 : 33
+    const thickness = options.filled ? undefined : 11
     const max = values.reduce((result, value) => Math.max(result, value), 1)
     const total = values.reduce((sum, value) => sum + value / max, 0)
     let start = 0
     for (const entry of entries) {
       const end = Math.min(1, start + (total ? entry.value / max / total : 0))
-      const arc = sectorMark(44, 44, 33, start, end, colors[entry.key]!, 11)
+      const arc = sectorMark(44, 44, radius, start, end, colors[entry.key]!, thickness)
       groups[entry.key] = arc ? [arc] : []
       start = end
     }
-    return { width: 88, height: 88, groups, base: [sectorMark(44, 44, 33, 0, 1, microChartTrack, 11)!], colors }
+    return { width: 88, height: 88, groups, base: [sectorMark(44, 44, radius, 0, 1, microChartTrack, thickness)!], colors }
   }
 
   const prev = options.precedingPoint

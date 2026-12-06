@@ -30,7 +30,18 @@ const metadata = `<?xml version="1.0" encoding="utf-8"?>
     <Schema Namespace="CatalogService" xmlns="http://docs.oasis-open.org/odata/ns/edm">
       <EntityContainer Name="EntityContainer">
         <EntitySet Name="Products" EntityType="CatalogService.Products"/>
+        <EntitySet Name="Campaigns" EntityType="CatalogService.Campaign">
+          <NavigationPropertyBinding Path="Alternatives" Target="Products"/>
+        </EntitySet>
       </EntityContainer>
+      <EntityType Name="Campaign">
+        <Key><PropertyRef Name="ID"/></Key>
+        <Property Name="ID" Type="Edm.Int32" Nullable="false"/>
+        <Property Name="Name" Type="Edm.String"/>
+        <Property Name="Subtitle" Type="Edm.String"/>
+        <NavigationProperty Name="Products" Type="Collection(CatalogService.Products)" ContainsTarget="true"/>
+        <NavigationProperty Name="Alternatives" Type="Collection(CatalogService.Products)"/>
+      </EntityType>
       <EntityType Name="Products">
         <Key><PropertyRef Name="ID"/></Key>
         <Property Name="ID" Type="Edm.Int32" Nullable="false"/>
@@ -68,9 +79,13 @@ const metadata = `<?xml version="1.0" encoding="utf-8"?>
 /**
  * An in-memory OData V4 catalog service for the Ui5DataTable samples: metadata with UI.LineItem and labels, and a
  * Products set answering `$skip`, `$top`, `$count` and `$orderby`. `onRequest` sees each query (for example to show
- * the `$filter` the table sends); the sample service does not evaluate filters itself.
+ * the `$filter` the table sends). Optional navigation collections support the nested demo's Product ID equality filter.
  */
-export function createDataTableProductsService(onRequest?: (query: URLSearchParams) => void) {
+export function createDataTableProductsService(
+  onRequest?: (query: URLSearchParams) => void,
+  collections?: Readonly<Record<string, ReturnType<typeof createDataTableProducts>>>,
+  campaigns: readonly { ID: number, Name: string, Subtitle?: string }[] = [],
+) {
   const products = createDataTableProducts()
   return createODataV4Model({
     serviceUrl: 'https://storybook.example.test/catalog/',
@@ -79,8 +94,17 @@ export function createDataTableProductsService(onRequest?: (query: URLSearchPara
       if (url.pathname.endsWith('/$metadata'))
         return new Response(metadata, { headers: { 'content-type': 'application/xml' } })
       onRequest?.(url.searchParams)
+      const isCount = url.pathname.endsWith('/$count')
+      const collectionPath = url.pathname.slice('/catalog'.length).replace(/\/\$count$/, '')
+      if (collectionPath === '/Campaigns')
+        return Response.json({ value: campaigns })
+      const source = collections && collectionPath !== '/Products' ? collections[collectionPath] ?? [] : products
+      const id = collections && url.searchParams.get('$filter')?.match(/\bID eq (\d+)\b/)?.[1]
+      const filtered = id ? source.filter(row => row.ID === Number(id)) : source
+      if (isCount)
+        return new Response(String(filtered.length), { headers: { 'content-type': 'text/plain' } })
       const [path, direction] = (url.searchParams.get('$orderby') ?? '').split(' ') as [keyof typeof products[number] | '', string | undefined]
-      const sorted = path ? [...products].sort((a, b) => (a[path] > b[path] ? 1 : a[path] < b[path] ? -1 : 0) * (direction === 'desc' ? -1 : 1)) : products
+      const sorted = path ? [...filtered].sort((a, b) => (a[path] > b[path] ? 1 : a[path] < b[path] ? -1 : 0) * (direction === 'desc' ? -1 : 1)) : filtered
       const skip = Number(url.searchParams.get('$skip') ?? 0)
       const top = Number(url.searchParams.get('$top') ?? sorted.length)
       return Response.json({ '@odata.count': sorted.length, 'value': sorted.slice(skip, skip + top) })

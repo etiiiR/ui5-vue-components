@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import type { ODataFilterConditions } from '@ui5-vue/odata/filterConditions'
-import type { Ui5DataTableColumn, Ui5DataTableNavigationMode } from './ui5DataTable'
+import type { Ui5DataTableColumn, Ui5DataTableNavigationMode, Ui5DataTableSection } from './ui5DataTable'
 import { createODataV4Model } from '@ui5-vue/odata/v4'
 import { h, ref, shallowRef } from 'vue'
 import { createDataTableProducts, createDataTableProductsService } from '../../../src/samples/dataTableProductsFixture'
@@ -73,6 +73,196 @@ export const Paginated: Story = {
 export const Scrolling: Story = {
   name: 'Filter row and scrolling',
   render: clientTable('Scroll'),
+}
+
+export const NestedSections: Story = {
+  name: 'Nested entity tables with shared filters',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Supply a tree of entities through `sections`. Each section has a stable key, title, optional subtitle, child sections, and its own rows. A grid mounts when its section and ancestors are expanded. The shared column filters evaluate every section, including collapsed branches, and preserve expansion state while filtering. Use `v-model:expanded-section-keys` to control expansion and `#sectionHeader="{ section, matchCount, countKnown, level, expanded }"` to customize the header content. Each child grid scrolls through its matching rows, with a visible row limit set by `sectionVisibleRowCount`.',
+      },
+    },
+  },
+  render: () => ({
+    setup() {
+      const products = createDataTableProducts()
+      const sections: Ui5DataTableSection[] = [
+        {
+          key: 'promotions',
+          title: 'Promotions',
+          children: [
+            { key: 'current', title: 'Current assortment', subtitle: 'Week 25 · In store', rows: products.slice(0, 24) },
+            { key: 'upcoming', title: 'Upcoming assortment', subtitle: 'Week 26 · Online', rows: products.slice(24, 48) },
+          ],
+        },
+        {
+          key: 'seasonal',
+          title: 'Seasonal planning',
+          children: [
+            { key: 'summer', title: 'Summer assortment', subtitle: 'Weeks 27–30 · In store', rows: products.slice(48, 72) },
+          ],
+        },
+      ]
+      const expanded = ref<readonly string[]>(['promotions', 'current', 'seasonal'])
+      return () => h(Ui5DataTable, {
+        'sections': sections,
+        columnDefinitions,
+        'sectionVisibleRowCount': 6,
+        'expandedSectionKeys': expanded.value,
+        'onUpdate:expandedSectionKeys': keys => expanded.value = keys,
+      }, {
+        sectionHeader: ({ section, matchCount }: { section: Ui5DataTableSection, matchCount: number }) => [
+          h('strong', section.title),
+          section.subtitle && h('span', { style: 'display: block; font-size: var(--sapFontSmallSize); color: var(--sapContent_LabelColor)' }, `${section.subtitle} · ${matchCount}`),
+        ],
+      })
+    },
+  }),
+}
+
+export const NestedTableOptions: Story = {
+  name: 'Standalone and metadata-driven child tables',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Each child grid has its own Select All checkbox and column menus for sorting and layout. Its sort and column preferences survive collapsing and reopening within the DataTable. Set `tableOptions` on a section or use the `sectionTableOptions` callback for discovered sections. Supply `columnDefinitions` for a standalone configuration, or set `metadata: true` to discover columns from the section’s OData collection. You can also supply an explicit metadata request. Use `metadataOverrides` to alter the generated fields, `additionalColumns` to extend them, and `columnOverrides` to change any column option. Customize grid properties or use scoped header and cell slots. The global filter uses the outer table’s filter fields.',
+      },
+    },
+  },
+  render: () => ({
+    setup() {
+      const products = createDataTableProducts()
+      const productsPath = '/Campaigns(1)/Products'
+      const model = createDataTableProductsService(undefined, { [productsPath]: products.slice(12, 24) })
+      const sections: Ui5DataTableSection[] = [
+        {
+          key: 'standalone',
+          title: 'Standalone columns',
+          rows: products.slice(0, 12),
+          tableOptions: {
+            columnDefinitions: [
+              { property: 'ID', label: 'ID', sortProperty: 'ID', width: '8rem' },
+              { property: 'Name', label: 'Product', sortProperty: 'Name' },
+              { property: 'Stock', label: 'Stock', sortProperty: 'Stock', hAlign: 'End', width: '9rem' },
+            ],
+          },
+        },
+        {
+          key: 'metadata',
+          title: 'Metadata with column overrides',
+          odataPath: productsPath,
+          tableOptions: {
+            metadata: { version: 4, model, path: '/Products', properties: ['ID', 'Name', 'Price'] },
+            metadataOverrides: { overrides: { Name: { label: 'Article' } } },
+            columnOverrides: { ID: { width: '8rem' }, Price: { label: 'Current price', width: '9rem' } },
+            additionalColumns: [{ property: 'Available', label: 'Availability', sortProperty: 'Available', width: '9rem' }],
+          },
+        },
+      ]
+      return () => h(Ui5DataTable, {
+        model,
+        sections,
+        columnDefinitions,
+        sectionVisibleRowCount: 5,
+        expandedSectionKeys: ['standalone', 'metadata'],
+      })
+    },
+  }),
+}
+
+const odataSectionColumns = columnDefinitions.map((column): Ui5DataTableColumn => column.property === 'ID'
+  ? {
+      ...column,
+      operators: ['EQ'],
+      maxConditions: 1,
+      filterField: { key: 'ID', path: 'ID', label: 'Product ID', edmType: 'Edm.Int32' },
+    }
+  : { ...column, filterControl: 'none' })
+
+export const ODataNestedSections: Story = {
+  name: 'Lazy OData associations and compositions',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Set `odataPath` on a section to a collection or a to-many navigation path on the shared OData model. Expanding requests the first viewport of rows. Try entering `=49` under Product ID to locate the collapsed Summer assortment using filtered counts. Change the sort or columns in an expanded grid, then use Save As and set the view as the default to restore those preferences after reloading. Rows are still fetched on expansion.',
+      },
+    },
+  },
+  render: () => ({
+    setup() {
+      const products = createDataTableProducts()
+      const current = '/Campaigns(1)/Products'
+      const upcoming = '/Campaigns(2)/Products'
+      const summer = '/Seasons(1)/Campaigns(3)/Products'
+      const model = createDataTableProductsService(undefined, {
+        [current]: products.slice(0, 24),
+        [upcoming]: products.slice(24, 48),
+        [summer]: products.slice(48, 72),
+      })
+      const sections: Ui5DataTableSection[] = [
+        { key: 'promotions', title: 'Promotions', children: [
+          { key: 'current', title: 'Current assortment', odataPath: current },
+          { key: 'upcoming', title: 'Upcoming assortment', odataPath: upcoming },
+        ] },
+        { key: 'seasonal', title: 'Seasonal planning', children: [
+          { key: 'summer', title: 'Summer assortment', odataPath: summer },
+        ] },
+      ]
+      return () => h(Ui5DataTable, {
+        model,
+        sections,
+        columnDefinitions: odataSectionColumns,
+        sectionVisibleRowCount: 6,
+        variantManagement: true,
+        persistencyKey: 'storybook.dataTable.nestedOData',
+      })
+    },
+  }),
+}
+
+export const ODataDiscoveredSections: Story = {
+  name: 'Sections discovered from OData parents',
+  parameters: {
+    docs: {
+      description: {
+        story: 'The table reads the Campaigns entity set and discovers Products (a composition) and Alternatives (an association) from CSDL. Expanding a collection loads its rows. Enter `=49` under Product ID to find a match in a collapsed campaign without fetching its rows. Use `navigationProperties` to choose which to-many properties share the table’s columns.',
+      },
+    },
+  },
+  render: () => ({
+    setup() {
+      const products = createDataTableProducts()
+      const model = createDataTableProductsService(undefined, {
+        '/Campaigns(1)/Products': products.slice(0, 12),
+        '/Campaigns(1)/Alternatives': products.slice(12, 24),
+        '/Campaigns(2)/Products': products.slice(24, 48),
+        '/Campaigns(2)/Alternatives': products.slice(48, 72),
+      }, [
+        { ID: 1, Name: 'Spring campaign', Subtitle: 'In store' },
+        { ID: 2, Name: 'Summer campaign', Subtitle: 'Online' },
+      ])
+      const odataSections = { path: '/Campaigns', titleProperty: 'Name', subtitleProperty: 'Subtitle' }
+      return () => h(Ui5DataTable, { model, odataSections, columnDefinitions: odataSectionColumns, sectionVisibleRowCount: 6 })
+    },
+  }),
+}
+
+export const ODataFullCollection: Story = {
+  name: 'Flat OData collection with local filters',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Use `odataLoadMode="All"` on a flat table to read the collection without a requested page limit. The grid filters the loaded rows locally. The client follows continuation links when the service enforces paging.',
+      },
+    },
+  },
+  render: () => ({
+    setup() {
+      const model = createDataTableProductsService()
+      return () => h(Ui5DataTable, { model, odataPath: '/Products', odataLoadMode: 'All', columnDefinitions })
+    },
+  }),
 }
 
 export const Compact: Story = {

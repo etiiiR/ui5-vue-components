@@ -8,7 +8,7 @@ describe('sap.m.Image visual parity', () => {
       const rect = $image[0].getBoundingClientRect()
       expect(rect.width).to.equal(96)
       expect(rect.height).to.equal(64)
-      expect($image.attr('alt')).to.equal('World map')
+      expect($image.attr('alt')).to.equal('Workbench logo')
       expect($image.attr('role')).to.equal(undefined)
     })
     cy.get('span.sapMImg').should(($image) => {

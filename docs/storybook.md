@@ -10,7 +10,7 @@ The component and Storybook builds use the checked-in generated data. Some local
 
 Storybook Docs uses React internally. Keep the development dependencies `react` and `react-dom` pinned to the same exact version when updating them; mismatched versions prevent Docs from rendering.
 
-Use **Show code** on an example, or open a story's **Code** panel, to copy usage code. Storybook updates supported snippets when you change the controls. Custom render stories may show their original story source instead.
+Use **Show code** on an example, or open a story's **Code** panel, to copy usage code. Stories with interactive Controls use Storybook's reactive snippets. Stories with fixed demo fixtures show a complete Vue SFC generated from the fixture, including its data, event handlers, and styling. A story can supply its own `parameters.docs.source.code` when it has a handwritten example.
 
 The implementation source imports other library files. To use a component in your application, copy a usage example and import the component from `@ui5-vue/components`, along with the package stylesheet.
 

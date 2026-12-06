@@ -17,6 +17,13 @@ export type Ui5DataTableMessageKey
     | 'clearFilter'
     | 'clearAllFilters'
     | 'showing'
+    | 'matchingRows'
+    | 'checkingSections'
+    | 'sectionCountError'
+    | 'sectionRowsError'
+    | 'collectionLoadError'
+    | 'loadingParents'
+    | 'parentLoadError'
     | 'activeFilters'
     | 'navigationMode'
     | 'navigationScroll'
@@ -47,6 +54,13 @@ export const ui5DataTableMessages: Ui5MessageBundles<Ui5DataTableMessageKey> = {
     clearFilter: 'Clear filter of {0}',
     clearAllFilters: 'Clear All Filters',
     showing: 'Showing {0} of {1}',
+    matchingRows: 'Matching rows: {0}',
+    checkingSections: 'Checking sections…',
+    sectionCountError: 'Some sections could not be checked.',
+    sectionRowsError: 'Could not load the rows in this section.',
+    collectionLoadError: 'Could not load the table rows.',
+    loadingParents: 'Loading sections…',
+    parentLoadError: 'Could not load the parent sections.',
     activeFilters: 'Filtered by: {0}',
     navigationMode: 'Row navigation',
     navigationScroll: 'Scroll',
@@ -72,6 +86,13 @@ export const ui5DataTableMessages: Ui5MessageBundles<Ui5DataTableMessageKey> = {
     clearFilter: 'Filter von {0} löschen',
     clearAllFilters: 'Alle Filter löschen',
     showing: '{0} von {1} angezeigt',
+    matchingRows: 'Passende Zeilen: {0}',
+    checkingSections: 'Abschnitte werden geprüft…',
+    sectionCountError: 'Einige Abschnitte konnten nicht geprüft werden.',
+    sectionRowsError: 'Die Zeilen dieses Abschnitts konnten nicht geladen werden.',
+    collectionLoadError: 'Die Tabellenzeilen konnten nicht geladen werden.',
+    loadingParents: 'Abschnitte werden geladen…',
+    parentLoadError: 'Die übergeordneten Abschnitte konnten nicht geladen werden.',
     activeFilters: 'Gefiltert nach: {0}',
     navigationMode: 'Zeilennavigation',
     navigationScroll: 'Blättern',
@@ -97,6 +118,13 @@ export const ui5DataTableMessages: Ui5MessageBundles<Ui5DataTableMessageKey> = {
     clearFilter: 'Effacer le filtre de {0}',
     clearAllFilters: 'Effacer tous les filtres',
     showing: '{0} sur {1} affichés',
+    matchingRows: 'Lignes correspondantes : {0}',
+    checkingSections: 'Vérification des sections…',
+    sectionCountError: 'Certaines sections n’ont pas pu être vérifiées.',
+    sectionRowsError: 'Impossible de charger les lignes de cette section.',
+    collectionLoadError: 'Impossible de charger les lignes de la table.',
+    loadingParents: 'Chargement des sections…',
+    parentLoadError: 'Impossible de charger les sections parentes.',
     activeFilters: 'Filtré par : {0}',
     navigationMode: 'Navigation dans les lignes',
     navigationScroll: 'Défilement',
@@ -122,6 +150,13 @@ export const ui5DataTableMessages: Ui5MessageBundles<Ui5DataTableMessageKey> = {
     clearFilter: 'Cancella filtro di {0}',
     clearAllFilters: 'Cancella tutti i filtri',
     showing: '{0} di {1} visualizzati',
+    matchingRows: 'Righe corrispondenti: {0}',
+    checkingSections: 'Verifica delle sezioni…',
+    sectionCountError: 'Impossibile verificare alcune sezioni.',
+    sectionRowsError: 'Impossibile caricare le righe di questa sezione.',
+    collectionLoadError: 'Impossibile caricare le righe della tabella.',
+    loadingParents: 'Caricamento delle sezioni…',
+    parentLoadError: 'Impossibile caricare le sezioni padre.',
     activeFilters: 'Filtrato per: {0}',
     navigationMode: 'Navigazione righe',
     navigationScroll: 'Scorrimento',

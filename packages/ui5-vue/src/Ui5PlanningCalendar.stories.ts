@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import type { Ui5PlanningCalendarAppointment, Ui5PlanningCalendarEvent, Ui5PlanningCalendarRow } from './ui5PlanningCalendar'
+import { ref, watch } from 'vue'
 import Ui5PlanningCalendar from './Ui5PlanningCalendar.vue'
 
 const meta = {
@@ -60,6 +62,53 @@ export const DragAndDrop: Story = {
   args: {
     rows: meta.args.rows.map(row => ({ ...row, enableAppointmentsDragAndDrop: true, enableAppointmentsResize: true, enableAppointmentsCreate: true })),
   },
+  render: args => ({
+    components: { Ui5PlanningCalendar },
+    setup() {
+      const rows = ref<Ui5PlanningCalendarRow[]>(args.rows ?? [])
+      watch(() => args.rows, value => rows.value = value ?? [])
+      let nextId = 0
+
+      function updateAppointment(event: Ui5PlanningCalendarEvent) {
+        const { appointment, calendarRow, startDate, endDate, copy } = event.getParameters() as {
+          appointment?: Ui5PlanningCalendarAppointment
+          calendarRow: Ui5PlanningCalendarRow
+          startDate: Date
+          endDate: Date
+          copy?: boolean
+        }
+        const updated = appointment && !copy
+          ? { ...appointment, startDate, endDate }
+          : { ...appointment, id: `appointment-${++nextId}`, title: appointment?.title ?? 'New appointment', startDate, endDate }
+        rows.value = rows.value.map((row) => {
+          const appointments = row.appointments ?? []
+          const source = appointment && appointments.includes(appointment)
+          if (row === calendarRow) {
+            return {
+              ...row,
+              appointments: source && !copy ? appointments.map(item => item === appointment ? updated : item) : [...appointments, updated],
+            }
+          }
+          return source && !copy ? { ...row, appointments: appointments.filter(item => item !== appointment) } : row
+        })
+      }
+
+      // Registering the listener allows moves between rows with drag and drop enabled.
+      function allowDrop() {}
+
+      return { args, rows, updateAppointment, allowDrop }
+    },
+    template: `
+      <Ui5PlanningCalendar
+        v-bind="args"
+        v-model:rows="rows"
+        @appointment-drag-enter="allowDrop"
+        @appointment-drop="updateAppointment"
+        @appointment-resize="updateAppointment"
+        @appointment-create="updateAppointment"
+      />
+    `,
+  }),
 }
 /** OneMonth on size M: the month grid picks the day the rows list (SAPUI5 OneMonthDatesRow mode 1). */
 export const OneMonthSmall: Story = {

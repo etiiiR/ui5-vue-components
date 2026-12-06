@@ -1,3 +1,4 @@
+import type { Ui5DataTableSectionPreferences } from './ui5DataTable'
 import type { Ui5FioriAnalyticalViewMode } from './ui5FioriFloorplans'
 import type { ODataTableSettingsState, useODataTableSettings } from './useODataTableSettings'
 import { resolveAnalyticalViewMode } from './ui5FioriFloorplans'
@@ -43,6 +44,25 @@ export interface Ui5ODataTableVariantsSlotContext {
   select: (key: string) => boolean
 }
 
+function sameSectionPreferences(a: Ui5DataTableSectionPreferences, b: Ui5DataTableSectionPreferences) {
+  if (a.fixedColumnCount !== b.fixedColumnCount)
+    return false
+  if (a.columnOrder?.length !== b.columnOrder?.length || a.columnOrder?.some((key, index) => key !== b.columnOrder?.[index]))
+    return false
+  if (a.sorters?.length !== b.sorters?.length || a.sorters?.some((sorter, index) => {
+    const other = b.sorters?.[index]
+    return sorter.path !== other?.path || Boolean(sorter.descending) !== Boolean(other?.descending)
+  })) {
+    return false
+  }
+  const bColumns = b.columns ?? {}
+  const aColumns = Object.entries(a.columns ?? {})
+  return aColumns.length === Object.keys(bColumns).length && aColumns.every(([key, column]) => {
+    const other = bColumns[key]
+    return Object.hasOwn(bColumns, key) && column.width === other?.width && column.visible === other?.visible
+  })
+}
+
 export function sameTableSettings(a: ODataTableSettingsState, b: ODataTableSettingsState, defaultViewMode?: Ui5FioriAnalyticalViewMode) {
   if (defaultViewMode && resolveAnalyticalViewMode(a.viewMode, defaultViewMode) !== resolveAnalyticalViewMode(b.viewMode, defaultViewMode))
     return false
@@ -52,6 +72,12 @@ export function sameTableSettings(a: ODataTableSettingsState, b: ODataTableSetti
     return false
   if ((a.pageSize || undefined) !== (b.pageSize || undefined) || (a.navigationMode || undefined) !== (b.navigationMode || undefined))
     return false
+  const aSections = Object.entries(a.sectionPreferences ?? {})
+  const bSections = b.sectionPreferences ?? {}
+  if (aSections.length !== Object.keys(bSections).length || aSections.some(([key, preferences]) =>
+    !Object.hasOwn(bSections, key) || !sameSectionPreferences(preferences, bSections[key]!))) {
+    return false
+  }
   const aWidths = Object.entries(a.widths ?? {})
   if (aWidths.length !== Object.keys(b.widths ?? {}).length || aWidths.some(([key, width]) => b.widths?.[key] !== width))
     return false

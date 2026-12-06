@@ -6,7 +6,7 @@ except for the third-party material listed below, which keeps its own license.
 
 Third-party material
 
-- OpenUI5 1.153.0
+- OpenUI5 1.153.0 and selected control metadata and styles from 1.154.0
   Copyright (c) 2009-2026 SAP SE or an SAP affiliate company.
   Licensed under the Apache License, Version 2.0. See OPENUI5-LICENSE.txt.
   Used for: theme stylesheets, icon fonts and images, resource-bundle texts,
@@ -29,6 +29,15 @@ Third-party material
 
 - VueUse 15.0.0, Copyright (c) 2019-PRESENT Anthony Fu.
   Licensed under the MIT License. See licenses/VUEUSE-MIT.txt.
+
+- Ace 1.36.5, Copyright (c) 2010 Ajax.org B.V.
+  Licensed under the BSD 3-Clause License. See licenses/ACE-BSD-3-CLAUSE.txt.
+
+- Tiptap 3.35.1, Copyright (c) 2025 Tiptap GmbH.
+  Licensed under the MIT License. See licenses/TIPTAP-MIT.txt.
+
+- TinyMCE 6.8.6 Oxide toolbar icons, Copyright (c) 2022 Ephox Corporation DBA Tiny Technologies, Inc.
+  Licensed under the MIT License. See licenses/TINYMCE-ICONS-MIT.txt.
 
 - Hyphenopoly 2.6.1, Copyright (c) Mathias Nater, MIT License, with
   hyphenation patterns under their individual licenses (MIT, MPL-1.1, LPPL-1.3c

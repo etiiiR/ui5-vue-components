@@ -13,7 +13,11 @@ import { ui5DateFormatLocaleData } from '@ui5-vue/core/ui5DateFormatLocaleData'
 import { useUi5LocaleDirection } from '@ui5-vue/core/ui5Locale'
 import { useUi5ModelContext } from '@ui5-vue/core/ui5ModelContext'
 import { computed, getCurrentInstance, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, ref, shallowRef, toRaw, useAttrs, useId, watch } from 'vue'
+import { calendarPartOptions, calendarWeekdayLabels, createCalendarFormatter, intlCalendarNames, monthKey, readCalendarParts } from './internal/ui5CalendarFormat'
 import Ui5DateTimePickerTimePanel from './internal/Ui5DateTimePickerTimePanel.vue'
+import { hasLocalUi5CompactDensity } from './internal/ui5OverlayDensity'
+import Ui5OverlayTeleport from './internal/Ui5OverlayTeleport.vue'
+import { useLocalizedInteger } from './internal/useLocalizedInteger'
 import Ui5Button from './Ui5Button.vue'
 import { getUi5CalendarAccessibilityMessage } from './ui5CalendarAccessibilityMessages'
 import { subscribeCalendarLegend } from './ui5CalendarLegendRegistry'
@@ -223,6 +227,8 @@ const textAlign = ref<Ui5TextAlign>(props.textAlign)
 const textDirection = ref<Ui5TextDirection>(props.textDirection)
 const localeIsRtl = useUi5LocaleDirection()
 const locale = computed(() => props.locale || (typeof navigator === 'undefined' ? 'en-US' : navigator.language) || 'en-US')
+const formatForLocale = computed(() => createCalendarFormatter(locale.value, 'UTC'))
+const { formatInteger, localizedDigitsToAscii } = useLocalizedInteger(locale)
 const dateTimeMode = computed(() => props._dateTimePicker !== undefined)
 const dateTimeOptions = computed(() => props._dateTimePicker)
 const dateTimeTab = ref<'Cal' | 'Clk'>('Cal')
@@ -296,13 +302,6 @@ const displayFormatType = ref<Ui5CalendarType | ''>(normalizeDisplayFormatType(p
 const displayFormatValue = ref(normalizeUi5String(props.displayFormat))
 const valueFormatValue = ref(normalizeUi5String(props.valueFormat))
 const dateTimeFormat = computed(() => displayFormatValue.value || 'medium')
-const intlCalendarNames: Record<Ui5CalendarType, string> = {
-  Gregorian: 'gregory',
-  Islamic: 'islamic',
-  Japanese: 'japanese',
-  Persian: 'persian',
-  Buddhist: 'buddhist',
-}
 const displayCalendarName = computed(() => {
   void valueBindingRevision.value
   const type = activeBoundValueType()
@@ -508,7 +507,7 @@ const highZoomDayOptions = computed(() => {
     const date = makeUtcDate(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate() + offset)
     if (calendarMonthKey(date) !== monthKey)
       break
-    days.push({ key: dateToValue(date), text: calendarParts(date).day })
+    days.push({ key: dateToValue(date), text: calendarDay(date) })
   }
   return days
 })
@@ -712,21 +711,21 @@ function makeLocalDate(year: number, month: number, day: number) {
   return date
 }
 
-function displayDateFormatter(options: Intl.DateTimeFormatOptions = {}) {
-  return new Intl.DateTimeFormat(locale.value, { ...options, calendar: displayCalendarName.value, timeZone: 'UTC' })
+function displayDateFormatter(options: Intl.DateTimeFormatOptions) {
+  return formatForLocale.value(options, displayCalendarName.value)
 }
 
 function calendarParts(date: Date) {
-  const parts = displayDateFormatter({ day: 'numeric', month: 'numeric', year: 'numeric', era: 'short' }).formatToParts(date)
-  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find(part => part.type === type)?.value ?? ''
-  const day = displayDateFormatter({ day: 'numeric' }).format(date)
-  return { day, month: get('month'), year: get('year'), era: get('era') }
+  return readCalendarParts(date, displayDateFormatter(calendarPartOptions))
+}
+
+function calendarDay(date: Date) {
+  return displayDateFormatter({ day: 'numeric' }).format(date)
 }
 
 function numericCalendarParts(date: Date) {
-  const parts = displayDateFormatter({ day: 'numeric', month: 'numeric', year: 'numeric', era: 'short', numberingSystem: 'latn' }).formatToParts(date)
-  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find(part => part.type === type)?.value ?? ''
-  return { day: Number(get('day')), month: Number(get('month')), year: Number(get('year')), era: get('era') }
+  const { day, month, year, era } = readCalendarParts(date, displayDateFormatter({ ...calendarPartOptions, numberingSystem: 'latn' }))
+  return { day: Number(day), month: Number(month), year: Number(year), era }
 }
 
 function estimatedGregorianYear(calendarYear: number, era?: string) {
@@ -761,29 +760,19 @@ function resolveCalendarDate(year: number, month: number, day: number, era?: str
   if (![year, month, day].every(Number.isFinite) || month < 1 || day < 1)
     return undefined
   const approximateYear = estimatedGregorianYear(year)
-  const formatter = new Intl.DateTimeFormat(locale.value, {
-    calendar: displayCalendarName.value,
-    day: 'numeric',
-    era: 'short',
-    month: 'numeric',
-    numberingSystem: 'latn',
-    timeZone: 'UTC',
-    year: 'numeric',
-  })
+  const formatter = displayDateFormatter({ ...calendarPartOptions, numberingSystem: 'latn' })
   const first = makeUtcDate(Math.max(1, approximateYear - 2), 0, 1)
   const last = makeUtcDate(Math.min(9999, approximateYear + 3), 0, 1)
   for (let date = first; date < last; date = makeUtcDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1)) {
-    const parts = formatter.formatToParts(date)
-    const get = (partType: Intl.DateTimeFormatPartTypes) => parts.find(part => part.type === partType)?.value ?? ''
-    if (Number(get('year')) === year && Number(get('month')) === month && Number(get('day')) === day && (!era || get('era') === era))
+    const parts = readCalendarParts(date, formatter)
+    if (Number(parts.year) === year && Number(parts.month) === month && Number(parts.day) === day && (!era || parts.era === era))
       return date
   }
   return undefined
 }
 
 function calendarMonthKey(date: Date) {
-  const parts = calendarParts(date)
-  return `${parts.era}:${parts.year}:${parts.month}`
+  return monthKey(calendarParts(date))
 }
 
 function calendarYearKey(date: Date) {
@@ -1251,15 +1240,6 @@ function rememberCommittedInputValue(displayValue = inputText.value) {
   lastCommittedModelValue.value = modelValueProperty.value ?? ''
 }
 
-function localizedDigitsToAscii(value: string) {
-  const digits = new Map<string, string>()
-  for (let digit = 0; digit <= 9; digit++) {
-    const localized = new Intl.NumberFormat(locale.value, { useGrouping: false }).format(digit)
-    digits.set(localized, String(digit))
-  }
-  return [...value].map(character => digits.get(character) ?? character).join('')
-}
-
 function monthName(month: number, width: 'short' | 'long' = 'long') {
   return new Intl.DateTimeFormat(locale.value, { month: width, timeZone: 'UTC' }).format(makeUtcDate(2024, month, 1))
 }
@@ -1373,7 +1353,7 @@ function getCldrQuarterLabel(token: string, quarter: number): string {
   const data = getUi5DateFormatLocaleData()
   const width = token.length === 3 ? 'abbreviated' : token.length === 4 ? 'wide' : token.length > 4 ? 'narrow' : undefined
   if (!width)
-    return new Intl.NumberFormat(locale.value, { useGrouping: false, minimumIntegerDigits: token.length }).format(quarter + 1)
+    return formatInteger(quarter + 1, token.length)
   const context = token[0] === 'q' ? 'standAlone' : 'format'
   return data.quarters[context][width][quarter] ?? data.quarters.format[width][quarter] ?? ''
 }
@@ -1436,32 +1416,29 @@ function formatExtendedValueFormat(date: Date, pattern: string) {
         const raw = length === 2
           ? String(year).slice(-2)
           : String(year).padStart(length === 1 && year < 100 ? 4 : length, '0')
-        return new Intl.NumberFormat(locale.value, { useGrouping: false }).format(Number(raw)).padStart(length, '0')
+        return formatInteger(Number(raw)).padStart(length, '0')
       }
       case 'weekYear': {
         const year = getDateWeek(date).year
         const raw = length === 2 ? String(year).slice(-2) : String(year).padStart(length, '0')
-        return new Intl.NumberFormat(locale.value, { useGrouping: false }).format(Number(raw)).padStart(length, '0')
+        return formatInteger(Number(raw)).padStart(length, '0')
       }
       case 'week': {
         const week = getDateWeek(date).week
         if (length >= 3) {
-          const localizedWeek = new Intl.NumberFormat(locale.value, { useGrouping: false, minimumIntegerDigits: 2 }).format(week)
+          const localizedWeek = formatInteger(week, 2)
           return getCldrCalendarWeekPattern(value).replace('{0}', localizedWeek)
         }
-        const raw = String(week).padStart(length, '0')
-        return new Intl.NumberFormat(locale.value, { useGrouping: false }).format(Number(raw)).padStart(length, '0')
+        return formatInteger(week).padStart(length, '0')
       }
       case 'month': {
         if (length >= 3) {
           return getCldrDateLabel(value, date.getUTCMonth())
         }
-        const raw = String(date.getUTCMonth() + 1).padStart(length, '0')
-        return new Intl.NumberFormat(locale.value, { useGrouping: false }).format(Number(raw)).padStart(length, '0')
+        return formatInteger(date.getUTCMonth() + 1).padStart(length, '0')
       }
       case 'day': {
-        const raw = String(date.getUTCDate()).padStart(length, '0')
-        return new Intl.NumberFormat(locale.value, { useGrouping: false }).format(Number(raw)).padStart(length, '0')
+        return formatInteger(date.getUTCDate()).padStart(length, '0')
       }
       case 'era': {
         const era = length >= 5 ? 'narrow' : length === 4 ? 'long' : 'short'
@@ -1473,8 +1450,7 @@ function formatExtendedValueFormat(date: Date, pattern: string) {
       case 'dayNumberOfWeek': {
         const weekInfo = localeWeekConfiguration.value
         const dayNumber = (date.getUTCDay() - weekInfo.firstDay + 7) % 7 + 1
-        const raw = String(dayNumber).padStart(length, '0')
-        return new Intl.NumberFormat(locale.value, { useGrouping: false }).format(Number(raw)).padStart(length, '0')
+        return formatInteger(dayNumber).padStart(length, '0')
       }
       case 'quarter': {
         const quarter = Math.floor(date.getUTCMonth() / 3)
@@ -1663,8 +1639,8 @@ function formatWithDisplayPattern(date: Date, pattern: string) {
       case 'MMM': return calendarMonthName(date, 'short')
       case 'MM': return parts.month.padStart(2, '0')
       case 'M': return parts.month
-      case 'dd': return parts.day.padStart(2, '0')
-      default: return parts.day
+      case 'dd': return calendarDay(date).padStart(2, '0')
+      default: return calendarDay(date)
     }
   })
 }
@@ -1964,20 +1940,7 @@ const weekConfiguration = computed(() => {
   }
 })
 const calendarWeekStart = computed(() => weekConfiguration.value.firstDay)
-const weekdayLabels = computed(() => {
-  const firstDay = calendarWeekStart.value
-  return Array.from({ length: 7 }, (_, index) => {
-    const date = makeUtcDate(2023, 0, 1 + (firstDay + index) % 7)
-    return new Intl.DateTimeFormat(locale.value, { weekday: 'short', timeZone: 'UTC' }).format(date)
-  })
-})
-const weekdayWideLabels = computed(() => {
-  const firstDay = calendarWeekStart.value
-  return Array.from({ length: 7 }, (_, index) => {
-    const date = makeUtcDate(2023, 0, 1 + (firstDay + index) % 7)
-    return new Intl.DateTimeFormat(locale.value, { weekday: 'long', timeZone: 'UTC' }).format(date)
-  })
-})
+const weekdayLabels = computed(() => calendarWeekdayLabels(locale.value, calendarWeekStart.value))
 const weekHeaderLabel = computed(() => {
   return getUi5CalendarMessage(locale.value, 'CALENDAR_WEEK')
 })
@@ -1998,13 +1961,13 @@ const dayCells = computed(() => {
     return {
       date,
       value,
-      day: calendarParts(date).day,
+      day: calendarDay(date),
       otherMonth: calendarMonthKey(date) !== monthKey,
       today: value === todayValue.value,
       selected: value === displayedSelectedValue.value,
       active: value === dateToValue(activeDate.value),
       secondaryDay: effectiveSecondaryCalendarType.value
-        ? new Intl.DateTimeFormat(locale.value, { calendar: intlCalendarNames[effectiveSecondaryCalendarType.value], day: 'numeric', timeZone: 'UTC' }).format(date)
+        ? formatForLocale.value({ day: 'numeric' }, intlCalendarNames[effectiveSecondaryCalendarType.value]).format(date)
         : '',
       disabled: !isDateWithinBounds(date),
       weekend: specialType === 'Working' || secondarySpecialType === 'Working'
@@ -2194,7 +2157,7 @@ function updatePopupPosition() {
   if (!anchor || typeof window === 'undefined')
     return
   const rect = anchor.getBoundingClientRect()
-  const compact = document.documentElement.classList.contains('sapUiSizeCompact') || document.body.classList.contains('sapUiSizeCompact')
+  const compact = Boolean(anchor.closest('.sapUiSizeCompact') || rootRef.value?.closest('.sapUiSizeCompact'))
   const popupRect = popupRef.value?.getBoundingClientRect()
   const width = Math.min(popupRect?.width || (compact ? 274 : 322), window.innerWidth)
   const height = Math.max(popupRect?.height || 0, compact ? 282 : calendarView.value === 'days' ? 390 : 340)
@@ -5768,7 +5731,7 @@ onBeforeUnmount(detachTimezonePopupListeners)
     class="sapUiHiddenPlaceholder"
   />
 
-  <Teleport to="body">
+  <Ui5OverlayTeleport :compact="hasLocalUi5CompactDensity(rootRef) || hasLocalUi5CompactDensity(popupAnchor)">
     <div v-if="isOpen && phoneMode" class="ui5-vue-datepicker-phone-backdrop sapMDialogBlockLayer" aria-hidden="true" />
     <div v-if="timezonePopupOpen && phoneMode" class="ui5-vue-datepicker-timezone-backdrop sapMDialogBlockLayer" aria-hidden="true" @click="closeTimezonePopup" />
     <div
@@ -5879,9 +5842,9 @@ onBeforeUnmount(detachTimezonePopupListeners)
                     <div class="sapUiCalWH sapUiCalDummy" role="columnheader" :title="weekHeaderLabel" :aria-label="weekHeaderLabel" style="visibility: hidden">
                       <span class="sapUiPseudoInvisibleText">{{ weekHeaderLabel }}</span>
                     </div>
-                    <div v-for="(weekday, index) in weekdayLabels" :key="`${weekday}-${index}`" class="sapUiCalWH" role="columnheader">
-                      <span aria-hidden="true">{{ weekday }}</span>
-                      <span class="sapUiPseudoInvisibleText">{{ weekdayWideLabels[index] }}</span>
+                    <div v-for="(weekday, index) in weekdayLabels" :key="`${weekday.short}-${index}`" class="sapUiCalWH" role="columnheader">
+                      <span aria-hidden="true">{{ weekday.short }}</span>
+                      <span class="sapUiPseudoInvisibleText">{{ weekday.long }}</span>
                     </div>
                   </div>
                   <div v-for="(week, weekIndex) in weekRows" :key="weekIndex" role="row">
@@ -6001,7 +5964,7 @@ onBeforeUnmount(detachTimezonePopupListeners)
     >
       <span :id="`${controlId}-message-text`"><slot name="formattedValueStateText">{{ valueStateMessageText }}</slot></span>
     </div>
-  </Teleport>
+  </Ui5OverlayTeleport>
 </template>
 
 <style scoped>

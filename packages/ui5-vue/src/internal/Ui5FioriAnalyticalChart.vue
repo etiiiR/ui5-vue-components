@@ -1,29 +1,40 @@
 <script setup lang="ts">
 import type { ODataAnalyticalChartConfig } from '@ui5-vue/odata/analyticalSeries'
 import type { ODataControlDescriptor } from '@ui5-vue/odata/controlMetadata'
-import type { ODataFilterDescriptor } from '@ui5-vue/odata/model'
+import type { ODataFilterDescriptor, ODataListParameters } from '@ui5-vue/odata/model'
 import type { ODataV4Model } from '@ui5-vue/odata/v4'
+import type { Ui5FioriV2AnalyticalChartConfig } from '../ui5FioriFloorplans'
 import type { useODataTableSettings } from '../useODataTableSettings'
+import type { resolveUi5FioriV2Chart } from './ui5FioriV2Analytical'
 import { useUi5Messages } from '@ui5-vue/core/ui5Messages'
 import { useODataAnalyticalSeries } from '@ui5-vue/odata/analyticalSeries'
 import { filterConditionOptions, getFilterFieldConditions, validateFilterConditions } from '@ui5-vue/odata/filterConditions'
+import { ODataV2Model } from '@ui5-vue/odata/v2'
 import { computed } from 'vue'
 import Ui5Button from '../Ui5Button.vue'
 import { ui5FioriAnalyticalChartLocaleMessages, ui5FioriAnalyticalChartMessages } from '../ui5FioriAnalyticalChartMessages'
 import Ui5MessageStrip from '../Ui5MessageStrip.vue'
 import Ui5Panel from '../Ui5Panel.vue'
 import Ui5Text from '../Ui5Text.vue'
+import { useUi5FioriV2Series } from './ui5FioriV2Analytical'
 
 const props = defineProps<{
-  model: ODataV4Model
-  chart: ODataAnalyticalChartConfig
+  model: ODataV2Model | ODataV4Model
+  chart: ODataAnalyticalChartConfig | Ui5FioriV2AnalyticalChartConfig
+  v2Chart?: Awaited<ReturnType<typeof resolveUi5FioriV2Chart>>
+  tableParameters?: ODataListParameters
   dimensionField?: ODataControlDescriptor
   settings: ReturnType<typeof useODataTableSettings>
   filters?: readonly ODataFilterDescriptor[]
   searchText?: string
 }>()
 const messages = useUi5Messages(ui5FioriAnalyticalChartMessages, ui5FioriAnalyticalChartLocaleMessages)
-const { points, loading, error } = useODataAnalyticalSeries(props.model, () => ({ ...props.chart, filters: props.filters ?? props.settings.filters.value, searchText: props.searchText }))
+const filters = computed(() => props.filters ?? props.settings.filters.value)
+const series = props.model instanceof ODataV2Model
+  ? useUi5FioriV2Series(props.model, () => props.v2Chart, () => filters.value, () => props.tableParameters, () => props.searchText)
+  : useODataAnalyticalSeries(props.model, () => ({ ...props.chart as ODataAnalyticalChartConfig, filters: filters.value, searchText: props.searchText }))
+const { loading, error } = series
+const points = computed<readonly { category: unknown, value: number, unit?: string }[]>(() => series.points.value)
 const maximum = computed(() => Math.max(1, ...points.value.map(point => Math.abs(point.value))))
 const canSelect = computed(() => !!props.dimensionField && filterConditionOptions(props.dimensionField).operators.includes('EQ'))
 const selected = computed(() => {
@@ -55,7 +66,7 @@ function select(category: unknown) {
       <Ui5MessageStrip v-if="error" :text="String(error)" type="Error" show-icon />
       <Ui5Text v-else-if="!points.length && !loading" :text="messages.noData" />
       <ul v-else class="ui5-fiori-chart" :aria-label="chart.title">
-        <li v-for="point in points" :key="String(point.category)" class="ui5-fiori-chart__row">
+        <li v-for="point in points" :key="JSON.stringify([point.category, point.unit])" class="ui5-fiori-chart__row">
           <Ui5Button
             v-if="point.category != null && canSelect"
             :text="String(point.category)"
@@ -66,7 +77,7 @@ function select(category: unknown) {
           <div class="ui5-fiori-chart__track" aria-hidden="true">
             <span class="ui5-fiori-chart__bar" :style="{ inlineSize: `${Math.abs(point.value) / maximum * 100}%` }" />
           </div>
-          <Ui5Text :text="String(point.value)" />
+          <Ui5Text :text="point.unit ? `${point.value} ${point.unit}` : String(point.value)" />
         </li>
       </ul>
     </Ui5Panel>

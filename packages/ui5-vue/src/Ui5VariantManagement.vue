@@ -2330,7 +2330,14 @@ defineExpose(withUi5ControlBase(api, ui5VariantManagementMetadata, { instance: g
   margin-inline: auto;
 }
 .sapMDialog.sapMVarMngmtManageDialog .sapMDialogSubHeader > .sapMIBar {
+  align-items: flex-start;
   box-shadow: none;
+}
+.sapMDialog.sapMVarMngmtManageDialog.sapUiContentPadding
+  > .sapMDialogSection
+  > .sapMDialogScroll
+  > .sapMDialogScrollCont {
+  padding: 0;
 }
 .sapUiSizeCompact .sapMDialog.sapMVarMngmtSaveDialog .sapMDialogTitleGroup .sapMDialogTitle {
   transform: translateY(4px);

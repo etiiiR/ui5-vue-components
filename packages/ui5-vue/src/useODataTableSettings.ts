@@ -3,6 +3,7 @@ import type { ODataFilterConditions } from '@ui5-vue/odata/filterConditions'
 import type { ODataFilterDescriptor, ODataSorter } from '@ui5-vue/odata/model'
 import type { MaybeRefOrGetter } from 'vue'
 import type { Ui5ColumnMenuSortOrder } from './ui5ColumnMenu'
+import type { Ui5DataTableSectionPreferences } from './ui5DataTable'
 import type { Ui5FioriAnalyticalViewMode } from './ui5FioriFloorplans'
 import { draftEditingStatusFilter, draftEditingStatusPath } from '@ui5-vue/odata/draftStatus'
 import { buildFilterConditions, copyFilterConditions, getFilterFieldConditions, validateFilterConditions } from '@ui5-vue/odata/filterConditions'
@@ -29,6 +30,8 @@ export interface ODataTableSettingsState {
   pageSize?: number
   /** Scrolling or paginated row navigation (Ui5DataTable). */
   navigationMode?: 'Scroll' | 'Paginated'
+  /** Nested grid preferences keyed by the stable section key (Ui5DataTable). */
+  sectionPreferences?: Readonly<Record<string, Ui5DataTableSectionPreferences>>
 }
 
 export function useODataTableSettings(

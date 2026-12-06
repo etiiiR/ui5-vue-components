@@ -1,6 +1,6 @@
 import { createMetadata, ui5ControlMetadata } from './ui5InputBaseMetadata'
 
-/** Public sap.m.ObjectNumber metadata from pinned OpenUI5 1.153.0. */
+/** Public sap.m.ObjectNumber metadata from OpenUI5 1.154.0. */
 export const ui5ObjectNumberMetadata = createMetadata(
   'sap.m.ObjectNumber',
   'sap.m',
@@ -11,6 +11,9 @@ export const ui5ObjectNumberMetadata = createMetadata(
     emphasized: { name: 'emphasized', type: 'boolean', defaultValue: true, group: 'Appearance' },
     state: { name: 'state', type: 'sap.ui.core.ValueState', defaultValue: 'None', group: 'Misc' },
     unit: { name: 'unit', type: 'string', defaultValue: null, group: 'Data', since: '1.16.1' },
+    displayMode: { name: 'displayMode', type: 'sap.m.ObjectNumberDisplayMode', defaultValue: 'Default', group: 'Misc', since: '1.154' },
+    maxPrecision: { name: 'maxPrecision', type: 'int', defaultValue: null, group: 'Appearance', since: '1.154' },
+    useSymbol: { name: 'useSymbol', type: 'boolean', defaultValue: true, group: 'Appearance', since: '1.154' },
     textDirection: { name: 'textDirection', type: 'sap.ui.core.TextDirection', defaultValue: 'Inherit', group: 'Appearance' },
     textAlign: { name: 'textAlign', type: 'sap.ui.core.TextAlign', defaultValue: 'Begin', group: 'Appearance' },
     active: { name: 'active', type: 'boolean', defaultValue: false, group: 'Misc', since: '1.86' },

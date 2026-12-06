@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Ui5IconTabHeaderProps, Ui5IconTabHeaderPublicApi, Ui5IconTabItem, Ui5IconTabSelectEvent } from './ui5IconTabHeader'
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, useId, watch, watchEffect } from 'vue'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { sapIconRegistry } from './ui5IconRegistry'
 import { ui5IconTabFirstVisibleItem, ui5IconTabLastVisibleItem } from './ui5IconTabHeader'
@@ -33,6 +33,26 @@ const emit = defineEmits<{
 }>()
 const id = props.id || `ui5-icon-tab-header-${useId()}`
 const root = ref<HTMLElement | null>(null)
+const inheritedCompact = ref(false)
+const compactTabs = computed(() => props.tabDensityMode === 'Compact' || (props.tabDensityMode === 'Inherit' && inheritedCompact.value))
+watchEffect((onCleanup) => {
+  const parent = root.value?.parentElement
+  if (props.tabDensityMode !== 'Inherit' || !parent)
+    return
+
+  function syncDensity() {
+    const scope = parent?.closest('.sapUiSizeCompact, .sapUiSizeCozy, .sapUiSizeCondensed')
+    inheritedCompact.value = scope?.classList.contains('sapUiSizeCompact') ?? false
+  }
+  syncDensity()
+  if (typeof MutationObserver === 'undefined')
+    return
+
+  const observer = new MutationObserver(syncDensity)
+  for (let ancestor: HTMLElement | null = parent; ancestor; ancestor = ancestor.parentElement)
+    observer.observe(ancestor, { attributes: true, attributeFilter: ['class'] })
+  onCleanup(() => observer.disconnect())
+}, { flush: 'post' })
 const tabRefs = ref<HTMLButtonElement[]>([])
 const items = ref([...props.items])
 const initialSelectedKey = props.items.some(item => item.key === props.selectedKey && item.visible !== false && !item.separator)
@@ -231,7 +251,7 @@ function toggleOverflowPopover(side: 'start' | 'end' = 'end') {
     overflowPopoverOpen.value = false
   overflowSide.value = side
   overflowElement.value = root.value?.querySelector<HTMLElement>(`#${CSS.escape(overflowTabId.value)}`) ?? null
-  overflowPopoverOffsetY.value = root.value?.closest('.sapUiSizeCompact') ? 3 : 4
+  overflowPopoverOffsetY.value = compactTabs.value ? 3 : 4
   overflowPopoverOpen.value = !overflowPopoverOpen.value
 }
 function onOverflowKeydown(event: KeyboardEvent, side: 'start' | 'end' = 'end') {
@@ -356,7 +376,7 @@ defineExpose(withUi5ControlBase(api, ui5IconTabHeaderMetadata, { instance: getCu
     :id="id"
     ref="root"
     class="sapMITH sapContrastPlus"
-    :class="[`sapMITHBackgroundDesign${props.backgroundDesign}`, { sapMITBTextOnly: textOnly || inLine, sapMITBNoText: noText, sapMITBInLine: inLine, sapMITHStartOverflowList: startOverflowVisible, sapMITHEndOverflowList: overflowVisible }]"
+    :class="[`sapMITHBackgroundDesign${props.backgroundDesign}`, { sapUiSizeCompact: compactTabs, sapMITBTextOnly: textOnly || inLine, sapMITBNoText: noText, sapMITBInLine: inLine, sapMITHStartOverflowList: startOverflowVisible, sapMITHEndOverflowList: overflowVisible }]"
     role="navigation"
     :aria-disabled="props.enabled ? undefined : 'true'"
     :aria-label="props.ariaTexts?.headerLabel || undefined"
@@ -468,7 +488,7 @@ defineExpose(withUi5ControlBase(api, ui5IconTabHeaderMetadata, { instance: getCu
       </div>
     </div>
     <!-- IconTabFilter#_expandButtonPress: ResponsivePopover (sapMITBFilterPopover, no arrow, no header) with the IconTabBarSelectList. -->
-    <Ui5ResponsivePopover :id="`${overflowTabId}-popover`" class="sapMITBFilterPopover" :open="overflowPopoverOpen" :open-by="overflowElement" placement="VerticalPreferredBottom" :show-arrow="false" :show-header="false" :offset-x="0" :offset-y="overflowPopoverOffsetY" :_align-end="true" @update:open="value => overflowPopoverOpen = value">
+    <Ui5ResponsivePopover :id="`${overflowTabId}-popover`" class="sapMITBFilterPopover" :class="{ sapUiSizeCompact: compactTabs }" :open="overflowPopoverOpen" :open-by="overflowElement" placement="VerticalPreferredBottom" :show-arrow="false" :show-header="false" :offset-x="0" :offset-y="overflowPopoverOffsetY" :_align-end="true" @update:open="value => overflowPopoverOpen = value">
       <ul v-if="overflowItems.length" :id="`${overflowTabId}-selectList`" role="menu" class="sapMITBSelectList" :class="{ sapMITBSelectListTextOnly: overflowListTextOnly }">
         <template v-for="entry in overflowItems" :key="entry.item.key || `separator-${entry.index}`">
           <li v-if="entry.item.separator" class="sapMITBSelectItem sapMITBSep" role="separator" />
@@ -501,7 +521,7 @@ defineExpose(withUi5ControlBase(api, ui5IconTabHeaderMetadata, { instance: getCu
     <Teleport v-if="hasAnySubItems" to="body">
       <span :id="`${id}-splitTabDescription`" class="sapUiInvisibleText" aria-hidden="true">{{ getUi5IconTabHeaderMessage('ICONTABHEADER_SPLIT_TAB_DESCRIPTION') }}</span>
     </Teleport>
-    <Ui5ResponsivePopover v-if="subItemsOwner !== null" :id="`${filterId(subItemsOwner)}-popover`" class="sapMITBFilterPopover" :open="subItemsOwner !== null" :open-by="subItemsElement" placement="VerticalPreferredBottom" :show-arrow="false" :show-header="false" :offset-x="0" :offset-y="4" @update:open="value => { if (!value) subItemsOwner = null }">
+    <Ui5ResponsivePopover v-if="subItemsOwner !== null" :id="`${filterId(subItemsOwner)}-popover`" class="sapMITBFilterPopover" :class="{ sapUiSizeCompact: compactTabs }" :open="subItemsOwner !== null" :open-by="subItemsElement" placement="VerticalPreferredBottom" :show-arrow="false" :show-header="false" :offset-x="0" :offset-y="4" @update:open="value => { if (!value) subItemsOwner = null }">
       <ul :id="`${filterId(subItemsOwner)}-selectList`" role="menu" class="sapMITBSelectList" :class="{ sapMITBSelectListTextOnly: subItems.every(sub => !sub.icon) }">
         <li
           v-for="(sub, subIndex) in subItems"

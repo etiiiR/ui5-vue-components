@@ -281,9 +281,14 @@ describe('sap.m.PlanningCalendar appointment drag & drop, resize and create (SAP
     await wrapper.get('#meeting').trigger('dragstart')
     expect(apps.get('.sapUiCalendarRowAppsOverlay').classes()).toContain('sapUiCalendarRowAppsOverlayDragging')
     await placeholders[10]!.trigger('dragenter')
+    expect(apps.get<HTMLElement>('.sapUiDnDIndicator').element.style.left).toBe(`${10 * (100 / placeholders.length)}%`)
+    await placeholders[10]!.trigger('dragleave')
+    expect(apps.find('.sapUiDnDIndicator').exists()).toBe(false)
+    await placeholders[10]!.trigger('dragenter')
     await placeholders[10]!.trigger('drop', { ctrlKey: true })
     expect(wrapper.emitted('appointmentDrop')?.[0]?.[0]).toMatchObject({ parameters: { appointment: meeting, startDate: new Date(2026, 9, 20, 10, 30), endDate: new Date(2026, 9, 20, 11, 30), calendarRow: rows[0], copy: true } })
     expect(apps.get('.sapUiCalendarRowAppsOverlay').classes()).not.toContain('sapUiCalendarRowAppsOverlayDragging')
+    expect(apps.find('.sapUiDnDIndicator').exists()).toBe(false)
 
     // Resize from the handle: the end moves to the end of placeholder 9 (10:30).
     await wrapper.get('#meeting > .sapUiCalendarAppResizeHandle').trigger('mousedown')
@@ -307,6 +312,7 @@ describe('sap.m.PlanningCalendar appointment drag & drop, resize and create (SAP
     const rows = [
       { id: 'ops', title: 'Operations', appointments: [meeting], enableAppointmentsDragAndDrop: true },
       { id: 'dev', title: 'Development', appointments: [], enableAppointmentsDragAndDrop: true },
+      { id: 'qa', title: 'Quality assurance', appointments: [], enableAppointmentsResize: true },
     ]
     const drop = (wrapper: ReturnType<typeof mount>) => wrapper.get('#meeting').trigger('dragstart').then(() => {
       const target = wrapper.findAll('#dev-CalRow-Apps .sapUiCalendarRowAppsPlaceholder')[4]!
@@ -327,6 +333,30 @@ describe('sap.m.PlanningCalendar appointment drag & drop, resize and create (SAP
     const rejecting = mount(Ui5PlanningCalendar, { props: { startDate: new Date(2026, 9, 20, 8), viewKey: 'Hour', rows, onAppointmentDragEnter: (event: { preventDefault?: () => void }) => event.preventDefault?.() } })
     expect(await drop(rejecting)).toBe(false)
     expect(rejecting.emitted('appointmentDrop')).toBeUndefined()
+
+    let canDrop = false
+    const onConditionalDragEnter = (event: { preventDefault?: () => void }) => {
+      if (!canDrop)
+        event.preventDefault?.()
+    }
+    const wrapper = mount(Ui5PlanningCalendar, { props: { startDate: new Date(2026, 9, 20, 8), viewKey: 'Hour', rows, onAppointmentDragEnter: onConditionalDragEnter } })
+    await wrapper.get('#meeting').trigger('dragstart')
+    const resizeOnly = wrapper.get('#qa-CalRow-Apps')
+    expect(resizeOnly.get('.sapUiCalendarRowAppsOverlay').classes()).not.toContain('sapUiCalendarRowAppsOverlayDragging')
+    await resizeOnly.get('.sapUiCalendarRowAppsPlaceholder').trigger('dragenter')
+    await resizeOnly.get('.sapUiCalendarRowAppsPlaceholder').trigger('drop')
+    expect(wrapper.emitted('appointmentDrop')).toBeUndefined()
+
+    await wrapper.get('#meeting').trigger('dragstart')
+    const target = wrapper.get('#dev-CalRow-Apps .sapUiCalendarRowAppsPlaceholder')
+    await target.trigger('dragenter')
+    expect(wrapper.find('.sapUiDnDIndicator').exists()).toBe(false)
+    await target.trigger('dragleave')
+    canDrop = true
+    await target.trigger('dragenter')
+    expect(wrapper.find('#dev-CalRow-Apps .sapUiDnDIndicator').exists()).toBe(true)
+    await wrapper.get('#meeting').trigger('dragend')
+    expect(wrapper.find('.sapUiDnDIndicator').exists()).toBe(false)
   })
 })
 

@@ -46,6 +46,7 @@ const props = defineProps<{
   enableCreate?: boolean
   /** sapUiCalendarRowAppsOverlayDragging: the placeholders accept drops while an appointment is dragged. */
   overlayDragging?: boolean
+  moveIndicator?: { index: number, width: number }
   /** PlanningCalendarRow#noAppointmentsText, shown by the single-day list (default "No Entries"). */
   noAppointmentsText?: string
   /** OneMonth on sizes S/M: the locale for the start / duration texts of the single-day list. */
@@ -58,6 +59,7 @@ const emit = defineEmits<{
   appointmentDragStart: [appointment: Ui5CalendarRowAppointment, kind: 'move' | 'resize', event: DragEvent]
   createDragStart: [event: DragEvent, index: number]
   placeholderDragEnter: [index: number, event: DragEvent]
+  placeholderDragLeave: [index: number]
   placeholderDragOver: [index: number, event: DragEvent]
   placeholderDrop: [index: number, event: DragEvent]
   dragEnd: []
@@ -71,6 +73,19 @@ const emit = defineEmits<{
 const oneMonthsRowOnSmallSizes = computed(() => props.intervalType === 'OneMonth' && props.intervals.length === 1)
 const dndEnabled = computed(() => (props.enableDragAndDrop || props.enableResize || props.enableCreate) && !oneMonthsRowOnSmallSizes.value)
 const placeholderCount = computed(() => props.intervals.length * (props.intervalType === 'Hour' ? 4 : 1))
+const placeholderWidth = computed(() => 100 / Math.max(placeholderCount.value, 1))
+const moveIndicatorStyle = computed(() => {
+  const indicator = props.moveIndicator
+  if (!indicator)
+    return undefined
+  const offset = indicator.index * placeholderWidth.value
+  return {
+    left: `${offset}%`,
+    width: props.intervalType === 'Hour' ? `max(${placeholderWidth.value}%, ${indicator.width}px)` : `${placeholderWidth.value}%`,
+    maxWidth: `${100 - offset}%`,
+    height: '100%',
+  }
+})
 /** PlanningCalendarRowTimeline#onmousedown: a press on a resize handle resizes, on an interval creates, elsewhere drags. */
 let mouseDownTarget: 'resize' | 'interval' | null = null
 function onMouseDown(event: MouseEvent) {
@@ -523,11 +538,13 @@ export interface Ui5CalendarRowAppointment {
           v-for="index in placeholderCount"
           :key="index"
           class="sapUiCalendarRowAppsPlaceholder"
-          :style="{ width: `${100 / placeholderCount}%` }"
+          :style="{ width: `${placeholderWidth}%` }"
           @dragenter="emit('placeholderDragEnter', index - 1, $event)"
+          @dragleave="emit('placeholderDragLeave', index - 1)"
           @dragover="emit('placeholderDragOver', index - 1, $event)"
           @drop="emit('placeholderDrop', index - 1, $event)"
         />
+        <div v-if="moveIndicator" class="sapUiDnDIndicator" data-drop-position="On" aria-hidden="true" :style="moveIndicatorStyle" />
       </div>
       <div
         v-for="(date, index) in intervals"
@@ -611,3 +628,11 @@ export interface Ui5CalendarRowAppointment {
     </div>
   </div>
 </template>
+
+<style scoped>
+.sapUiCalendarRowAppsOverlay.sapUiCalendarRowAppsOverlayDragging {
+  inset: 0;
+  display: flex;
+  direction: ltr;
+}
+</style>

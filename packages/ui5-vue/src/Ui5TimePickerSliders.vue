@@ -7,6 +7,7 @@ import type {
 } from './ui5TimePickerSliders'
 import type { Ui5WheelSliderPublicApi } from './ui5WheelSlider'
 import { computed, getCurrentInstance, nextTick, ref, useId, watch } from 'vue'
+import { useLocalizedInteger } from './internal/useLocalizedInteger'
 import { withUi5ControlBase } from './ui5ControlBase'
 import { getUi5FlexibleDayPeriodName } from './ui5FlexibleDayPeriod'
 import { sapIconRegistry } from './ui5IconRegistry'
@@ -36,6 +37,7 @@ let api!: Ui5TimePickerSlidersPublicApi
 const id = props.id || `ui5-time-picker-sliders-${useId()}`
 const root = ref<HTMLElement | null>(null)
 const localeId = ref(props.localeId)
+const { formatInteger, localizedDigitsToAscii } = useLocalizedInteger(() => toIntlLocale(localeId.value))
 const displayFormat = ref(props.displayFormat)
 const minutesStep = ref(Math.max(1, props.minutesStep || 1))
 const secondsStep = ref(Math.max(1, props.secondsStep || 1))
@@ -212,17 +214,6 @@ function normalizePeriod(value: string, locale?: string) {
 function flexibleDayPeriodName(hour: number, minute: number, token: string, locale?: string) {
   return getUi5FlexibleDayPeriodName(hour, minute, token, locale)
 }
-function localizedNumber(value: number, locale?: string, minimumIntegerDigits = 1) {
-  return new Intl.NumberFormat(toIntlLocale(locale), {
-    useGrouping: false,
-    minimumIntegerDigits,
-  }).format(value)
-}
-function parseLocalizedNumber(value: string, locale?: string) {
-  const formatter = new Intl.NumberFormat(toIntlLocale(locale), { useGrouping: false })
-  const digits = new Map(Array.from({ length: 10 }, (_, digit) => [formatter.format(digit), String(digit)]))
-  return Number(Array.from(value, character => digits.get(character) ?? character).join(''))
-}
 function stepValues(step: number, selected: number) {
   const values = range(0, 59, step)
   return values.includes(selected) ? values : [...values, selected].sort((a, b) => a - b)
@@ -248,13 +239,13 @@ function parseValue(input: string | null) {
   tokens.forEach((token, index) => {
     const raw = values[index + 1]!
     if (/^[HK]+$/i.test(token)) {
-      parsedHour = parseLocalizedNumber(raw, localeId.value)
+      parsedHour = Number(localizedDigitsToAscii(raw))
     }
     else if (token === 'm' || token === 'mm') {
-      parsedMinute = parseLocalizedNumber(raw, localeId.value)
+      parsedMinute = Number(localizedDigitsToAscii(raw))
     }
     else if (token === 's' || token === 'ss') {
-      parsedSecond = parseLocalizedNumber(raw, localeId.value)
+      parsedSecond = Number(localizedDigitsToAscii(raw))
     }
     else if (token === 'a') {
       const period = normalizePeriod(raw, localeId.value)
@@ -324,7 +315,7 @@ function parseValue(input: string | null) {
   period.value = hour.value >= 12 ? 'pm' : 'am'
 }
 function pad(value: number, token: string) {
-  return localizedNumber(value, localeId.value, token.length === 2 ? 2 : 1)
+  return formatInteger(value, token.length === 2 ? 2 : 1)
 }
 function formatValue() {
   const fmt = valueFormat.value || effectiveDisplayFormat.value

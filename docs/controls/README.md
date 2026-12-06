@@ -73,6 +73,7 @@ Generated SAP-to-Vue mappings for every control. Regenerate with `pnpm docs:cont
 | [`sap.m.NotificationListGroup`](sap-m-NotificationListGroup.md) | `Ui5NotificationListGroup` |
 | [`sap.m.NotificationListItem`](sap-m-NotificationListItem.md) | `Ui5NotificationListItem` |
 | [`sap.m.NumericContent`](sap-m-NumericContent.md) | `Ui5NumericContent` |
+| [`sap.m.NumericInput`](sap-m-NumericInput.md) | `Ui5NumericInput` |
 | [`sap.m.ObjectAttribute`](sap-m-ObjectAttribute.md) | `Ui5ObjectAttribute` |
 | [`sap.m.ObjectHeader`](sap-m-ObjectHeader.md) | `Ui5ObjectHeader` |
 | [`sap.m.ObjectIdentifier`](sap-m-ObjectIdentifier.md) | `Ui5ObjectIdentifier` |
@@ -139,6 +140,7 @@ Generated SAP-to-Vue mappings for every control. Regenerate with `pnpm docs:cont
 | [`sap.m.WheelSliderContainer`](sap-m-WheelSliderContainer.md) | `Ui5WheelSliderContainer` |
 | [`sap.m.Wizard`](sap-m-Wizard.md) | `Ui5Wizard` |
 | [`sap.m.WizardStep`](sap-m-WizardStep.md) | `Ui5WizardStep` |
+| [`sap.ui.codeeditor.CodeEditor`](sap-ui-codeeditor-CodeEditor.md) | `Ui5CodeEditor` |
 | [`sap.ui.comp.navpopover.NavigationPopover`](sap-ui-comp-navpopover-NavigationPopover.md) | `Ui5NavigationPopover` |
 | [`sap.ui.core.Element`](sap-ui-core-Element.md) | `Ui5InputBase` |
 | [`sap.ui.layout.BlockLayout`](sap-ui-layout-BlockLayout.md) | `Ui5BlockLayout` |
