@@ -158,6 +158,10 @@ Copyright 2026 Etienne Roulet. Licensed under the [Apache License, Version 2.0](
 
 The Horizon theme stylesheets, icon fonts, images, texts and sample data come from [OpenUI5](https://github.com/UI5/openui5) 1.153.0. The 72 fonts come from SAP Theming Base Content. Both are published by SAP under Apache-2.0, and keep their copyright notices. [NOTICE](NOTICE) lists every third-party component.
 
+### Attribution
+
+If you use this project, please consider crediting **Etienne Roulet** in your README, documentation, or app credits. You can use “UI5 Vue Components by Etienne Roulet.”
+
 ## Trademarks
 
 This is an independent open-source project. It is not affiliated with, sponsored by, or endorsed by SAP SE. SAP, SAPUI5, OpenUI5, UI5, SAP Fiori and other SAP product names and logos are trademarks or registered trademarks of SAP SE (or an SAP affiliate company) in Germany and other countries. They are used here only to describe compatibility.
