@@ -9,6 +9,8 @@ import { useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
 import { useUi5Messages } from '@ui5-vue/core/ui5Messages'
 import { useUi5ModelContext } from '@ui5-vue/core/ui5ModelContext'
 import { cloneVNode, Comment, computed, defineComponent, Fragment, getCurrentInstance, h, isVNode, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, provide, ref, shallowRef, toRaw, useId, useSlots, watch } from 'vue'
+import { loadLegacyUi5ODataListAdapter } from './internal/loadLegacyUi5ODataListAdapter'
+import { getNativeUi5ODataVersion, initializeNativeUi5V2ListBinding } from './internal/nativeUi5ODataBinding'
 import Ui5Button from './Ui5Button.vue'
 import Ui5CheckBox from './Ui5CheckBox.vue'
 import { withUi5ControlBase } from './ui5ControlBase'
@@ -498,6 +500,7 @@ interface ActiveListAggregationBinding {
   nativeBinding?: ListAggregationBinding
   selectionChangedHandler?: (event: { getParameter: (name: string) => unknown }) => void
   controls: unknown[]
+  stopNativeV2Refresh?: () => void
   stopModelWatch?: () => void
   requestVersion: number
   updating: boolean
@@ -1195,6 +1198,8 @@ function disposeListAggregationBinding(active: ActiveListAggregationBinding, des
       active.nativeBinding?.detachEvent?.('selectionChanged', active.selectionChangedHandler, api)
   }
   active.selectionChangedHandler = undefined
+  active.stopNativeV2Refresh?.()
+  active.stopNativeV2Refresh = undefined
   active.nativeBinding?.detachChange?.(active.onChange)
   active.nativeBinding?.destroy?.()
   active.nativeBinding = undefined
@@ -1342,6 +1347,8 @@ function bindAggregation(aggregationName: string, bindingInfo: Ui5BindingInput, 
         active.nativeBinding?.detachEvent?.('selectionChanged', active.selectionChangedHandler, api)
     }
     active.selectionChangedHandler = undefined
+    active.stopNativeV2Refresh?.()
+    active.stopNativeV2Refresh = undefined
     active.nativeBinding?.detachChange?.(active.onChange)
     active.nativeBinding?.destroy?.()
     active.nativeBinding = undefined
@@ -1352,12 +1359,12 @@ function bindAggregation(aggregationName: string, bindingInfo: Ui5BindingInput, 
       setBoundItems(active, [])
       return
     }
-    const listModel = model as {
+    const listModel = model as Parameters<typeof loadLegacyUi5ODataListAdapter>[0] & {
       version?: string
       bindList?: (...args: unknown[]) => ListAggregationBinding
-      getSizeLimit?: () => number
     }
-    if (typeof listModel.bindList !== 'function')
+    const bindList = listModel.bindList?.bind(listModel)
+    if (!bindList)
       throw new TypeError(`Model for aggregation "${aggregationName}" does not support list binding.`)
     const parentContext = objectBindings.get(active.modelName)?.nativeBinding?.getBoundContext?.() as Ui5ModelBindingContext | undefined
       ?? modelContext.getBindingContext(active.modelName)
@@ -1366,62 +1373,80 @@ function bindAggregation(aggregationName: string, bindingInfo: Ui5BindingInput, 
       ? info.path
       : `${parentPath.replace(/\/$/, '')}/${info.path.replace(/^\/+/, '')}`
     const sorters = info.sorters ?? info.sorter
-    active.nativeBinding = listModel.version
-      ? listModel.bindList(absolutePath, info.parameters ?? {})
-      : listModel.bindList(info.path, parentContext, sorters, info.filters, info.parameters)
-    const binding = active.nativeBinding
-    const isODataV4 = typeof (model as { isA?: unknown }).isA === 'function'
-      && (model as { isA: (name: string) => boolean }).isA('sap.ui.model.odata.v4.ODataModel')
-    if (isODataV4 && (binding.attachSelectionChanged || binding.attachEvent)) {
-      active.selectionChangedHandler = async (event) => {
-        const context = event.getParameter('context') as (Ui5ModelBindingContext & { isSelected?: () => boolean }) | undefined
-        if (!context || !currentMode.value.includes('Select'))
-          return
-        if (binding.getHeaderContext?.() === context) {
-          if (!context.isSelected?.())
-            removeSelections(true, true)
-          return
-        }
-        const item = getItems().find((candidate) => {
-          const candidateContext = isListItemControl(candidate)
-            ? candidate.getBindingContext(active.modelName)
-            : boundContextsByItem.get(toRaw(candidate))
-          return candidateContext === context
-        })
-        if (!item)
-          return
-        await Promise.resolve()
-        const selected = context.isSelected?.() ?? false
-        setSelectedItem(item, selected, selected !== isListItemSelected(item))
-        if (selected && currentMode.value.includes('SingleSelect')) {
-          for (const currentContext of binding.getAllCurrentContexts?.() ?? []) {
-            if (currentContext !== context)
-              currentContext.setSelected?.(false)
+    const pending = listModel.version ? undefined : loadLegacyUi5ODataListAdapter(listModel)
+    const bind = (legacy?: Awaited<NonNullable<typeof pending>>) => {
+      const listBinding = listModel.version
+        ? bindList(absolutePath, info.parameters ?? {})
+        : bindList(info.path, parentContext, sorters, info.filters, info.parameters)
+      const binding = active.nativeBinding = legacy?.wrap(listBinding) ?? listBinding
+      const isODataV4 = typeof (model as { isA?: unknown }).isA === 'function'
+        && (model as { isA: (name: string) => boolean }).isA('sap.ui.model.odata.v4.ODataModel')
+      if (!legacy?.v4 && isODataV4 && (binding.attachSelectionChanged || binding.attachEvent)) {
+        active.selectionChangedHandler = async (event) => {
+          const context = event.getParameter('context') as (Ui5ModelBindingContext & { isSelected?: () => boolean }) | undefined
+          if (!context || !currentMode.value.includes('Select'))
+            return
+          if (binding.getHeaderContext?.() === context) {
+            if (!context.isSelected?.())
+              removeSelections(true, true)
+            return
+          }
+          const item = getItems().find((candidate) => {
+            const candidateContext = isListItemControl(candidate)
+              ? candidate.getBindingContext(active.modelName)
+              : boundContextsByItem.get(toRaw(candidate))
+            return candidateContext === context
+          })
+          if (!item)
+            return
+          await Promise.resolve()
+          const selected = context.isSelected?.() ?? false
+          setSelectedItem(item, selected, selected !== isListItemSelected(item))
+          if (selected && currentMode.value.includes('SingleSelect')) {
+            for (const currentContext of binding.getAllCurrentContexts?.() ?? []) {
+              if (currentContext !== context)
+                currentContext.setSelected?.(false)
+            }
           }
         }
+        if (binding.attachSelectionChanged)
+          binding.attachSelectionChanged(active.selectionChangedHandler, api)
+        else
+          binding.attachEvent?.('selectionChanged', active.selectionChangedHandler, api)
       }
-      if (binding.attachSelectionChanged)
-        binding.attachSelectionChanged(active.selectionChangedHandler, api)
-      else
-        binding.attachEvent?.('selectionChanged', active.selectionChangedHandler, api)
+      const bindChangeHandler = () => {
+        if (binding !== active.nativeBinding)
+          return
+        legacy?.initialize(binding)
+        binding.attachChange?.(active.onChange)
+        if (!legacy && !listModel.version && getNativeUi5ODataVersion(listModel) === 2) {
+          active.stopNativeV2Refresh = initializeNativeUi5V2ListBinding(binding, () =>
+            growing.value ? visibleCount.value : (listModel.getSizeLimit?.() ?? 100),
+          )
+        }
+        active.onChange()
+      }
+      const sorterItems = (Array.isArray(sorters) ? sorters : sorters == null ? [] : [sorters]) as Array<Record<string, unknown>>
+      const normalizedSorters = sorterItems.map(sorter => ({
+        path: String(sorter.path ?? sorter.sPath ?? ''),
+        descending: Boolean(sorter.descending ?? sorter.bDescending),
+      }))
+      if (listModel.version && binding.applyQuery && (normalizedSorters.length > 0 || info.filters != null)) {
+        void binding.applyQuery(normalizedSorters, info.filters).then(bindChangeHandler, bindChangeHandler)
+      }
+      else {
+        bindChangeHandler()
+      }
     }
-    const bindChangeHandler = () => {
-      if (binding !== active.nativeBinding)
-        return
-      binding.attachChange?.(active.onChange)
-      active.onChange()
+    if (pending) {
+      const version = active.requestVersion
+      setBoundItems(active, [])
+      return pending.then((legacy) => {
+        if (aggregationBindings.get(aggregationName) === active && version === active.requestVersion)
+          bind(legacy)
+      })
     }
-    const sorterItems = (Array.isArray(sorters) ? sorters : sorters == null ? [] : [sorters]) as Array<Record<string, unknown>>
-    const normalizedSorters = sorterItems.map(sorter => ({
-      path: String(sorter.path ?? sorter.sPath ?? ''),
-      descending: Boolean(sorter.descending ?? sorter.bDescending),
-    }))
-    if (listModel.version && binding.applyQuery && (normalizedSorters.length > 0 || info.filters != null)) {
-      void binding.applyQuery(normalizedSorters, info.filters).then(bindChangeHandler, bindChangeHandler)
-    }
-    else {
-      bindChangeHandler()
-    }
+    bind()
   }
   active.onChange = () => {
     const binding = active.nativeBinding
@@ -1450,7 +1475,7 @@ function bindAggregation(aggregationName: string, bindingInfo: Ui5BindingInput, 
     }
     const requestedLength = growing.value ? visibleCount.value : length
     const contexts = binding.getContexts?.(0, requestedLength) ?? binding.getCurrentContexts?.() ?? []
-    setBoundItems(active, contexts, true)
+    setBoundItems(active, contexts.filter(Boolean), true)
     finishBoundItemsUpdate(active, reason)
   }
   aggregationBindings.set(aggregationName, active)
@@ -3727,7 +3752,7 @@ function grow(itemCount = growingThreshold.value): Promise<void> | void {
   }
 
   const contexts = binding.getContexts?.(0, requestedLength) ?? binding.getCurrentContexts?.() ?? []
-  finishGrowing(contexts)
+  finishGrowing(contexts.filter(Boolean))
 }
 function observeGrowingTrigger() {
   growingObserver?.disconnect()

@@ -150,6 +150,8 @@ pnpm typecheck && pnpm lint && pnpm test
 pnpm build && pnpm check:package
 ```
 
+Run `pnpm test:native-odata-browser` after `pnpm build` to check native OData V2 and V4 list and grid bindings in Chrome. The test downloads pinned OpenUI5 releases from npm, serves local OData fixtures, and checks when the legacy adapter is requested. It runs in CI. Set `UI5_BROWSER_PATH` to use a custom Chrome or Chromium executable.
+
 Storybook starts the CAP demo service on port 4004, or on the next free port if another process uses it. The CAP demo depends on `@sap/cds`, which SAP distributes under the SAP Developer License. It is a development tool and is not part of the published package.
 
 ## License

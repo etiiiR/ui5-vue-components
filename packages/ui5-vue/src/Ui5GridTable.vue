@@ -17,6 +17,8 @@ import { formatUi5Message } from '@ui5-vue/core/ui5Messages'
 import { useUi5ModelContext } from '@ui5-vue/core/ui5ModelContext'
 import { ODataContext, ODataModel, serializeODataFilterInput } from '@ui5-vue/odata/model'
 import { computed, getCurrentInstance, h, isVNode, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, reactive, ref, shallowReactive, shallowRef, toRaw, triggerRef, watch } from 'vue'
+import { loadLegacyUi5ODataListAdapter } from './internal/loadLegacyUi5ODataListAdapter'
+import { getNativeUi5ODataVersion, initializeNativeUi5V2ListBinding } from './internal/nativeUi5ODataBinding'
 import { ui5SlotChildren } from './internal/ui5SlotChildren'
 import Ui5TreeTablePaging from './internal/Ui5TreeTablePaging.vue'
 import { createUi5ControlStyleClassApi } from './ui5ControlStyleClassApi'
@@ -344,8 +346,8 @@ interface GridTableAggregationBinding {
   binding?: Ui5TableBindingLike<DataRow>
   created: unknown[]
   onChange: () => void
+  stopNativeV2Refresh?: () => void
   stopModelWatch?: () => void
-  stopContextWatch?: () => void
 }
 const tableEventHandlers = new Map<string, TableEventRegistration[]>()
 const tableEventNames = Object.keys(ui5GridTableMetadata.getEvents())
@@ -6407,7 +6409,8 @@ function unbindColumns() {
 }
 function disposeTableAggregationBinding(binding: GridTableAggregationBinding) {
   binding.stopModelWatch?.()
-  binding.stopContextWatch?.()
+  binding.stopNativeV2Refresh?.()
+  binding.stopNativeV2Refresh = undefined
   binding.binding?.detachChange?.(binding.onChange)
   binding.binding?.destroy?.()
   binding.binding = undefined
@@ -6508,9 +6511,13 @@ function bindAggregation(name: string, bindingInput: Ui5BindingInput, template?:
       return
     refreshBoundColumns()
   }
+  let bindingGeneration = 0
   const bindToModel = () => {
     if (aggregationBindings.get(name) !== active)
       return
+    const generation = ++bindingGeneration
+    active.stopNativeV2Refresh?.()
+    active.stopNativeV2Refresh = undefined
     active.binding?.detachChange?.(active.onChange)
     active.binding?.destroy?.()
     active.binding = undefined
@@ -6519,7 +6526,7 @@ function bindAggregation(name: string, bindingInput: Ui5BindingInput, template?:
       active.created = []
     }
     delete info.binding
-    const model = modelContext.getModel(modelName) as (Ui5ModelInstance & {
+    const model = modelContext.getModel(modelName) as (Ui5ModelInstance & Parameters<typeof loadLegacyUi5ODataListAdapter>[0] & {
       bindList?: (...args: unknown[]) => Ui5TableBindingLike<DataRow>
     }) | undefined
     if (!model) {
@@ -6536,6 +6543,20 @@ function bindAggregation(name: string, bindingInput: Ui5BindingInput, template?:
     if (typeof model.bindList !== 'function')
       throw new Error(`No list-binding model is available for ${api} aggregation "${name}".`)
     const parentContext = modelContext.getBindingContext(modelName) as (Ui5ModelBindingContext & { getBoundContext?: () => unknown }) | undefined
+    const publishBinding = (binding: Ui5TableBindingLike<DataRow>) => {
+      active.binding = binding
+      info.binding = binding as unknown as Ui5BindingHandle
+      if (name === 'columns')
+        binding.attachChange?.(active.onChange)
+      if (name === 'rows') {
+        bindingValue.value = binding
+        emit('update:binding', binding)
+      }
+      else {
+        columnBindingValue.value = binding
+      }
+      publish()
+    }
     if (model instanceof ODataModel) {
       const parentPath = parentContext?.getPath()
       const path = info.path!.startsWith('/')
@@ -6560,34 +6581,50 @@ function bindAggregation(name: string, bindingInput: Ui5BindingInput, template?:
           : filterExpression ?? existingFilter
         delete parameters.filter
       }
-      active.binding = model.bindList(path, parameters)
+      publishBinding(model.bindList(path, parameters))
+      return
     }
-    else {
-      active.binding = model.bindList(
-        info.path!,
-        parentContext?.getBoundContext?.() ?? parentContext,
-        info.sorters ?? info.sorter,
-        info.filters,
-        info.parameters ?? {},
-      )
+
+    const bindList = model.bindList.bind(model)
+    const bindNativeList = () => bindList(
+      info.path!,
+      parentContext?.getBoundContext?.() ?? parentContext,
+      info.sorters ?? info.sorter,
+      info.filters,
+      info.parameters ?? {},
+    )
+    const pending = loadLegacyUi5ODataListAdapter(model)
+    if (pending) {
+      if (name === 'rows') {
+        if (bindingValue.value) {
+          bindingValue.value = undefined
+          emit('update:binding', undefined)
+        }
+      }
+      else {
+        columnBindingValue.value = undefined
+      }
+      publish()
+      return pending.then((legacy) => {
+        if (aggregationBindings.get(name) !== active || generation !== bindingGeneration)
+          return
+        const binding = legacy.wrap(bindNativeList())
+        legacy.initialize(binding)
+        publishBinding(binding)
+      })
     }
-    info.binding = active.binding as unknown as Ui5BindingHandle
-    if (name === 'columns')
-      active.binding.attachChange?.(active.onChange)
-    if (name === 'rows') {
-      bindingValue.value = active.binding
-      emit('update:binding', active.binding)
-    }
-    else {
-      columnBindingValue.value = active.binding
-    }
-    publish()
+    const binding = bindNativeList()
+    publishBinding(binding)
+    if (active.binding === binding && getNativeUi5ODataVersion(model) === 2)
+      active.stopNativeV2Refresh = initializeNativeUi5V2ListBinding(binding, () => model.getSizeLimit?.() ?? 100)
   }
   active.onChange = publish
   aggregationBindings.set(name, active)
-  active.stopModelWatch = watch(() => modelContext.getModel(modelName), bindToModel, { flush: 'sync' })
-  active.stopContextWatch = watch(() => modelContext.getBindingContext(modelName), bindToModel, { flush: 'sync' })
-  bindToModel()
+  active.stopModelWatch = watch(
+    () => [modelContext.getModel(modelName), modelContext.getBindingContext(modelName)] as const,
+    bindToModel,
+    { immediate: true, flush: 'sync' },
+  )
   return api
 }
 function unbindAggregation(name: string, suppressReset = false) {
