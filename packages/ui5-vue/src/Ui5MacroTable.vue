@@ -223,13 +223,16 @@ function queryOptions() {
   const parameters = props.listParameters
   const baseFilter = parameters?.$filter ?? parameters?.filter
   const filter = serializeODataFilterInput(filters.value, props.model.version)
-  const search = formatODataSearchText(searchText.value)
+  const v2 = props.model.version === '2.0'
+  const v2Search = v2 ? searchText.value?.trim() : undefined
+  const search = v2 ? undefined : formatODataSearchText(searchText.value)
   const baseSearch = parameters?.$search
   const order = querySorters.value.map(sorter => `${sorter.path} ${sorter.descending ? 'desc' : 'asc'}`).join(',')
   return {
     $filter: baseFilter && filter ? `(${baseFilter}) and (${filter})` : baseFilter || filter || undefined,
     $orderby: order || parameters?.$orderby || parameters?.orderby,
     $search: baseSearch && search ? `(${baseSearch}) AND ${search}` : baseSearch || search,
+    ...(v2 ? { custom: v2Search ? { ...parameters?.custom, search: v2Search } : parameters?.custom ?? {} } : {}),
   }
 }
 
@@ -268,7 +271,7 @@ watch(() => [list.value, querySorters.value, filters.value, props.resultSearch, 
     return
   try {
     const query = queryOptions()
-    const sameQuery = requestedQuery?.$filter === query.$filter && requestedQuery?.$orderby === query.$orderby && requestedQuery?.$search === query.$search
+    const sameQuery = requestedQuery?.$filter === query.$filter && requestedQuery?.$orderby === query.$orderby && requestedQuery?.$search === query.$search && requestedQuery?.custom?.search === query.custom?.search
     const repeatedSearch = search && !search.live && previous?.[0] === binding && previous[3] !== search
     if (sameQuery && !repeatedSearch)
       return

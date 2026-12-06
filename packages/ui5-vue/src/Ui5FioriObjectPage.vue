@@ -32,7 +32,7 @@ import Ui5ToolbarSpacer from './Ui5ToolbarSpacer.vue'
 import { useFioriEntityActions } from './useFioriEntityActions'
 
 const props = withDefaults(defineProps<Ui5FioriObjectPageProps>(), { variantManagement: true, refreshAfterAction: true })
-const emit = defineEmits<{ discarded: [], activated: [context: ODataContext], actionExecuted: [action: ODataObjectPageAction, context: ODataContext, result: unknown], tableActionExecuted: [action: ODataObjectPageAction, context: ODataContext, result: unknown], error: [error: unknown] }>()
+const emit = defineEmits<{ discarded: [], activated: [context: ODataContext], actionExecuted: [action: ODataObjectPageAction, context: ODataContext, result: unknown], tableActionExecuted: [action: ODataObjectPageAction, context: ODataContext, result: unknown], tableOpen: [context: ODataContext, section: Ui5FioriObjectSection, subSection?: Ui5FioriObjectSubSection], error: [error: unknown] }>()
 defineSlots<Partial<Record<'default' | 'title' | 'actions' | 'annotationActions' | 'determiningActions' | 'breadcrumbs' | 'header' | 'headerContent' | 'beforeSections' | 'sections' | 'afterSections' | 'footer', (scope: Ui5FioriObjectPageSlotContext) => unknown>>
 & Partial<Record<'draftEdit' | 'draftActions' | 'draftMessage' | 'draftIndicator', (scope: Ui5FioriObjectPageSlotContext & { draft: Ui5FioriObjectDraftScope }) => unknown>> & {
   draftStatus?: (scope: Ui5FioriObjectPageSlotContext & { status?: ODataDraftRowStatus }) => unknown
@@ -228,6 +228,7 @@ function sectionBinding(section: Ui5FioriObjectSection, subSection?: Ui5FioriObj
     'onUpdate:variants': (value: ODataTableVariantCollection | undefined) => setTableVariants(key, value),
     'onUpdate:variantKey': (value: string | undefined) => setVariantKey(key, value),
     'onTableActionExecuted': (action: ODataObjectPageAction, context: ODataContext, result: unknown) => emit('tableActionExecuted', action, context, result),
+    'onOpen': (context: ODataContext) => emit('tableOpen', context, section, subSection),
     'onError': (error: unknown) => emit('error', error),
   }
 }

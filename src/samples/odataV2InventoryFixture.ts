@@ -49,6 +49,26 @@ const metadata = `<?xml version="1.0" encoding="utf-8"?>
     </Schema>
     <Schema Namespace="Inventory.Annotations" xmlns="http://docs.oasis-open.org/odata/ns/edm">
       <Annotations Target="Inventory.Product">
+        <Annotation Term="com.sap.vocabularies.UI.v1.HeaderInfo"><Record>
+          <PropertyValue Property="Title"><Record><PropertyValue Property="Value" Path="Name"/></Record></PropertyValue>
+        </Record></Annotation>
+        <Annotation Term="com.sap.vocabularies.UI.v1.Facets"><Collection>
+          <Record Type="com.sap.vocabularies.UI.v1.ReferenceFacet">
+            <PropertyValue Property="ID" String="General"/>
+            <PropertyValue Property="Label" String="General"/>
+            <PropertyValue Property="Target" AnnotationPath="@com.sap.vocabularies.UI.v1.Identification"/>
+          </Record>
+          <Record Type="com.sap.vocabularies.UI.v1.ReferenceFacet">
+            <PropertyValue Property="ID" String="Tags"/>
+            <PropertyValue Property="Label" String="Tags"/>
+            <PropertyValue Property="Target" AnnotationPath="Tags/@com.sap.vocabularies.UI.v1.LineItem"/>
+          </Record>
+        </Collection></Annotation>
+        <Annotation Term="com.sap.vocabularies.UI.v1.Identification"><Collection>
+          <Record><PropertyValue Property="Value" Path="Name"/></Record>
+          <Record><PropertyValue Property="Value" Path="CategoryCode"/></Record>
+          <Record><PropertyValue Property="Value" Path="Quantity"/></Record>
+        </Collection></Annotation>
         <Annotation Term="com.sap.vocabularies.UI.v1.LineItem">
           <Collection>
             <Record Type="com.sap.vocabularies.UI.v1.DataField"><PropertyValue Property="Value" Path="Name"/></Record>
@@ -57,6 +77,11 @@ const metadata = `<?xml version="1.0" encoding="utf-8"?>
           </Collection>
         </Annotation>
         <Annotation Term="com.sap.vocabularies.UI.v1.SelectionFields"><Collection><PropertyPath>Category</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="Inventory.Tag">
+        <Annotation Term="com.sap.vocabularies.UI.v1.LineItem"><Collection>
+          <Record><PropertyValue Property="Value" Path="Label"/></Record>
+        </Collection></Annotation>
       </Annotations>
       <Annotations Target="Inventory.Product/CategoryCode">
         <Annotation Term="com.sap.vocabularies.UI.v1.TextArrangement" EnumMember="com.sap.vocabularies.UI.v1.TextArrangementType/TextLast"/>
@@ -141,6 +166,9 @@ export function createODataV2InventoryFixture(onRequest?: (url: URL, request?: R
         const size = Number(url.searchParams.get('$top') ?? matches.length)
         return Response.json({ d: { results: matches.slice(start, start + size), __count: String(matches.length) } })
       }
+      const tagCount = /\/Products\((\d+)\)\/Tags\/\$count$/.exec(url.pathname)
+      if (tagCount)
+        return new Response(String(tags.filter(row => row.ProductID === Number(tagCount[1])).length))
       const item = /\/Products\((\d+)\)$/.exec(url.pathname)
       if (item) {
         const row = rows.find(row => row.ID === Number(item[1]))

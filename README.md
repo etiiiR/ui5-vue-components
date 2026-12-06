@@ -36,25 +36,11 @@
 
 ## Installation
 
-The packages are not on npm yet. Until the first release, build them from source. You need Node.js 22.12 or later and pnpm 10.
-
 ```sh
-git clone https://github.com/etiiiR/ui5-vue-core.git
-git clone https://github.com/etiiiR/ui5-vue-odata.git
-git clone https://github.com/etiiiR/ui5-vue-components.git
-
-for repo in ui5-vue-core ui5-vue-odata ui5-vue-components; do
-  (cd "$repo" && pnpm install --frozen-lockfile && pnpm build && pnpm pack --pack-destination ../packs)
-done
+npm install @ui5-vue/components @ui5-vue/core @ui5-vue/odata vue vue-router
 ```
 
-Then add the three archives and the peer dependencies to your Vite app:
-
-```sh
-npm install vue vue-router ./packs/ui5-vue-core-0.1.0.tgz ./packs/ui5-vue-odata-0.1.0.tgz ./packs/ui5-vue-components-0.1.0.tgz
-```
-
-After the npm release this becomes `npm install @ui5-vue/components @ui5-vue/core @ui5-vue/odata vue vue-router`.
+Use `@ui5-vue/components` 0.1.2 or later for OData V2 Analytical List Pages. The V2 floorplans use the same macro controls and slots as V4. See [Fiori floorplans](docs/controls/fiori-floorplans.md) for configuration and service requirements.
 
 ## Quick start
 
