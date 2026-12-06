@@ -2774,7 +2774,9 @@ function invalidate(_origin?: unknown) {
 function selectText(start: number, end: number) {
   // Match sap/ui/dom/jquery/selectText: a non-positive or missing start is
   // normalized to zero; the end is forwarded without a select-all default.
-  inputRef.value?.setSelectionRange(start > 0 ? start : 0, end ?? 0)
+  const input = inputRef.value
+  if (input && input.selectionStart !== null)
+    input.setSelectionRange(start > 0 ? start : 0, end ?? 0)
   return publicApi
 }
 

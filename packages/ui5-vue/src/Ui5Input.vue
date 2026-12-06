@@ -6,7 +6,6 @@ import { ui5LocaleChunkVersion } from '@ui5-vue/core/ui5LazyLocaleMap'
 import { useUi5LocaleLanguage } from '@ui5-vue/core/ui5Locale'
 import { computed, getCurrentInstance, h, nextTick, onBeforeUnmount, onMounted, onUnmounted, provide, ref, shallowReactive, watch } from 'vue'
 import { withUi5ControlBase } from './ui5ControlBase'
-import { isUi5PhoneDevice } from './ui5Device'
 import { ui5InputBaseManagedParentKey, ui5InputBaseShouldOpenValueStateMessageKey, ui5InputBaseShouldShowFocusKey, ui5InputBaseValueStateLinksKey } from './ui5InputBase'
 import Ui5InputBase from './Ui5InputBase.vue'
 import { ui5InputMetadata } from './ui5InputMetadata'
@@ -182,6 +181,7 @@ type SuggestionPopupWidthMode = 'default' | 'input' | 'custom'
 const suggestionPopupPosition = ref({ left: 0, top: 0, anchorWidth: 0, maxWidth: '640px', maxHeight: 0, widthMode: 'default' as SuggestionPopupWidthMode, visible: false })
 const suggestionTableContextWidth = ref(0)
 let suggestionPopupResizeObserver: ResizeObserver | undefined
+let suggestionPositionFrame: number | undefined
 const activeSuggestionIndex = ref(-1)
 const keyboardSuggestionQuery = ref<string | null>(null)
 const showAllSuggestions = ref(false)
@@ -197,6 +197,7 @@ const typedInValue = ref('')
 const proposedSuggestionText = ref<string | null>(null)
 const localeLanguage = useUi5LocaleLanguage()
 let suggestTimer: ReturnType<typeof setTimeout> | undefined
+let suggestRequest = 0
 let inputCloneSequence = 0
 const suggestionPopupId = computed(() => `${baseRef.value?.getId() ?? 'ui5-input'}-suggestions`)
 const suggestionPopupLabelId = computed(() => `${suggestionPopupId.value}-label`)
@@ -244,6 +245,7 @@ const ownPropertyNames = new Set([
 ])
 const inputAggregationNames = new Set(['suggestionItems', 'suggestionColumns', 'suggestionRows'])
 const inputEventNames = new Set(['liveChange', 'valueHelpRequest', 'suggest', 'suggestionItemSelected', 'submit'])
+const suggestionNavigationKeys = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp'])
 function aggregationPropValues() {
   return {
     suggestionItems: props.suggestionItems,
@@ -269,12 +271,9 @@ watch(aggregationPropValues, (next, previous) => {
   synchronizeSelectedKey()
 }, { flush: 'sync' })
 function getOwnProperty(name: string): unknown {
+  // Read the property even when absent so Vue tracks later imperative setters.
   const override = propertyOverrides[name as keyof Ui5InputProperties]
-  if (override !== undefined)
-    return override
-  if (Object.hasOwn(propertyOverrides, name))
-    return override
-  return props[name as keyof Ui5InputComponentProps]
+  return override !== undefined || Object.hasOwn(propertyOverrides, name) ? override : props[name as keyof Ui5InputComponentProps]
 }
 
 function normalizeInputProperty(name: string, value: unknown): unknown {
@@ -431,7 +430,7 @@ function addInputAggregation(name: string, value: unknown, index?: number) {
     return null
   if (!value)
     return baseApi
-  const values = [...getInputAggregation(name) as unknown[]]
+  const values = getInputAggregation(name) as unknown[]
   const insertionIndex = index === undefined ? values.length : Math.max(0, Math.min(values.length, Math.trunc(index)))
   values.splice(insertionIndex, 0, value)
   publishAggregation(name, values)
@@ -441,11 +440,11 @@ function addInputAggregation(name: string, value: unknown, index?: number) {
 function removeInputAggregation(name: string, valueOrIndex: unknown) {
   if (!inputAggregationNames.has(name))
     return null
-  const values = [...getInputAggregation(name) as unknown[]]
+  const values = getInputAggregation(name) as unknown[]
   const index = typeof valueOrIndex === 'number'
     ? Math.trunc(valueOrIndex)
-    : values.findIndex(item => item === valueOrIndex || associationId(item) === associationId(valueOrIndex))
-  if (index < 0 || index >= values.length)
+    : findAggregationIndex(values, valueOrIndex)
+  if (!(index >= 0 && index < values.length))
     return null
   const [removed] = values.splice(index, 1)
   publishAggregation(name, values)
@@ -455,7 +454,7 @@ function removeInputAggregation(name: string, valueOrIndex: unknown) {
 function removeAllInputAggregation(name: string) {
   if (!inputAggregationNames.has(name))
     return undefined
-  const values = [...getInputAggregation(name) as unknown[]]
+  const values = getInputAggregation(name) as unknown[]
   publishAggregation(name, [])
   return values
 }
@@ -475,7 +474,12 @@ function destroyInputAggregation(name: string) {
 function indexOfInputAggregation(name: string, value: unknown) {
   if (!inputAggregationNames.has(name))
     return -1
-  return (getInputAggregation(name) as unknown[]).findIndex(item => item === value || associationId(item) === associationId(value))
+  return findAggregationIndex(getInputAggregation(name) as unknown[], value)
+}
+
+function findAggregationIndex(items: unknown[], value: unknown) {
+  const id = associationId(value)
+  return items.findIndex(item => item === value || (id !== null && associationId(item) === id))
 }
 
 function publishBoundSuggestionContexts(name: string, contexts: Array<{ getObject?: () => unknown }>, formatter?: (value: unknown) => unknown) {
@@ -552,7 +556,10 @@ function bindInputAggregation(name: string, bindingInfo: Ui5BindingInput, templa
     )
     const requestedLength = Math.max(1, Number(parameters.$top ?? parameters.pageSize ?? 50))
     void binding.requestContexts?.(0, requestedLength)
-      .then(contexts => publishBoundSuggestionContexts(name, contexts, formatter))
+      .then((contexts) => {
+        if (suggestionBindings.get(name) === state)
+          publishBoundSuggestionContexts(name, contexts, formatter)
+      })
       .catch(() => {
         if (suggestionBindings.get(name) === state)
           publishBoundSuggestionContexts(name, loadedContexts(), formatter)
@@ -622,6 +629,13 @@ const suggestionItems = computed(() => getInputAggregation('suggestionItems') as
 const suggestionColumns = computed(() => getInputAggregation('suggestionColumns') as unknown[])
 const suggestionRows = computed(() => getInputAggregation('suggestionRows') as unknown[])
 const hasTabularSuggestions = computed(() => suggestionColumns.value.length > 0)
+const canInteract = computed(() => {
+  const base = baseRef.value
+  return base ? base.getEnabled() && base.getEditable() && !base.getBlocked() : props.enabled && props.editable && !props.blocked
+})
+const valueHelpOnly = computed(() => Boolean(getOwnProperty('valueHelpOnly') && getOwnProperty('showValueHelp')))
+const canUseSuggestions = computed(() => canInteract.value && !valueHelpOnly.value)
+const canSuggest = computed(() => canUseSuggestions.value && Boolean(getOwnProperty('showSuggestion')))
 const showTableSuggestionValueHelp = computed(() => Boolean(getOwnProperty('showTableSuggestionValueHelp')))
 const showSuggestionValueHelpButton = computed(() => hasTabularSuggestions.value && showTableSuggestionValueHelp.value)
 const suggestionColumnLayout = computed(() => {
@@ -649,7 +663,7 @@ function getRowCells(row: unknown): unknown[] {
   return Array.isArray(source.cells) ? source.cells : []
 }
 
-function getColumnValue(row: unknown, column: unknown, index: number): unknown {
+function getColumnValue(row: unknown, column: unknown, index: number, cells?: unknown[]): unknown {
   const columnValue = column && typeof column === 'object' ? column as Record<string, unknown> : {}
   const property = String(columnValue.property ?? columnValue.path ?? '')
   if (property && row && typeof row === 'object') {
@@ -663,7 +677,7 @@ function getColumnValue(row: unknown, column: unknown, index: number): unknown {
     if (propertyValue !== undefined)
       return propertyValue
   }
-  const cell = getRowCells(row)[index]
+  const cell = (cells ?? getRowCells(row))[index]
   if (cell !== undefined)
     return getItemValue(cell, 'text') ?? cell
   return undefined
@@ -672,8 +686,11 @@ function getColumnValue(row: unknown, column: unknown, index: number): unknown {
 function getRowResult(row: unknown): string {
   if (rowResultFunction.value)
     return String(rowResultFunction.value(row) ?? '')
-  for (let index = 0; index < Math.max(suggestionColumns.value.length, getRowCells(row).length); index++) {
-    const value = getColumnValue(row, suggestionColumns.value[index], index)
+  const columns = suggestionColumns.value
+  const cells = getRowCells(row)
+  const columnCount = Math.max(columns.length, cells.length)
+  for (let index = 0; index < columnCount; index++) {
+    const value = getColumnValue(row, columns[index], index, cells)
     if (typeof value === 'string')
       return value
     if (value != null && typeof (value as { getText?: unknown }).getText === 'function')
@@ -712,33 +729,30 @@ function getDisplayText(item: unknown): string {
   }
 }
 
-function wordStartsWithValue(text: unknown, value: string) {
-  if (typeof text !== 'string')
-    return false
-  if (!value)
-    return true
-  return text.split(' ').some(word => word.toLocaleLowerCase().startsWith(value.toLocaleLowerCase()))
+function wordStartsWithValue(text: unknown, lowerQuery: string) {
+  return typeof text === 'string' && (!lowerQuery || text.toLocaleLowerCase().split(' ').some(word => word.startsWith(lowerQuery)))
 }
 
 const filteredSuggestionItems = computed<unknown[]>(() => {
-  const filterValue = doTypeAhead.value ? typedInValue.value : inputValue.value
   const filterFunction = showItemsFilter.value ?? (showAllSuggestions.value ? null : customFilterFunction.value)
-  const sourceItems = hasTabularSuggestions.value ? suggestionRows.value : suggestionItems.value
-  if (showAllSuggestions.value && !filterFunction)
+  const tabular = hasTabularSuggestions.value
+  const sourceItems = tabular ? suggestionRows.value : suggestionItems.value
+  if (!getOwnProperty('filterSuggests') || (showAllSuggestions.value && !filterFunction))
     return sourceItems.filter(item => getItemValue(item, 'visible') !== false)
+  const filterValue = keyboardSuggestionQuery.value ?? (doTypeAhead.value ? typedInValue.value : inputValue.value)
+  const lowerQuery = filterFunction ? '' : filterValue.toLocaleLowerCase()
   return sourceItems.filter((item) => {
     if (getItemValue(item, 'visible') === false)
       return false
-    if (!getOwnProperty('filterSuggests'))
-      return true
     if (filterFunction)
       return Boolean(filterFunction(filterValue, item, true))
-    if (hasTabularSuggestions.value) {
-      return getRowCells(item).some(cell => wordStartsWithValue(getItemValue(cell, 'text') ?? cell, filterValue))
-        || suggestionColumns.value.some((column, index) => wordStartsWithValue(getColumnValue(item, column, index), filterValue))
+    if (tabular) {
+      const cells = getRowCells(item)
+      return cells.some(cell => wordStartsWithValue(getItemValue(cell, 'text') ?? cell, lowerQuery))
+        || suggestionColumns.value.some((column, index) => wordStartsWithValue(getColumnValue(item, column, index, cells), lowerQuery))
     }
-    return wordStartsWithValue(getItemValue(item, 'text'), filterValue)
-      || wordStartsWithValue(getItemValue(item, 'additionalText'), filterValue)
+    return wordStartsWithValue(getItemValue(item, 'text'), lowerQuery)
+      || wordStartsWithValue(getItemValue(item, 'additionalText'), lowerQuery)
   })
 })
 
@@ -754,12 +768,7 @@ const inputBaseProps = computed(() => {
   const autocomplete = Boolean(getOwnProperty('autocomplete'))
   const showSuggestion = Boolean(getOwnProperty('showSuggestion'))
   const showValueStateMessage = Boolean(props.showValueStateMessage)
-  const showValueHelp = Boolean(getOwnProperty('showValueHelp'))
-  const valueHelpOnly = Boolean(getOwnProperty('valueHelpOnly'))
-  const canSuggest = showSuggestion && props.enabled && props.editable
   const hasVisibleSuggestions = suggestionsOpen.value && filteredSuggestionItems.value.length > 0
-  const phone = typeof navigator !== 'undefined'
-    && isUi5PhoneDevice(navigator.userAgent, navigator.platform, navigator.maxTouchPoints > 0)
   return {
     ...inheritedProps,
     // Input#onBeforeRendering: an empty width becomes "100%".
@@ -768,11 +777,11 @@ const inputBaseProps = computed(() => {
     maxLength: maxLength > 0 ? maxLength : undefined,
     autocomplete: showSuggestion || showValueStateMessage || !autocomplete ? 'off' : 'on',
     nativeStep: type === 'Number' ? 'any' : undefined,
-    nativeReadonly: Boolean((valueHelpOnly && showValueHelp && props.enabled && props.editable) || (phone && showSuggestion && props.editable)),
-    inputAriaHaspopup: canSuggest ? 'dialog' as const : undefined,
-    inputAriaExpanded: canSuggest ? hasVisibleSuggestions : undefined,
-    inputAriaControls: canSuggest && hasVisibleSuggestions ? suggestionPopupId.value : undefined,
-    inputAriaActiveDescendant: canSuggest && suggestionsOpen.value && activeSuggestionIndex.value >= 0
+    nativeReadonly: valueHelpOnly.value,
+    inputAriaHaspopup: canSuggest.value ? 'dialog' as const : undefined,
+    inputAriaExpanded: canSuggest.value ? hasVisibleSuggestions : undefined,
+    inputAriaControls: canSuggest.value && hasVisibleSuggestions ? suggestionPopupId.value : undefined,
+    inputAriaActiveDescendant: canSuggest.value && hasVisibleSuggestions && activeSuggestionIndex.value >= 0
       ? `${baseRef.value?.getId() ?? 'ui5-input'}-suggestion-${activeSuggestionIndex.value}`
       : undefined,
     inputAccessKey: (getOwnProperty('accesskey') as string) || undefined,
@@ -913,19 +922,22 @@ function setSelectionRow(row: unknown, interactionChange = false) {
 }
 
 function scheduleSuggest(value: string) {
-  if (suggestTimer)
-    clearTimeout(suggestTimer)
-  if (!getOwnProperty('showSuggestion') || value.length < Number(getOwnProperty('startSuggestion'))) {
-    if (suggestionsOpen.value && value.length < Number(getOwnProperty('startSuggestion')))
+  cancelPendingSuggest()
+  const minimumLength = Number(getOwnProperty('startSuggestion'))
+  if (!canSuggest.value || value.length < minimumLength) {
+    if (suggestionsOpen.value && value.length < minimumLength)
       closeSuggestions()
     return
   }
+  const request = suggestRequest
   suggestTimer = setTimeout(() => {
     suggestTimer = undefined
+    if (!canSuggest.value)
+      return
     showAllSuggestions.value = false
     fireInputEvent('suggest', { suggestValue: value, suggestionColumns: hasTabularSuggestions.value ? baseApi : undefined })
     const openIfItems = () => {
-      if (filteredSuggestionItems.value.length) {
+      if (request === suggestRequest && canSuggest.value && filteredSuggestionItems.value.length) {
         baseRef.value?.closeValueStateMessage()
         suggestionsOpen.value = true
       }
@@ -937,10 +949,18 @@ function scheduleSuggest(value: string) {
   }, 300)
 }
 
+watch([canUseSuggestions, () => Boolean(getOwnProperty('showSuggestion'))], ([canUse, showsSuggestions]) => {
+  if (!canUse || !showsSuggestions)
+    closeSuggestions()
+})
+
 // Input#updateSuggestionItems / _refreshItemsDelayed: suggestions that arrive later (an OData read answering
 // `suggest`) open the list while the user is still typing in the field.
-watch(filteredSuggestionItems, (items) => {
-  if (!items.length || suggestionsOpen.value || !getOwnProperty('showSuggestion'))
+watch(filteredSuggestionItems, (items, previous) => {
+  const activeIndex = activeSuggestionIndex.value
+  if (activeIndex >= 0 && items[activeIndex] !== previous[activeIndex])
+    activeSuggestionIndex.value = -1
+  if (!items.length || suggestionsOpen.value || !canSuggest.value)
     return
   const input = baseRef.value?.getFocusDomRef?.()
   if (typeof document === 'undefined' || !input || document.activeElement !== input)
@@ -962,24 +982,33 @@ function isSuggestionType(item: unknown, type: string) {
   return typeof isA === 'function' && Boolean((isA as (name: string) => boolean).call(item, type))
 }
 
+function isSelectableSuggestion(item: unknown) {
+  return item != null
+    && getItemValue(item, 'enabled') !== false
+    && getItemValue(item, 'visible') !== false
+    && !isSuggestionType(item, 'sap.ui.core.SeparatorItem')
+    && !isSuggestionType(item, 'sap.m.GroupHeaderListItem')
+}
+
 function hasExactSuggestion(value: string, tabular = hasTabularSuggestions.value) {
+  const lowerValue = value.toLowerCase()
   if (!tabular) {
-    return suggestionItems.value.some(item => !isSuggestionType(item, 'sap.ui.core.SeparatorItem')
-      && String(getItemValue(item, 'text') ?? '').toLowerCase() === value.toLowerCase())
+    return suggestionItems.value.some(item => isSelectableSuggestion(item)
+      && String(getItemValue(item, 'text') ?? '').toLowerCase() === lowerValue)
   }
 
   return suggestionRows.value.some((row) => {
-    if (isSuggestionType(row, 'sap.m.GroupHeaderListItem'))
+    if (!isSelectableSuggestion(row))
       return false
     const firstCell = getRowCells(row)[0]
     const firstCellText = firstCell == null ? '' : String(getItemValue(firstCell, 'text') ?? firstCell)
-    return firstCellText.toLowerCase() === value.toLowerCase()
+    return firstCellText.toLowerCase() === lowerValue
   })
 }
 
 function handleTypeAhead() {
   const input = getInputDomElement()
-  if (!input)
+  if (!input || !canUseSuggestions.value)
     return
 
   const currentValue = input.value
@@ -994,51 +1023,45 @@ function handleTypeAhead() {
   }
 
   proposedSuggestionText.value = null
-  const exactMatch = hasExactSuggestion(currentValue)
-  const isFocused = typeof document !== 'undefined' && document.activeElement === input
-  if (!(doTypeAhead.value && isFocused) && !(exactMatch && backspaceOrDelete.value))
-    return
-
   const tabular = hasTabularSuggestions.value
   const items = tabular ? suggestionRows.value : suggestionItems.value
   const searchValue = currentValue.toLowerCase()
-  if (!searchValue)
+  if (!searchValue || !items.length)
+    return
+  const isFocused = input.ownerDocument.activeElement === input
+  if (!(doTypeAhead.value && isFocused) && !(backspaceOrDelete.value && hasExactSuggestion(currentValue)))
     return
 
-  const matches = items.flatMap((item) => {
-    if (!item
-      || isSuggestionType(item, 'sap.ui.core.SeparatorItem')
-      || isSuggestionType(item, 'sap.m.GroupHeaderListItem')
-      || (isSuggestionType(item, 'sap.m.ColumnListItem') && getItemValue(item, 'visible') === false)) {
-      return []
-    }
+  let bestMatch: string | undefined
+  for (const item of items) {
+    if (!isSelectableSuggestion(item))
+      continue
     const text = getTypeAheadText(item, tabular)
-    return text.toLowerCase().startsWith(searchValue) ? [{ text }] : []
-  })
-  const exactItem = matches.find(match => match.text.toLowerCase() === searchValue)
-  const selected = exactItem ? [exactItem] : matches
-  const bestMatch = selected[0]
-  if (!bestMatch)
+    const lowerText = text.toLowerCase()
+    if (lowerText === searchValue) {
+      proposedSuggestionText.value = text
+      return
+    }
+    if (bestMatch === undefined && lowerText.startsWith(searchValue))
+      bestMatch = text
+  }
+  // Number and email inputs can offer a popup but cannot select an inline suffix.
+  if (bestMatch === undefined || input.selectionStart === null || baseRef.value?.isComposingCharacter())
     return
 
-  proposedSuggestionText.value = bestMatch.text
-  if (exactItem || baseRef.value?.isComposingCharacter())
-    return
-
+  proposedSuggestionText.value = bestMatch
   const typedText = typedInValue.value
-  const formattedText = bestMatch.text.toLowerCase().startsWith(typedText.toLowerCase())
-    ? typedText.concat(bestMatch.text.slice(typedText.length))
-    : bestMatch.text
+  const formattedText = bestMatch.toLowerCase().startsWith(typedText.toLowerCase())
+    ? typedText.concat(bestMatch.slice(typedText.length))
+    : bestMatch
   baseRef.value?.updateDomValue(formattedText)
-  if (typeof document !== 'undefined' && document.activeElement === input && typeof input.setSelectionRange === 'function')
+  if (isFocused)
     input.setSelectionRange(typedText.length, formattedText.length)
 }
 
 function closeSuggestions() {
   keyboardSuggestionQuery.value = null
-  if (suggestTimer)
-    clearTimeout(suggestTimer)
-  suggestTimer = undefined
+  cancelPendingSuggest()
   suggestionsOpen.value = false
   activeSuggestionIndex.value = -1
 }
@@ -1261,8 +1284,11 @@ function updateSuggestionPopupPosition() {
     return
 
   const anchorRect = anchor.getBoundingClientRect()
-  const viewportWidth = document.documentElement.clientWidth || window.innerWidth
-  const viewportHeight = window.innerHeight
+  const viewport = window.visualViewport
+  const viewportWidth = viewport?.width || document.documentElement.clientWidth || window.innerWidth
+  const viewportHeight = viewport?.height || window.innerHeight
+  const viewportLeft = viewport?.offsetLeft ?? 0
+  const viewportTop = viewport?.offsetTop ?? 0
   const configuredMaxWidth = String(getOwnProperty('maxSuggestionWidth') ?? '').trim()
   const themeMaxWidth = Number.parseInt(window.getComputedStyle(anchor).getPropertyValue('--sPopoverMaxWidth'), 10) || 640
   const widthMode: SuggestionPopupWidthMode = configuredMaxWidth
@@ -1291,19 +1317,19 @@ function updateSuggestionPopupPosition() {
     const measuredTableWidth = popup.clientWidth || popupRect.width || anchorRect.width
     if (Math.abs(suggestionTableContextWidth.value - measuredTableWidth) > 0.5)
       suggestionTableContextWidth.value = measuredTableWidth
-    const roomBelow = Math.max(0, viewportHeight - anchorRect.bottom - 1)
-    const roomAbove = Math.max(0, anchorRect.top - 1)
+    const roomBelow = Math.max(0, viewportTop + viewportHeight - anchorRect.bottom - 1)
+    const roomAbove = Math.max(0, anchorRect.top - viewportTop - 1)
     const placeBelow = roomBelow >= Math.min(popupHeight, 160) || roomBelow >= roomAbove
     const availableHeight = placeBelow ? roomBelow : roomAbove
     const maxHeight = Math.max(1, Math.min(popupHeight || 1, availableHeight || viewportHeight - 8))
     const isRtl = window.getComputedStyle(anchor).direction === 'rtl'
     const preferredLeft = isRtl ? anchorRect.right - popupWidth : anchorRect.left
-    const viewportLeft = Math.min(Math.max(1, preferredLeft), Math.max(1, viewportWidth - popupWidth - 1))
-    const viewportTop = placeBelow
-      ? Math.min(anchorRect.bottom + 1, Math.max(1, viewportHeight - maxHeight - 1))
-      : Math.max(1, anchorRect.top - maxHeight - 1)
-    const left = viewportLeft + window.scrollX
-    const top = viewportTop + window.scrollY
+    const clampedLeft = Math.min(Math.max(viewportLeft + 1, preferredLeft), viewportLeft + Math.max(1, viewportWidth - popupWidth - 1))
+    const clampedTop = placeBelow
+      ? Math.min(anchorRect.bottom + 1, viewportTop + Math.max(1, viewportHeight - maxHeight - 1))
+      : Math.max(viewportTop + 1, anchorRect.top - maxHeight - 1)
+    const left = clampedLeft + window.scrollX
+    const top = clampedTop + window.scrollY
 
     suggestionPopupPosition.value = { left, top, anchorWidth: anchorRect.width, maxWidth, maxHeight, widthMode, visible: true }
   })
@@ -1318,7 +1344,10 @@ function onSuggestionPointerDown(event: PointerEvent) {
 }
 
 function onSuggestionViewportChange() {
-  updateSuggestionPopupPosition()
+  suggestionPositionFrame ??= window.requestAnimationFrame(() => {
+    suggestionPositionFrame = undefined
+    updateSuggestionPopupPosition()
+  })
 }
 
 function attachSuggestionListeners() {
@@ -1327,9 +1356,10 @@ function attachSuggestionListeners() {
   document.addEventListener('pointerdown', onSuggestionPointerDown, true)
   window.addEventListener('resize', onSuggestionViewportChange)
   window.addEventListener('scroll', onSuggestionViewportChange, true)
+  window.visualViewport?.addEventListener('resize', onSuggestionViewportChange)
+  window.visualViewport?.addEventListener('scroll', onSuggestionViewportChange)
   const popup = suggestionPopupRef.value
-  if (popup && typeof ResizeObserver !== 'undefined') {
-    suggestionPopupResizeObserver?.disconnect()
+  if (popup && !suggestionPopupResizeObserver && typeof ResizeObserver !== 'undefined') {
     suggestionPopupResizeObserver = new ResizeObserver(([entry]) => {
       const width = entry?.contentRect.width ?? 0
       if (width > 0 && Math.abs(suggestionTableContextWidth.value - width) > 0.5)
@@ -1347,12 +1377,22 @@ function detachSuggestionListeners() {
   document.removeEventListener('pointerdown', onSuggestionPointerDown, true)
   window.removeEventListener('resize', onSuggestionViewportChange)
   window.removeEventListener('scroll', onSuggestionViewportChange, true)
+  window.visualViewport?.removeEventListener('resize', onSuggestionViewportChange)
+  window.visualViewport?.removeEventListener('scroll', onSuggestionViewportChange)
+  if (suggestionPositionFrame !== undefined) {
+    window.cancelAnimationFrame(suggestionPositionFrame)
+    suggestionPositionFrame = undefined
+  }
 }
 
 watch(
   () => [suggestionsOpen.value, filteredSuggestionItems.value.length, hasTabularSuggestions.value, suggestionColumns.value, getOwnProperty('maxSuggestionWidth')] as const,
-  async ([open, itemCount], previous) => {
+  async ([open, itemCount], previous, onCleanup) => {
+    let stale = false
+    onCleanup(() => stale = true)
     await nextTick()
+    if (stale)
+      return
     if (open && itemCount) {
       attachSuggestionListeners()
       updateSuggestionPopupPosition()
@@ -1368,7 +1408,7 @@ watch(
 )
 
 function showItems(filter?: unknown) {
-  if (!baseRef.value?.getEnabled() || !baseRef.value.getEditable() || getOwnProperty('valueHelpOnly'))
+  if (!baseRef.value || !canUseSuggestions.value)
     return
   if (filter && typeof filter !== 'function')
     throw new TypeError('Input.showItems expects a filter function or a falsy value')
@@ -1401,11 +1441,10 @@ function getShowAllSuggestionsText() {
 }
 
 function onValueHelpIconPress() {
+  if (!canInteract.value)
+    return
   baseRef.value?.focus()
-  if (getOwnProperty('valueHelpOnly'))
-    fireValueHelpRequest(false, false)
-  else
-    fireValueHelpRequest(false, false)
+  fireValueHelpRequest()
 }
 
 function syncValueHelpIcon() {
@@ -1443,8 +1482,7 @@ onMounted(() => {
 watch(() => [getOwnProperty('showValueHelp'), getOwnProperty('valueHelpIconSrc'), props.enabled, props.editable, localeLanguage.value, ui5LocaleChunkVersion()], syncValueHelpIcon, { flush: 'post' })
 onBeforeUnmount(() => {
   destructionStarted.value = true
-  if (suggestTimer)
-    clearTimeout(suggestTimer)
+  cancelPendingSuggest()
   detachSuggestionListeners()
   valueHelpIcon.value?.destroy()
   for (const name of [...suggestionBindings.keys()])
@@ -1454,62 +1492,71 @@ onBeforeUnmount(() => {
 onUnmounted(() => destructionComplete.value = true)
 
 function onSuggestionKeydown(event: KeyboardEvent) {
+  if (event.defaultPrevented || !canInteract.value || event.isComposing || event.keyCode === 229 || baseRef.value?.isComposingCharacter())
+    return
   const noModifiers = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
   const altArrow = event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
     && (event.key === 'ArrowDown' || event.key === 'ArrowUp')
   const valueHelpShortcut = (event.key === 'F4' && noModifiers) || altArrow
   if (valueHelpShortcut) {
-    if (getOwnProperty('showValueHelp') && baseRef.value?.getEnabled() && baseRef.value.getEditable()) {
+    if (getOwnProperty('showValueHelp')) {
       event.preventDefault()
       event.stopPropagation()
       fireValueHelpRequest(false, true)
     }
     return
   }
-  const navigationKeys = ['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp']
-  if (!noModifiers && navigationKeys.includes(event.key))
+  const isNavigation = suggestionNavigationKeys.has(event.key)
+  if (valueHelpOnly.value || (!noModifiers && isNavigation))
     return
-  const isCompositionKey = event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter'
-  if (isCompositionKey && (event.isComposing || event.keyCode === 229 || baseRef.value?.isComposingCharacter()))
-    return
-  if (suggestionsOpen.value && filteredSuggestionItems.value.length) {
-    if (navigationKeys.includes(event.key)) {
-      if (!baseRef.value?.getEnabled() || !baseRef.value.getEditable())
-        return
+  const items = suggestionsOpen.value ? filteredSuggestionItems.value : []
+  if (items.length) {
+    if (isNavigation) {
       event.preventDefault()
       event.stopPropagation()
-      if (!hasTabularSuggestions.value && keyboardSuggestionQuery.value === null)
-        keyboardSuggestionQuery.value = inputValue.value
+      keyboardSuggestionQuery.value ??= proposedSuggestionText.value !== null ? typedInValue.value : inputValue.value
       const current = activeSuggestionIndex.value
-      const last = filteredSuggestionItems.value.length - 1
+      const last = items.length - 1
       const input = getInputDomElement()
-      const typedValue = input?.value.substring(0, input.selectionStart ?? input.value.length) ?? typedInValue.value
+      const typedValue = keyboardSuggestionQuery.value ?? typedInValue.value
+      let next = current
       switch (event.key) {
         case 'ArrowDown':
-          activeSuggestionIndex.value = Math.min(last, current + 1)
+          next = Math.min(last, current + 1)
           break
         case 'ArrowUp':
-          activeSuggestionIndex.value = Math.max(-1, current - 1)
+          next = current - 1
           break
         case 'Home':
-          activeSuggestionIndex.value = 0
+          next = 0
           break
         case 'End':
-          activeSuggestionIndex.value = last
+          next = last
           break
         case 'PageDown':
-          activeSuggestionIndex.value = Math.min(last, current + 10)
+          next = Math.min(last, current + 10)
           break
         case 'PageUp':
-          activeSuggestionIndex.value = Math.max(0, current - 10)
+          next = Math.max(0, current - 10)
           break
       }
-      const item = filteredSuggestionItems.value[activeSuggestionIndex.value]
-      const group = isSuggestionType(item, 'sap.m.GroupHeaderListItem') || isSuggestionType(item, 'sap.ui.core.SeparatorItem')
-      const text = item && !group ? getTypeAheadText(item, hasTabularSuggestions.value) : typedValue
-      baseRef.value?.updateDomValue(text)
-      if (input && item && !group && typeof input.setSelectionRange === 'function')
+      // Continue past disabled options and group headings in the direction of travel.
+      const backwards = event.key === 'ArrowUp' || event.key === 'End' || event.key === 'PageUp'
+      while (next >= 0 && next <= last && !isSelectableSuggestion(items[next]))
+        next += backwards ? -1 : 1
+      if (next >= 0 && next <= last)
+        activeSuggestionIndex.value = next
+      else if (event.key === 'ArrowUp')
+        activeSuggestionIndex.value = -1
+      const item = items[activeSuggestionIndex.value]
+      if (!item) {
+        baseRef.value?.updateDomValue(typedValue)
+      }
+      else if (input && input.selectionStart !== null) {
+        const text = getTypeAheadText(item, hasTabularSuggestions.value)
+        baseRef.value?.updateDomValue(text)
         input.setSelectionRange(text.startsWith(typedValue) ? typedValue.length : 0, text.length)
+      }
       void nextTick(() => suggestionPopupRef.value?.querySelector<HTMLElement>(`[data-ui5-suggestion-index="${activeSuggestionIndex.value}"]`)?.scrollIntoView?.({ block: 'nearest' }))
       return
     }
@@ -1526,9 +1573,10 @@ function onSuggestionKeydown(event: KeyboardEvent) {
       return
     }
   }
-  if (event.key === 'ArrowDown' && !suggestionsOpen.value && getOwnProperty('showSuggestion')) {
-    event.preventDefault()
+  if (event.key === 'ArrowDown' && !items.length && canSuggest.value) {
     showItems()
+    if (suggestionsOpen.value)
+      event.preventDefault()
     return
   }
   if (event.key === 'Enter' && !event.isComposing)
@@ -1543,7 +1591,7 @@ function onInputKeydown(event: KeyboardEvent) {
 }
 
 function onSuggestionItemClick(item: Ui5InputSuggestionItem) {
-  if (getItemValue(item, 'enabled') === false)
+  if (!canUseSuggestions.value || !isSelectableSuggestion(item))
     return
   if (hasTabularSuggestions.value)
     setSelectionRow(item, true)
@@ -2089,6 +2137,7 @@ function forwardInput(value: string, event: Event) {
   }
   const previousValue = inputValue.value
   keyboardSuggestionQuery.value = null
+  activeSuggestionIndex.value = -1
   inputValue.value = value
   valueHelpRequested.value = false
   showAllSuggestions.value = false
@@ -2148,7 +2197,8 @@ function onInputTap(eventValue?: unknown) {
 }
 
 function cancelPendingSuggest() {
-  if (suggestTimer)
+  suggestRequest++
+  if (suggestTimer !== undefined)
     clearTimeout(suggestTimer)
   suggestTimer = undefined
 }
@@ -2245,14 +2295,14 @@ function dispatchSuggestionKey(eventValue: unknown, fallbackKey: 'Enter' | 'Esca
 
 function onEnterApi(eventValue?: unknown) {
   const event = eventFromUi5(eventValue) as (KeyboardEvent & { _sapui_invalid?: boolean }) | undefined
-  if (event?._sapui_invalid || event?.isComposing || event?.keyCode === 229 || baseRef.value?.isComposingCharacter())
+  if (!canUseSuggestions.value || event?._sapui_invalid || event?.isComposing || event?.keyCode === 229 || baseRef.value?.isComposingCharacter())
     return
   cancelPendingSuggest()
   const activeIndex = activeSuggestionIndex.value
   let selectedValue: string | undefined
   if (suggestionsOpen.value && activeIndex >= 0) {
     const selected = filteredSuggestionItems.value[activeIndex]
-    if (selected) {
+    if (isSelectableSuggestion(selected)) {
       if (hasTabularSuggestions.value)
         setSelectionRow(selected, true)
       else
@@ -2265,8 +2315,7 @@ function onEnterApi(eventValue?: unknown) {
   }
 
   baseRef.value?.onChange(event, undefined, selectedValue)
-  if (props.enabled && props.editable && !(getOwnProperty('showValueHelp') && getOwnProperty('valueHelpOnly')))
-    fireInputEvent('submit', { value: baseRef.value?.getValue() ?? inputValue.value })
+  fireInputEvent('submit', { value: baseRef.value?.getValue() ?? inputValue.value })
 }
 
 function onMouseDownApi(eventValue?: unknown) {
@@ -2286,17 +2335,17 @@ function onFocusLeaveApi(eventValue?: unknown) {
   if (!baseApi.preventChangeOnFocusLeave(event))
     baseRef.value?.onChange(event)
   valueHelpRequested.value = false
-  if (activeSuggestion && !isMobile) {
+  if (isSelectableSuggestion(activeSuggestion) && canUseSuggestions.value && !isMobile) {
     if (hasTabularSuggestions.value)
       setSelectionRow(activeSuggestion, true)
     else
       setSelectionItem(activeSuggestion, true)
     return
   }
-  if (!proposedText || isMobile || hasTabularSuggestions.value)
+  if (!proposedText || !canUseSuggestions.value || isMobile || hasTabularSuggestions.value)
     return
 
-  const proposedItem = suggestionItems.value.find(item => getDisplayText(item) === proposedText)
+  const proposedItem = suggestionItems.value.find(item => isSelectableSuggestion(item) && getDisplayText(item) === proposedText)
   if (proposedItem) {
     setSelectionItem(proposedItem, true)
     baseRef.value?.selectText(0, 0)

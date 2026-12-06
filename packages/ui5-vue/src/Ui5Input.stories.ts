@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import type { Ui5InputPublicApi } from './ui5Input'
 import { defineComponent, h, onMounted, ref } from 'vue'
 import Ui5Input from './Ui5Input.vue'
+import Ui5SelectDialog from './Ui5SelectDialog.vue'
 
 const meta = {
   title: 'sap.m/Input',
@@ -105,6 +106,22 @@ export const SuggestionsOpen: Story = {
   render: args => renderOpenSuggestions(args as Record<string, unknown>),
 }
 
+/** Type a quantity, use the arrow keys to browse suggestions, and confirm with Enter. */
+export const NumericSuggestions: Story = {
+  args: {
+    modelValue: '',
+    type: 'Number',
+    ariaLabel: 'Order quantity',
+    placeholder: 'Enter a quantity',
+    showSuggestion: true,
+    suggestionItems: [
+      { key: '100', text: '100', enabled: false },
+      { key: '120', text: '120' },
+      { key: '150', text: '150' },
+    ],
+  },
+}
+
 export const TabularSuggestionsOpen: Story = {
   args: {
     modelValue: 'Notebook',
@@ -204,7 +221,29 @@ export const Description: Story = {
 }
 export const ValueHelp: Story = { args: { modelValue: '', placeholder: 'Choose a supplier', showValueHelp: true, ariaLabel: 'Supplier' } }
 export const CustomValueHelpIcon: Story = { args: { modelValue: '', placeholder: 'Pick a date range', showValueHelp: true, valueHelpIconSrc: 'sap-icon://appointment-2', ariaLabel: 'Date range' } }
-export const ValueHelpOnly: Story = { args: { modelValue: 'Very Best Screens', showValueHelp: true, valueHelpOnly: true, ariaLabel: 'Supplier' } }
+export const ValueHelpOnly: Story = {
+  args: { modelValue: 'Aster Supply', showValueHelp: true, valueHelpOnly: true, ariaLabel: 'Supplier' },
+  render: args => ({
+    components: { Ui5Input, Ui5SelectDialog },
+    setup() {
+      const open = ref(false)
+      const value = ref(String(args.modelValue ?? ''))
+      const suppliers = [
+        { id: 'aster', title: 'Aster Supply' },
+        { id: 'cedar', title: 'Cedar Systems' },
+        { id: 'linden', title: 'Linden Parts' },
+      ]
+      return { args, open, value, suppliers }
+    },
+    template: `<Ui5Input v-bind="args" v-model="value" @value-help-request="open = true" />
+      <Ui5SelectDialog
+        v-model:open="open"
+        title="Choose a supplier"
+        :items="suppliers"
+        @confirm="value = $event.parameters.selectedItem?.title ?? value"
+      />`,
+  }),
+}
 export const ClearIcon: Story = { args: { modelValue: 'Notebook', showClearIcon: true, ariaLabel: 'Search products' } }
 export const Required: Story = { args: { modelValue: '', required: true, placeholder: 'Required field', ariaLabel: 'Order number' } }
 export const MaxLength: Story = { args: { modelValue: 'ABC', maxLength: 5, placeholder: 'Up to 5 characters', ariaLabel: 'Code' } }

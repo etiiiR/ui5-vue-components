@@ -14,12 +14,12 @@ This is an engineering review, not legal advice.
 
 ## Legal background
 
-Ideas, functionality, programming interfaces and behaviour are not protected by copyright. Their concrete expression is: source code, stylesheets, icon and font files, images, documentation text and translated strings. [Directive 2009/24/EC, Articles 1 and 4](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A32009L0024) · [CJEU C-406/10, SAS Institute](https://curia.europa.eu/juris/liste.jsf?num=C-406/10)
+In SAS Institute, the Court of Justice of the EU distinguished a program’s functionality, programming language and data formats from the program’s expression under EU software copyright rules. This review uses that distinction when assessing compatibility and tracks the sources of distributed code, styles, icons, fonts, images and text. [Directive 2009/24/EC, Articles 1 and 4](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A32009L0024) · [CJEU C-406/10, SAS Institute](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A62010CJ0406)
 
 The project therefore reuses UI5 control names, property names, defaults and DOM class names as an interface, writes its own implementation, and takes any expressive material only from SAP sources with an open licence.
 
 - OpenUI5 is published by SAP under Apache-2.0. Redistribution is allowed if the licence and copyright notices are kept and modifications are marked. [OpenUI5 1.153.0 licence](https://github.com/UI5/openui5/blob/1.153.0/LICENSE.txt)
-- SAPUI5 adds proprietary libraries such as `sap.ui.comp` and `sap.fe` under the SAP Developer License. Nothing from those libraries may be copied. [SAP Developer License Agreement](https://tools.hana.ondemand.com/developer-license-3_2.txt)
+- SAP identifies SAPUI5 as the commercially licensed distribution. The project uses its public documentation and samples as behavioral references and sources the bundled SAP materials from the Apache-licensed distributions listed below. [SAPUI5 and OpenUI5 licensing](https://developers.sap.com/concepts/sapui5-vs-openui5/?embed=full) · [SAP Developer License Agreement](https://tools.hana.ondemand.com/developer-license-3_2.txt)
 - SAP's trademarks are not licensed by Apache-2.0 (section 6). They may be used to describe compatibility but not as the project's brand or in a way that suggests endorsement.
 
 ## Inventory
@@ -45,6 +45,12 @@ The project therefore reuses UI5 control names, property names, defaults and DOM
 3. **Code.** The source was compared line by line with `sap.ui.comp` (FilterBar, SmartFilterBar, ValueHelpDialog, VariantManagement, SmartVariantManagement, SmartTable, NavigationPopoverHandler, SemanticObjectController), `sap.fe` draft and table helpers, and 57 `sap.m` and `sap.ui.core` modules. No shared line of 45 characters or more was found.
 4. **Bundled theme.** Every selector of the bundled Horizon stylesheet was matched against the OpenUI5 1.153.0 library stylesheets downloaded from `sdk.openui5.org`.
 5. **Repository checks.** `pnpm check:source ../ui5-vue-core ../ui5-vue-odata .` and `pnpm check:package` in each repository scan tracked files and built archives for private inputs, company endpoints, excluded fonts and missing notices, and verify font and Hyphenopoly hashes.
+
+## Storybook distribution
+
+Static Storybook builds include the project and OpenUI5 notices, the component asset licenses and Hyphenopoly corresponding source, and the notices from the installed Core and OData packages. Vite lists the dependencies it bundles into the preview in `licenses/preview-dependencies.md`.
+
+The Storybook manager ships Storybook's MIT license and the SIL Open Font License 1.1 for its four Nunito Sans webfonts in `licenses/storybook/`. The embedded font metadata identifies the Nunito Sans Project Authors and the same license. [Storybook license](https://github.com/storybookjs/storybook/blob/v10.6.1/LICENSE) · [Nunito Sans license](https://github.com/google/fonts/blob/main/ofl/nunitosans/OFL.txt)
 
 ## Changes made for the release
 

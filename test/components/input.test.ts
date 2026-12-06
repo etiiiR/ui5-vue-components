@@ -1232,6 +1232,7 @@ describe('ui5Input', () => {
 
       const api = wrapper.vm as unknown as Ui5InputPublicApi
       expect(api.isMobileDevice()).toBe(true)
+      expect(wrapper.get('input').element.readOnly).toBe(false)
       const event = new MouseEvent('click', { bubbles: true })
       valueHelpTarget.dispatchEvent(event)
       expect(api.shouldSuggetionsPopoverOpenOnMobile()).toBe(true)
@@ -1500,6 +1501,60 @@ describe('ui5Input', () => {
     expect(wrapper.emitted('liveChange')?.map(([event]) => (event as { value: string }).value)).toEqual(['A', 'aL'])
 
     wrapper.unmount()
+  })
+
+  it('keeps a number editable and skips disabled suggestions during keyboard selection', async () => {
+    const wrapper = mount(Ui5Input, {
+      attachTo: document.body,
+      props: {
+        id: 'numeric-suggestions',
+        type: 'Number',
+        showSuggestion: true,
+        suggestionItems: [{ text: '100', enabled: false }, { text: '120' }, { text: '150' }],
+      },
+    })
+    const api = wrapper.vm as unknown as Ui5InputPublicApi
+    const input = wrapper.get('input')
+    try {
+      input.element.focus()
+      await input.trigger('keydown', { key: '1' })
+      await input.setValue('1')
+      expect(input.element.value).toBe('1')
+      expect(() => api.selectText(0, 1)).not.toThrow()
+
+      api.showItems()
+      await nextTick()
+      await input.trigger('keydown', { key: 'ArrowDown' })
+      expect(input.attributes('aria-activedescendant')).toBe('numeric-suggestions-suggestion-1')
+      expect(input.element.value).toBe('1')
+      await input.trigger('keydown', { key: 'Enter' })
+      expect(input.element.value).toBe('120')
+      expect(wrapper.emitted('submit')).toEqual([[{ value: '120' }]])
+    }
+    finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('closes an open list when the field becomes read only without consuming ArrowDown', async () => {
+    const wrapper = mount(Ui5Input, {
+      attachTo: document.body,
+      props: { id: 'readonly-suggestions', showSuggestion: true, suggestionItems: [{ text: 'Alpha' }] },
+    })
+    const api = wrapper.vm as unknown as Ui5InputPublicApi
+    try {
+      api.showItems()
+      await nextTick()
+      expect(document.getElementById('readonly-suggestions-suggestions')).not.toBeNull()
+      await wrapper.setProps({ editable: false })
+      expect(document.getElementById('readonly-suggestions-suggestions')).toBeNull()
+      const keydown = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
+      wrapper.get('input').element.dispatchEvent(keydown)
+      expect(keydown.defaultPrevented).toBe(false)
+    }
+    finally {
+      wrapper.unmount()
+    }
   })
 
   it('commits the proposed suggestion when focus leaves without an open popup', async () => {
@@ -1841,6 +1896,27 @@ describe('ui5Input', () => {
       api.setModel(model, 'service')
       await vi.waitFor(() => expect(api.getSuggestionItems()).toHaveLength(1))
       expect(api.getSuggestionItems()[0].ProductName).toMatch(/^V[24] /)
+      wrapper.unmount()
+    }
+  })
+
+  it('ignores a suggestion request that resolves after its aggregation was rebound', async () => {
+    const wrapper = mount(Ui5Input)
+    const api = wrapper.vm as unknown as Ui5InputPublicApi
+    const oldRequest = Promise.withResolvers<Array<{ getObject: () => unknown }>>()
+    const oldBinding = { requestContexts: () => oldRequest.promise, destroy: vi.fn() }
+    const newContexts = [{ getObject: () => ({ text: 'Current' }) }]
+    const newBinding = { getContexts: () => newContexts }
+    api.setModel({ bindList: (path: string) => path === '/Old' ? oldBinding : newBinding })
+    try {
+      api.bindAggregation('suggestionItems', '/Old')
+      api.bindAggregation('suggestionItems', '/Current')
+      oldRequest.resolve([{ getObject: () => ({ text: 'Stale' }) }])
+      await oldRequest.promise
+      expect(oldBinding.destroy).toHaveBeenCalledOnce()
+      expect(api.getSuggestionItems()).toEqual([{ text: 'Current' }])
+    }
+    finally {
       wrapper.unmount()
     }
   })

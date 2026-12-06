@@ -1,5 +1,6 @@
 import type { StorybookConfig } from '@storybook/vue3-vite'
 import { Buffer } from 'node:buffer'
+import { readdirSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import Unocss from 'unocss/vite'
@@ -60,11 +61,23 @@ const stories = scopes.length
   ? scopes.flatMap(scope => [`../src/**/${scope}${storyGlob}`, `../packages/ui5-vue/src/**/${scope}${storyGlob}`])
   : [`../src/**/${storyGlob}`, `../packages/ui5-vue/src/**/${storyGlob}`]
 
+const notices = ['LICENSE', 'NOTICE', 'OPENUI5-LICENSE.txt', 'THIRDPARTY.md']
+const staticDirs = [
+  ...[...notices, 'UNICODE-LICENSE.txt'].map(name => ({ from: `../${name}`, to: `/${name}` })),
+  { from: '../licenses', to: '/licenses' },
+  { from: './licenses', to: '/licenses/storybook' },
+  ...['core', 'odata'].flatMap((name) => {
+    const directory = `../node_modules/@ui5-vue/${name}`
+    return readdirSync(path.resolve(import.meta.dirname, directory))
+      .filter(file => notices.includes(file) || file.endsWith('-LICENSE.txt'))
+      .map(file => ({ from: `${directory}/${file}`, to: `/licenses/${name}/${file}` }))
+  }),
+]
+
 const config: StorybookConfig = {
   addons: ['@storybook/addon-docs'],
-  stories: [...stories, ...scopes.length
-    ? scopes.map(scope => `../packages/ui5-vue/src/**/${scope}${storyGlob}`)
-    : [`../packages/ui5-vue/src/**/${storyGlob}`]],
+  stories,
+  staticDirs,
   framework: {
     name: '@storybook/vue3-vite',
     options: {
@@ -90,8 +103,10 @@ const config: StorybookConfig = {
     viteConfig.build.cssMinify = false
     viteConfig.build.sourcemap = false
     // The public directory holds standalone verification pages used during development.
-    if (configType === 'PRODUCTION')
+    if (configType === 'PRODUCTION') {
       viteConfig.publicDir = false
+      viteConfig.build.license = { fileName: 'licenses/preview-dependencies.md' }
+    }
     viteConfig.plugins = (viteConfig.plugins ?? []).filter((plugin) => {
       if (Array.isArray(plugin))
         return plugin.every(item => !String((item as { name?: string } | null)?.name ?? '').includes('pwa'))

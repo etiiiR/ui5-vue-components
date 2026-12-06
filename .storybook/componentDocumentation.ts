@@ -35,6 +35,24 @@ const stories = import.meta.glob<string>(['../packages/ui5-vue/src/Ui5*.stories.
   eager: true,
 })
 
+const referenceTitles = new Set<string>()
+const referencesBySource = new Map<string, string>()
+for (const markdown of Object.values(documentation)) {
+  const sapName = markdown.match(/^# `([^`]+)`/)?.[1]
+  if (sapName?.includes('.'))
+    referenceTitles.add(sapName.replace(/\.([^.]+)$/, '/$1'))
+  const sourcePath = markdown.match(/`((?:packages\/ui5-vue\/src\/Ui5|src\/samples\/)\w+\.vue)`/)?.[1]
+  if (sourcePath && !referencesBySource.has(sourcePath))
+    referencesBySource.set(sourcePath, markdown)
+}
+
+const storyPathsByTitle = new Map<string, string>()
+for (const [path, source] of Object.entries(stories)) {
+  const title = source.match(/\btitle: ['"]([^'"]+)['"]/)?.[1]
+  if (title && !storyPathsByTitle.has(title))
+    storyPathsByTitle.set(title, path)
+}
+
 function getReferenceSection(markdown: string, heading: string) {
   return markdown.split(`## ${heading}\n`)[1]?.split(/\n## |\n<details>/)[0]?.trim()
 }
@@ -77,18 +95,12 @@ export function getComponentStories(sourcePath: string | undefined) {
 }
 
 export function getDocumentedComponentTitles() {
-  const referenceTitles = Object.values(documentation).flatMap((markdown) => {
-    const sapName = markdown.match(/^# `([^`]+)`/)?.[1]
-    const separator = sapName?.lastIndexOf('.') ?? -1
-    return sapName && separator >= 0 ? [`${sapName.slice(0, separator)}/${sapName.slice(separator + 1)}`] : []
-  })
-  const storyTitles = Object.values(stories).flatMap(source => source.match(/\btitle: ['"]([^'"]+)['"]/)?.[1] ?? [])
-  return [...new Set([...referenceTitles, ...storyTitles])]
+  return [...new Set([...referenceTitles, ...storyPathsByTitle.keys()])]
 }
 
 export function getComponentDocumentation(title: string) {
   const filename = title.replace(/[./]/g, '-')
-  const storyPath = Object.entries(stories).find(([, source]) => source.match(/\btitle: ['"]([^'"]+)['"]/)?.[1] === title)?.[0]
+  const storyPath = storyPathsByTitle.get(title)
   // A story file named after a group (e.g. Ui5DynamicPageParts) documents the component its meta declares.
   const storySource = storyPath ? stories[storyPath] : undefined
   const metaComponent = storySource?.match(/\bcomponent: (\w+)/)?.[1]
@@ -102,7 +114,7 @@ export function getComponentDocumentation(title: string) {
     : undefined
   const markdown = documentation[`../docs/controls/${filename}.md`]
     ?? (samplePath ? `# \`${title}\`\n\nThese samples compose library components into an application scenario; each story shows its sample's code. The API of the components used is documented on their own pages.\n\nImplementation: \`src/samples/${samplePath}.vue\`.` : undefined)
-    ?? (storyComponentPath ? Object.values(documentation).find(reference => reference.includes(`\`${storyComponentPath}\``)) : undefined)
+    ?? (storyComponentPath ? referencesBySource.get(storyComponentPath) : undefined)
     ?? (storyComponentPath ? `# \`${title}\`\n\nThis component's API is defined in its Vue source and imported TypeScript contracts. Use Controls for interactive props and the samples for supported configurations.\n\nImplementation: \`${storyComponentPath}\`.` : undefined)
   // The generated reference records the exact SFC, including controls whose
   // Vue name differs from their SAP name (for example sap.ui.table.Table).

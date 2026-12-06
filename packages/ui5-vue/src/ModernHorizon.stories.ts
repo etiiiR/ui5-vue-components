@@ -5,7 +5,6 @@ import Ui5CheckBox from './Ui5CheckBox.vue'
 import Ui5GenericTile from './Ui5GenericTile.vue'
 import Ui5IconTabBar from './Ui5IconTabBar.vue'
 import Ui5Input from './Ui5Input.vue'
-import Ui5Label from './Ui5Label.vue'
 import Ui5List from './Ui5List.vue'
 import Ui5MessageStrip from './Ui5MessageStrip.vue'
 import Ui5Panel from './Ui5Panel.vue'
@@ -37,7 +36,6 @@ const components = {
   Ui5GenericTile,
   Ui5IconTabBar,
   Ui5Input,
-  Ui5Label,
   Ui5List,
   Ui5MessageStrip,
   Ui5Panel,
@@ -52,8 +50,9 @@ const components = {
   Ui5Title,
 }
 
-/** Controls, containers and messages on the Modern Horizon wallpaper. Select "Modern Horizon" in the Theme menu. */
+/** Controls, containers and messages in Modern Horizon Dark. */
 export const Showcase: Story = {
+  name: 'Modern Horizon Dark',
   globals: { ui5Theme: 'sap_modern_horizon' },
   render: () => defineComponent({
     components,
@@ -144,5 +143,6 @@ export const Showcase: Story = {
 /** The same page in the light variant: light glass over a pastel wallpaper. */
 export const ShowcaseLight: Story = {
   ...Showcase,
+  name: 'Modern Horizon Light',
   globals: { ui5Theme: 'sap_modern_horizon_light' },
 }
