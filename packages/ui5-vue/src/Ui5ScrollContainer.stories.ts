@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import Ui5ScrollContainer from './Ui5ScrollContainer.vue'
 
 const meta = {
-  title: 'sap/m/ScrollContainer',
+  title: 'sap.m/ScrollContainer',
   component: Ui5ScrollContainer,
   args: { width: '24rem', height: '12rem', horizontal: true, vertical: true },
 } satisfies Meta<typeof Ui5ScrollContainer>

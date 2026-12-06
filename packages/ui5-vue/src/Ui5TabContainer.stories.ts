@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3'
 import Ui5TabContainer from './Ui5TabContainer.vue'
 
 const meta = {
-  title: 'sap/m/TabContainer',
+  title: 'sap.m/TabContainer',
   component: Ui5TabContainer,
   args: {
     showAddNewButton: true,

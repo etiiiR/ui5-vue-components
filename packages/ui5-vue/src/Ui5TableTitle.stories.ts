@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import Ui5TableTitle from './Ui5TableTitle.vue'
 
-const meta = { title: 'sap.m.table/Title', component: Ui5TableTitle, args: { title: 'Products', totalCount: 1234 } } satisfies Meta<typeof Ui5TableTitle>
+const meta = { title: 'sap.m/Table/Title', component: Ui5TableTitle, args: { title: 'Products', totalCount: 1234 } } satisfies Meta<typeof Ui5TableTitle>
 
 export default meta
 type Story = StoryObj<typeof meta>

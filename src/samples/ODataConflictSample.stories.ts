@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import ODataConflictSample from './ODataConflictSample.vue'
 
 const meta = {
-  title: 'Samples/OData V4 concurrency',
+  title: 'Samples/OData/V4 Concurrency',
   component: ODataConflictSample,
   parameters: {
     docs: {

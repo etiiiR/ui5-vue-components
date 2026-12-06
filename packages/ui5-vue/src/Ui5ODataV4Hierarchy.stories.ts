@@ -3,7 +3,7 @@ import { h, shallowRef, useId } from 'vue'
 import { createWarehouseHierarchyFixture } from '../../../src/samples/odataV4HierarchyFixture'
 import Ui5GridTable from './Ui5GridTable.vue'
 
-const meta = { title: 'sap.ui.table.plugins/ODataV4Hierarchy', component: Ui5GridTable } satisfies Meta
+const meta = { title: 'sap.ui.table/Table/ODataV4Hierarchy', id: 'sap-ui-table-plugins-odatav4hierarchy', component: Ui5GridTable } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
 

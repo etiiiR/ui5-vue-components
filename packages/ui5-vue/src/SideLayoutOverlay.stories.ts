@@ -11,7 +11,8 @@ import Ui5Text from './Ui5Text.vue'
 import { SIDE_LAYOUT_OVERLAY_LABEL_META, SIDE_LAYOUT_OVERLAY_META, SIDE_LAYOUT_OVERLAY_TAB_META } from './useSideLayoutOverlayRouter'
 
 const meta = {
-  title: 'Custom layouts/Side layout overlay',
+  title: 'Vui5/Layouts/Side Layout Overlay',
+  id: 'custom-layouts-side-layout-overlay',
   component: SideLayoutOverlay,
   parameters: {
     layout: 'fullscreen',

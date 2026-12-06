@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import Ui5ObjectMarker from './Ui5ObjectMarker.vue'
 
 const meta = {
-  title: 'sap/m/ObjectMarker',
+  title: 'sap.m/ObjectMarker',
   component: Ui5ObjectMarker,
   args: { type: 'Locked' },
   argTypes: {

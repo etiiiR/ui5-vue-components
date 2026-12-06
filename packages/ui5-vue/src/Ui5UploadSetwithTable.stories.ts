@@ -9,7 +9,8 @@ import Ui5ToolbarSpacer from './Ui5ToolbarSpacer.vue'
 import Ui5UploadSetwithTable from './Ui5UploadSetwithTable.vue'
 
 const meta = {
-  title: 'sap.m.plugins/UploadSetwithTable',
+  title: 'sap.m/Table/UploadSetwithTable',
+  id: 'sap-m-plugins-uploadsetwithtable',
   component: Ui5UploadSetwithTable,
 } satisfies Meta<typeof Ui5UploadSetwithTable>
 export default meta

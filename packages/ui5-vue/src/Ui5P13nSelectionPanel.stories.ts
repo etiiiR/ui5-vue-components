@@ -3,7 +3,7 @@ import { h } from 'vue'
 import Ui5P13nSelectionPanel from './Ui5P13nSelectionPanel.vue'
 
 const meta = {
-  title: 'sap.m.p13n/SelectionPanel',
+  title: 'sap.m/p13n/SelectionPanel',
   component: Ui5P13nSelectionPanel,
 } satisfies Meta<typeof Ui5P13nSelectionPanel>
 export default meta

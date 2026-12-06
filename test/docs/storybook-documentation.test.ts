@@ -10,11 +10,11 @@ describe('storybook component reference', () => {
   })
 
   it('documents sample stories by their application sample instead of a missing component', () => {
-    const reference = getComponentDocumentation('OData/Fiori Floorplans')
+    const reference = getComponentDocumentation('Samples/Fiori Floorplans')
     // The story imports several samples; the reference shows one of them (the first one imported).
     expect(reference.sourcePath).toMatch(/^src\/samples\/\w+Sample\.vue$/)
     expect(reference.source).toContain('<script')
-    expect(reference.stories).toContain('title: \'OData/Fiori Floorplans\'')
+    expect(reference.stories).toContain('title: \'Samples/Fiori Floorplans\'')
     expect(reference.markdown).not.toContain('packages/ui5-vue/src/Ui5FioriFloorplans.vue')
   })
 
@@ -35,6 +35,20 @@ describe('storybook component reference', () => {
     const reference = getComponentDocumentation('sap.ui.table/Table')
     expect(reference.sourcePath).toBe('packages/ui5-vue/src/Ui5GridTable.vue')
     expect(reference.source).toContain('<template>')
+  })
+
+  it('uses the SAP reference and curated guide for nested table stories', () => {
+    const responsiveTable = getComponentDocumentation('sap.m/Table/Examples', 'sap-m-table')
+    expect(responsiveTable.markdown).toContain('# `sap.m.Table` → `Ui5ResponsiveTable`')
+    expect(getComponentGuide('sap.m/Table/Examples', 'sap-m-table').markdown).toContain('`sap.m.Table`')
+    expect(getComponentGuide('sap.ui.table/Table/Examples', 'sap-ui-table-table').example).toContain('<Ui5GridTable')
+  })
+
+  it('keeps the Vue source with handwritten documentation after moving a story', () => {
+    const reference = getComponentDocumentation('sap.f/FlexibleColumnLayout', 'layout-flexiblecolumnlayout')
+    expect(reference.markdown).toContain('# FlexibleColumnLayout')
+    expect(reference.sourcePath).toBe('packages/ui5-vue/src/Ui5FlexibleColumnLayout.vue')
+    expect(reference.source).toContain('<script')
   })
 
   it('allows stories without a generated control reference', () => {

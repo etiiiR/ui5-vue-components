@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import LegacyPersonalizationSample from './LegacyPersonalizationSample.vue'
 
 const meta = {
-  title: 'sap.m/Legacy personalization dialog',
+  title: 'Samples/Legacy Personalization Dialog',
+  id: 'sap-m-legacy-personalization-dialog',
   component: LegacyPersonalizationSample,
   parameters: {
     docs: {

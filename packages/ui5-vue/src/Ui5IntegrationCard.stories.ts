@@ -5,7 +5,8 @@ import { Ui5Button, Ui5IntegrationCard } from './index'
 import { isUi5IntegrationCardManifest } from './ui5IntegrationCardManifestActions'
 
 const meta = {
-  title: 'sap.ui.integration/Integration Card',
+  title: 'sap.ui.integration/widgets/Card',
+  id: 'sap-ui-integration-integration-card',
   component: Ui5IntegrationCard,
   parameters: {
     docs: {

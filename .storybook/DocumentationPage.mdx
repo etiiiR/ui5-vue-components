@@ -3,7 +3,7 @@ import { getComponentContract, getComponentDocumentation, getComponentGuide } fr
 
 export function ComponentGuide() {
   const { preparedMeta } = useOf('meta')
-  const guide = getComponentGuide(preparedMeta.title)
+  const guide = getComponentGuide(preparedMeta.title, preparedMeta.componentId)
   return <>
     {guide.markdown && <Markdown>{guide.markdown}</Markdown>}
     {guide.example && <><h3>Complete Vue example</h3><Source code={guide.example} language="html" /></>}
@@ -12,7 +12,7 @@ export function ComponentGuide() {
 
 export function ComponentReference() {
   const { preparedMeta } = useOf('meta')
-  const reference = getComponentDocumentation(preparedMeta.title)
+  const reference = getComponentDocumentation(preparedMeta.title, preparedMeta.componentId)
   const contract = getComponentContract(reference.source)
   const storySource = reference.stories
   return <>

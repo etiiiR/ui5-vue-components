@@ -52,6 +52,13 @@ const preview: Preview = {
   parameters: {
     layout: 'fullscreen',
     controls: { expanded: true },
+    options: {
+      storySort: {
+        method: 'alphabetical',
+        order: ['*', 'Vui5', 'Samples', 'Themes'],
+        locales: 'en',
+      },
+    },
     docs: {
       page: renderDocumentation,
       codePanel: true,

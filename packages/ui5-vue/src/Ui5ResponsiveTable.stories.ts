@@ -8,7 +8,8 @@ import Ui5ResponsiveTable from './Ui5ResponsiveTable.vue'
 import Ui5ScrollContainer from './Ui5ScrollContainer.vue'
 
 const meta = {
-  title: 'sap.m/Table',
+  title: 'sap.m/Table/Examples',
+  id: 'sap-m-table',
   component: Ui5ResponsiveTable,
 } satisfies Meta<typeof Ui5ResponsiveTable>
 

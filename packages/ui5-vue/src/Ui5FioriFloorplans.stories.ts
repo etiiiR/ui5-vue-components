@@ -15,7 +15,8 @@ import simpleListReportSource from '../../../src/samples/FioriSimpleListReportSa
 import { storySource } from '../../../src/samples/storySource'
 
 const meta = {
-  title: 'OData/Fiori Floorplans',
+  title: 'Samples/Fiori Floorplans',
+  id: 'odata-fiori-floorplans',
   parameters: { sapBackend: 'cap' },
 } satisfies Meta
 export default meta

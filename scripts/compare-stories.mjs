@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
 import { setTimeout as delay } from 'node:timers/promises'
+import { sanitize } from 'storybook/internal/csf'
 import { ui5CdnOrigin } from './ui5-cdn-cache.mjs'
 
 /* eslint unused-imports/no-unused-vars: off */
@@ -145,11 +146,18 @@ try {
   await waitFor(vue, 'Boolean(window.__STORYBOOK_PREVIEW__?.storyStoreValue)', 'Storybook preview', 60000)
   console.error('step: storybook ready')
   const index = await (await fetch(`${storybook}/index.json`)).json()
-  const stories = Object.values(index.entries).filter(entry => entry.type === 'story' && entry.title.startsWith('sap.m/') && titleFilter.test(entry.title))
+  const stories = Object.values(index.entries).flatMap((entry) => {
+    if (entry.type !== 'story' || !entry.title.startsWith('sap.m/'))
+      return []
+    const control = entry.id.startsWith('sap-m-table--') ? 'Table' : entry.title.split('/').at(-1)
+    const apiTitle = `sap.m/${control}`
+    return entry.id.startsWith(`${sanitize(apiTitle)}--`) && (titleFilter.test(apiTitle) || titleFilter.test(entry.title))
+      ? [{ story: entry, control }]
+      : []
+  })
 
   const results = []
-  for (const story of stories) {
-    const control = story.title.split('/')[1]
+  for (const { story, control } of stories) {
     for (const density of densities) {
       const row = { story: story.id, density, status: 'skip', detail: '' }
       results.push(row)

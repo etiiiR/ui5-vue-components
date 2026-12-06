@@ -5,7 +5,7 @@ import Ui5GridTable from './Ui5GridTable.vue'
 import Ui5ResponsiveTable from './Ui5ResponsiveTable.vue'
 import { Ui5CellSelector, Ui5CopyProvider, Ui5PasteProvider } from './ui5TableClipboard'
 
-const meta = { title: 'sap.m.plugins/Table clipboard', component: Ui5GridTable } satisfies Meta
+const meta = { title: 'sap.m/Table/Clipboard', id: 'sap-m-plugins-table-clipboard', component: Ui5GridTable } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
 

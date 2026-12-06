@@ -4,7 +4,8 @@ import Ui5Button from './Ui5Button.vue'
 import Ui5ColumnMenu from './Ui5ColumnMenu.vue'
 
 const meta = {
-  title: 'sap.m.table.columnmenu/Menu',
+  title: 'sap.m/Table/Column Menu',
+  id: 'sap-m-table-columnmenu-menu',
   component: Ui5ColumnMenu,
 } satisfies Meta<typeof Ui5ColumnMenu>
 export default meta

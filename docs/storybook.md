@@ -2,6 +2,8 @@
 
 Run `pnpm storybook` and select a component's **Docs** entry. The page includes interactive examples, controls, the generated SAP API reference, and an expandable **Component source** section with copyable Vue source.
 
+The sidebar follows the SAPUI5 library names and sorts controls alphabetically within each library. Open **sap.m → Table** for the responsive table examples, Column Menu, and related controls, or **sap.ui.table → Table** for the grid table examples. **Vui5**, **Samples**, and **Themes** follow the SAP libraries.
+
 The standalone responsive comparison pages are available during development. The static Storybook build omits them.
 
 The component and Storybook builds use the checked-in generated data. Some locale refresh scripts accept a local `references/openui5` checkout of OpenUI5 1.153.0. That optional checkout is ignored by Git. [OpenUI5 source](https://github.com/UI5/openui5/tree/1.153.0)
@@ -12,7 +14,7 @@ Use **Show code** on an example, or open a story's **Code** panel, to copy usage
 
 The implementation source imports other library files. To use a component in your application, copy a usage example and import the component from `@ui5-vue/components`, along with the package stylesheet.
 
-References are loaded directly from `docs/controls/*.md`. After changing a component API, run `pnpm docs:controls` to refresh them. Storybook resolves references by the story title (for example, `sap.m/Button` maps to `sap-m-Button.md`) and reads the component source path recorded in that reference. Stories without a matching reference still display examples and controls.
+References are loaded directly from `docs/controls/*.md`. After changing a component API, run `pnpm docs:controls` to refresh them. Storybook uses the story title or component ID to find the reference and reads the recorded component source path. For example, `sap.m/Button` maps to `sap-m-Button.md`. When moving an existing story, set its CSF `id` to the original component ID to preserve links and references.
 
 The setup uses the official Storybook Docs addon and its [Code panel](https://storybook.js.org/docs/writing-docs/code-panel).
 

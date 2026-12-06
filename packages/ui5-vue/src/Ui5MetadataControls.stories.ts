@@ -11,7 +11,8 @@ import planningSource from '../../../src/samples/PlanningMetadataSample.vue?raw'
 import { storySource } from '../../../src/samples/storySource'
 
 const meta = {
-  title: 'OData/Metadata Controls',
+  title: 'Samples/OData/Metadata Controls',
+  id: 'odata-metadata-controls',
   parameters: {
     sapBackend: 'cap',
     docs: {

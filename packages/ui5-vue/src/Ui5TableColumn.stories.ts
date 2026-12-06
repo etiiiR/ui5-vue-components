@@ -4,7 +4,8 @@ import Ui5GridTable from './Ui5GridTable.vue'
 import Ui5TableColumn from './Ui5TableColumn.vue'
 
 const meta = {
-  title: 'sap.ui.table/Column',
+  title: 'sap.ui.table/Table/Column',
+  id: 'sap-ui-table-column',
   component: Ui5TableColumn,
   tags: ['autodocs'],
   parameters: {

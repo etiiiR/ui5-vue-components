@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import ODataBatchGroupSample from './ODataBatchGroupSample.vue'
 
 const meta = {
-  title: 'Samples/OData V4 batch groups',
+  title: 'Samples/OData/V4 Batch Groups',
   component: ODataBatchGroupSample,
   parameters: {
     docs: {

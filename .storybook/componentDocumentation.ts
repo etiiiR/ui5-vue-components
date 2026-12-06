@@ -1,3 +1,5 @@
+import { sanitize } from 'storybook/internal/csf'
+
 const documentation = import.meta.glob<string>('../docs/controls/*.md', {
   query: '?raw',
   import: 'default',
@@ -35,6 +37,16 @@ const stories = import.meta.glob<string>(['../packages/ui5-vue/src/Ui5*.stories.
   eager: true,
 })
 
+// A story can move in the sidebar while its CSF id and reference files stay the same.
+function markdownByStoryId(files: Record<string, string>) {
+  return new Map(Object.entries(files).map(([path, markdown]) => [
+    sanitize(path.slice(path.lastIndexOf('/') + 1, -3)),
+    markdown,
+  ]))
+}
+
+const referencesById = markdownByStoryId(documentation)
+const guidesById = markdownByStoryId(guides)
 const referenceTitles = new Set<string>()
 const referencesBySource = new Map<string, string>()
 for (const markdown of Object.values(documentation)) {
@@ -57,17 +69,18 @@ function getReferenceSection(markdown: string, heading: string) {
   return markdown.split(`## ${heading}\n`)[1]?.split(/\n## |\n<details>/)[0]?.trim()
 }
 
-function getGeneratedGuide(title: string) {
-  const reference = getComponentDocumentation(title)
+function getGeneratedGuide(title: string, componentId?: string) {
+  const reference = getComponentDocumentation(title, componentId)
   if (!reference.markdown || !reference.sourcePath)
     return undefined
   const component = reference.sourcePath.split('/').at(-1)?.replace('.vue', '')
+  const sapName = reference.markdown.match(/^# `(sap\.[\w.]+)`/)?.[1]
   const properties = getReferenceSection(reference.markdown, 'Properties')
   const aggregations = getReferenceSection(reference.markdown, 'Aggregations')
   const events = getReferenceSection(reference.markdown, 'Events')
   return [
     `### ${component} at a glance`,
-    `Vue implementation of \`${title.replace('/', '.')}\`. This overview is generated from the pinned API reference; the live samples below demonstrate the supported configurations.`,
+    sapName ? `Vue implementation of \`${sapName}\`. The live samples below demonstrate the supported configurations.` : '',
     '### Common API',
     properties ? `${properties.split('\n').slice(0, 10).join('\n')}\n\nSee the full API reference for all properties and inherited members.` : 'See Controls and the API reference for the available properties.',
     aggregations ? `### Content and slots\n\n${aggregations}` : '',
@@ -79,8 +92,10 @@ function getGeneratedGuide(title: string) {
   ].filter(Boolean).join('\n\n')
 }
 
-export function getComponentGuide(title: string) {
-  const guide = guides[`../docs/storybook/${title.replace(/[./]/g, '-')}.md`] ?? getGeneratedGuide(title)
+export function getComponentGuide(title: string, componentId?: string) {
+  const guide = guidesById.get(sanitize(title))
+    ?? (componentId ? guidesById.get(componentId) : undefined)
+    ?? getGeneratedGuide(title, componentId)
   const example = guide?.match(/```vue\n([\s\S]*?)\n```/)
   return { markdown: example ? guide?.replace(example[0], '') : guide, example: example?.[1] }
 }
@@ -98,8 +113,7 @@ export function getDocumentedComponentTitles() {
   return [...new Set([...referenceTitles, ...storyPathsByTitle.keys()])]
 }
 
-export function getComponentDocumentation(title: string) {
-  const filename = title.replace(/[./]/g, '-')
+export function getComponentDocumentation(title: string, componentId?: string) {
   const storyPath = storyPathsByTitle.get(title)
   // A story file named after a group (e.g. Ui5DynamicPageParts) documents the component its meta declares.
   const storySource = storyPath ? stories[storyPath] : undefined
@@ -112,13 +126,16 @@ export function getComponentDocumentation(title: string) {
   const samplePath = storyComponentPath && !sources[`../${storyComponentPath}`]
     ? storySource?.match(/from '(?:\.\.\/)+(?:src\/)?samples\/(\w+)\.vue\?raw'/)?.[1]
     : undefined
-  const markdown = documentation[`../docs/controls/${filename}.md`]
+  const markdown = referencesById.get(sanitize(title))
+    ?? (componentId ? referencesById.get(componentId) : undefined)
     ?? (samplePath ? `# \`${title}\`\n\nThese samples compose library components into an application scenario; each story shows its sample's code. The API of the components used is documented on their own pages.\n\nImplementation: \`src/samples/${samplePath}.vue\`.` : undefined)
     ?? (storyComponentPath ? referencesBySource.get(storyComponentPath) : undefined)
     ?? (storyComponentPath ? `# \`${title}\`\n\nThis component's API is defined in its Vue source and imported TypeScript contracts. Use Controls for interactive props and the samples for supported configurations.\n\nImplementation: \`${storyComponentPath}\`.` : undefined)
   // The generated reference records the exact SFC, including controls whose
   // Vue name differs from their SAP name (for example sap.ui.table.Table).
   const sourcePath = markdown?.match(/`((?:packages\/ui5-vue\/src\/Ui5|src\/samples\/)\w+\.vue)`/)?.[1]
+    ?? (samplePath ? `src/samples/${samplePath}.vue` : undefined)
+    ?? (storyComponentPath && sources[`../${storyComponentPath}`] ? storyComponentPath : undefined)
   return {
     markdown,
     source: sourcePath ? sources[`../${sourcePath}`] ?? samples[`../${sourcePath}`] : undefined,

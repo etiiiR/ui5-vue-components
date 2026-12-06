@@ -13,7 +13,8 @@ import Ui5ToolbarSpacer from './Ui5ToolbarSpacer.vue'
 import { useSideLayoutRouterSync } from './useSideLayoutRouterSync'
 
 const meta = {
-  title: 'Custom layouts/Side layout scrolling',
+  title: 'Vui5/Layouts/Side Layout Scrolling',
+  id: 'custom-layouts-side-layout-scrolling',
   component: SideLayoutScrolling,
   parameters: {
     layout: 'fullscreen',

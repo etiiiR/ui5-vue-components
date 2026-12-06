@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import MdcFieldRecipesSample from './MdcFieldRecipesSample.vue'
 
 const meta = {
-  title: 'sap.ui.mdc/Field recipes',
+  title: 'Samples/MDC Field Recipes',
+  id: 'sap-ui-mdc-field-recipes',
   component: MdcFieldRecipesSample,
 } satisfies Meta<typeof MdcFieldRecipesSample>
 

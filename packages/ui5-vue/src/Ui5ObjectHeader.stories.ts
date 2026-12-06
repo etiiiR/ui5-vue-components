@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3'
 import Ui5ObjectHeader from './Ui5ObjectHeader.vue'
 
 const meta = {
-  title: 'sap/m/ObjectHeader',
+  title: 'sap.m/ObjectHeader',
   component: Ui5ObjectHeader,
   args: {
     title: 'Sales Order 500001234',

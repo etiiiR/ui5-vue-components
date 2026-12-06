@@ -4,7 +4,7 @@ import { createODataV4AggregationFixture, createSalesAggregation } from '../../.
 import { Ui5Button, Ui5ODataV4Aggregation } from './index'
 import Ui5GridTable from './Ui5GridTable.vue'
 
-const meta = { title: 'sap.ui.table.plugins/ODataV4Aggregation', component: Ui5GridTable } satisfies Meta<typeof Ui5GridTable>
+const meta = { title: 'sap.ui.table/Table/ODataV4Aggregation', id: 'sap-ui-table-plugins-odatav4aggregation', component: Ui5GridTable } satisfies Meta<typeof Ui5GridTable>
 export default meta
 type Story = StoryObj<typeof meta>
 

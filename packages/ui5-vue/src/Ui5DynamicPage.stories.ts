@@ -13,7 +13,8 @@ import Ui5Title from './Ui5Title.vue'
 import Ui5ToolbarSpacer from './Ui5ToolbarSpacer.vue'
 
 const meta = {
-  title: 'Layout/DynamicPage',
+  title: 'sap.f/DynamicPage/Examples',
+  id: 'layout-dynamicpage',
   component: Ui5DynamicPage,
   render: args => ({
     components: { Ui5ObjectNumber, Ui5Breadcrumbs, Ui5GenericTag, Ui5OverflowToolbar, Ui5ToolbarSpacer, Ui5Button, Ui5DynamicPage, Ui5ObjectStatus, Ui5ResponsiveTable, Ui5Title },

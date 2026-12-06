@@ -9,7 +9,8 @@ import Ui5Select from './Ui5Select.vue'
 import Ui5TableColumn from './Ui5TableColumn.vue'
 
 const meta = {
-  title: 'sap.ui.table/Table',
+  title: 'sap.ui.table/Table/Examples',
+  id: 'sap-ui-table-table',
   component: Ui5GridTable,
   tags: ['autodocs'],
   parameters: {

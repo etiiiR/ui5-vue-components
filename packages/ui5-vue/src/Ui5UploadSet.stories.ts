@@ -4,7 +4,7 @@ import { h } from 'vue'
 import Ui5UploadSet from './Ui5UploadSet.vue'
 
 const meta = {
-  title: 'sap.m.upload/UploadSet',
+  title: 'sap.m/upload/UploadSet',
   component: Ui5UploadSet,
 } satisfies Meta<typeof Ui5UploadSet>
 export default meta

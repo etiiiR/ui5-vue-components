@@ -7,7 +7,7 @@ import Ui5P13nSelectionPanel from './Ui5P13nSelectionPanel.vue'
 import Ui5P13nSortPanel from './Ui5P13nSortPanel.vue'
 
 const meta = {
-  title: 'sap.m.p13n/Popup',
+  title: 'sap.m/p13n/Popup',
   component: Ui5P13nPopup,
 } satisfies Meta<typeof Ui5P13nPopup>
 export default meta

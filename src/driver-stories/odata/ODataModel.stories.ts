@@ -3,7 +3,8 @@ import ODataModelSample from '../../samples/ODataModelSample.vue'
 import sampleSource from '../../samples/ODataModelSample.vue?raw'
 
 const meta = {
-  title: 'sap.ui.model.odata/Live SAP services',
+  title: 'Samples/OData/Live SAP Services',
+  id: 'sap-ui-model-odata-live-sap-services',
   component: ODataModelSample,
   parameters: {
     sapBackend: 'cap',

@@ -12,7 +12,8 @@ const source = sampleSource.replace(/import type .*\n(?:import .*\n)+/, [
 ].join('\n'))
 
 const meta = {
-  title: 'Layout/FlexibleColumnLayout',
+  title: 'sap.f/FlexibleColumnLayout',
+  id: 'layout-flexiblecolumnlayout',
   component: Ui5FlexibleColumnLayout,
   parameters: { docs: { source: { code: source, language: 'html' } } },
 } satisfies Meta

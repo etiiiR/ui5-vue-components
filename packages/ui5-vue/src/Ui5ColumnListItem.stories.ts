@@ -4,7 +4,8 @@ import Ui5ColumnListItem from './Ui5ColumnListItem.vue'
 import Ui5Text from './Ui5Text.vue'
 
 const meta = {
-  title: 'sap.m/ColumnListItem',
+  title: 'sap.m/Table/ColumnListItem',
+  id: 'sap-m-columnlistitem',
   component: Ui5ColumnListItem,
   args: { type: 'Inactive' },
 } satisfies Meta<typeof Ui5ColumnListItem>

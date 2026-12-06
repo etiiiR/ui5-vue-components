@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import Ui5HeaderContainer from './Ui5HeaderContainer.vue'
 
 const meta = {
-  title: 'sap/m/HeaderContainer',
+  title: 'sap.m/HeaderContainer',
   component: Ui5HeaderContainer,
   args: { showDividers: true, showOverflowItem: true, orientation: 'Horizontal' },
 } satisfies Meta<typeof Ui5HeaderContainer>

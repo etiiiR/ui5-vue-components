@@ -6,7 +6,7 @@ import Ui5SemanticMasterPage from './Ui5SemanticMasterPage.vue'
 import Ui5SemanticPage from './Ui5SemanticPage.vue'
 import Ui5Text from './Ui5Text.vue'
 
-const meta = { title: 'sap.m.semantic/SemanticPage', component: Ui5SemanticPage, parameters: { layout: 'fullscreen' } } satisfies Meta<typeof Ui5SemanticPage>
+const meta = { title: 'sap.m/semantic/SemanticPage', component: Ui5SemanticPage, parameters: { layout: 'fullscreen' } } satisfies Meta<typeof Ui5SemanticPage>
 
 export default meta
 type Story = StoryObj<typeof meta>
